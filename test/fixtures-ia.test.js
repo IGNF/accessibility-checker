@@ -1,13 +1,13 @@
 /**
  * Évaluation du tier IA sur fixtures « jugement » (test/fixtures-ia/) : pages
- * aux défauts de pertinence flagrants (liens « cliquez ici », titre hors sujet…)
- * que la vraie IA doit signaler. Ignoré si ANTHROPIC_API_KEY est absente.
+ * avec défauts de pertinence flagrants à signaler et cas sains à ne pas signaler.
+ * Ignoré si ANTHROPIC_API_KEY est absente.
  *
- * Avertissement : appelle l'API Anthropic (coût ≈ 0,01 $ avec haiku) et reste
+ * Avertissement : appelle l'API Anthropic (coût ≈ 0,02 $ avec haiku) et reste
  * une évaluation statistique — un modèle non déterministe peut manquer un cas
  * limite ; les défauts sont volontairement grossiers pour minimiser ce risque.
  * Derrière un proxy : lancer avec NODE_USE_ENV_PROXY=1 (Node ≥ 24).
- * Lancement : npm run test:ia
+ * Lancement : NODE_USE_ENV_PROXY=1 node --env-file=.env --test test/fixtures-ia.test.js
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,6 +31,13 @@ const FIXTURES_IA = {
   '11.9-bouton-non-pertinent.html': '11.9'
 };
 
+/** Fixture saine → critère qui ne doit pas être signalé par l'IA. */
+const FIXTURES_IA_ABSENTES = {
+  '6.1-liens-explicites.html': '6.1',
+  '8.6-titre-pertinent.html': '8.6',
+  '11.9-bouton-pertinent.html': '11.9'
+};
+
 test('signalements IA sur les fixtures « jugement »', {
   skip: !process.env.ANTHROPIC_API_KEY && 'ANTHROPIC_API_KEY absente (test ignoré : nécessite l\'API Anthropic)',
   timeout: 900_000
@@ -50,7 +57,10 @@ test('signalements IA sur les fixtures « jugement »', {
     const output = join(TMP_DIR, 'rapport');
     const confPath = join(TMP_DIR, 'config.json');
     writeFileSync(confPath, JSON.stringify({
-      urls: Object.keys(FIXTURES_IA).map((f) => `${base}/${f}`),
+      urls: [
+        ...Object.keys(FIXTURES_IA),
+        ...Object.keys(FIXTURES_IA_ABSENTES)
+      ].map((f) => `${base}/${f}`),
       output,
       failOn: 'any',
       html: false,
@@ -86,6 +96,16 @@ test('signalements IA sur les fixtures « jugement »', {
         const ia = (page.findings ?? []).filter((f) => f.source === 'ia');
         assert.ok(ia.some((f) => f.criterion === critere),
           `critère ${critere} non signalé — signalements IA : ${ia.map((f) => `${f.criterion} (${f.message})`).join(' ; ') || 'aucun'}`);
+      });
+    }
+
+    for (const [fichier, critere] of Object.entries(FIXTURES_IA_ABSENTES)) {
+      await t.test(`${fichier} → ne signale pas ${critere}`, () => {
+        const page = rapport.pages.find((p) => p.url.endsWith(`/${fichier}`));
+        assert.ok(page, 'page absente du rapport');
+        const fauxPositifs = (page.findings ?? []).filter((f) => f.source === 'ia' && f.criterion === critere);
+        assert.deepEqual(fauxPositifs, [],
+          `signalement IA injustifié pour ${critere} : ${fauxPositifs.map((f) => `${f.message} (confiance ${f.confidence ?? 'inconnue'})`).join(' ; ')}`);
       });
     }
 

@@ -261,13 +261,17 @@ pages sont regroupés ; leurs explications, niveaux de confiance et liens vers l
 accessibles dans les détails du signalement. Les détails propres à chaque page sont préservés
 dans le rapport JSON.
 
-Dans le récapitulatif du rapport global, la colonne des tests déterministes compte les critères
-en échec ; elle est verte au-dessus de 70 % de critères sans violation détectée et rouge sinon.
-Ce seuil interne indique l'ampleur des corrections, pas la conformité. La colonne de revue humaine
-compte les autres critères à vérifier (hors critères déterministes, chacun compté une fois) ayant
-au moins un signalement IA, heuristique ou axe-core. Une teinte bleue croissante indique le volume
-de revue : aucune, faible (1–8 critères), moyen (9–17) ou élevé (18–26), sans exprimer leur gravité
-ni la conformité. Elle liste aussi les
+Dans le récapitulatif du rapport global, « Résultat des tests automatiques » indique les critères
+en échec ; la cellule est verte au-dessus de 70 % de critères sans violation détectée et rouge sinon.
+Ce seuil interne indique l'ampleur des corrections, pas la conformité. « Critères à vérifier
+humainement » compte les critères hors tests automatiques (chacun compté une fois) ayant au moins
+un signalement IA, heuristique ou axe-core. Une teinte bleue croissante indique le volume de revue :
+aucun, faible (1–8 critères), moyen (9–17) ou élevé (18–26), sans exprimer leur gravité ni la
+conformité. « Critères en échec (tests automatiques) » détaille les critères comptés dans le premier
+indicateur ; « Occurrences de violations par gravité » donne les occurrences axe-core critiques,
+sérieuses, modérées et mineures ; « Signalements sur critères couverts » regroupe les signalements
+IA, heuristiques et axe-core.
+La colonne de revue humaine liste aussi les
 critères bloquants (1.3, 1.6, 4.1, 6.1, 10.7, 11.2, 11.9, 11.10, 12.9 : défaut pouvant empêcher
 l'accès à un contenu ou à une fonction) signalés par une heuristique, par axe-core ou par l'IA
 avec une confiance d'au moins 80 %. Ces critères sont définis dans `CRITERES_BLOQUANTS`
