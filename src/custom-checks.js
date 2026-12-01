@@ -468,15 +468,29 @@ export function collectInternalLinks(win, max = 150) {
 
 /** Extraits de page soumis au tier IA (uniquement si --ai est actif). */
 export function collectAiExtracts(win, maxItems = 20) {
+  // axe.commons n'a accès à l'arbre virtuel d'axe que pendant axe.run, ou entre setup et teardown
+  win.axe.setup(win.document);
+  try {
+    return extraireContenuIA(win, maxItems);
+  } finally {
+    win.axe.teardown();
+  }
+}
+
+function extraireContenuIA(win, maxItems) {
   const doc = win.document;
   const txt = (el) => (el?.innerText ?? el?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const accessibleName = (el) => win.axe.commons.text.accessibleText(el).replace(/\s+/g, ' ').trim();
+  // Un élément masqué aux technologies d'assistance (modale fermée, visibility: hidden…) a un nom
+  // accessible vide : l'IA le prendrait à tort pour un intitulé manquant
+  const perceptible = (el) => isVisible(el) &&
+    win.axe.commons.dom.isVisibleToScreenReaders(win.axe.utils.getNodeFromTree(el));
   const absUrl = (src) => { try { return new win.URL(src, win.location.href).href; } catch { return null; } };
 
   const seen = new Set();
   const liens = [];
   for (const a of doc.querySelectorAll('a[href]')) {
-    if (liens.length >= maxItems || !isVisible(a)) continue;
+    if (liens.length >= maxItems || !perceptible(a)) continue;
     const texte = accessibleName(a);
     if (!texte) continue;
     const key = `${texte}|${a.getAttribute('href')}`;
@@ -491,13 +505,13 @@ export function collectAiExtracts(win, maxItems = 20) {
 
   const boutons = Array.from(doc.querySelectorAll(
     'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]'
-  )).filter(isVisible).slice(0, maxItems).map((b) => ({
+  )).filter(perceptible).slice(0, maxItems).map((b) => ({
     intitule: accessibleName(b).slice(0, 120),
     contexte: txt(b.closest('form, p, li, td') ?? b.parentElement).slice(0, 150)
   }));
 
   const champs = Array.from(doc.querySelectorAll('input:not([type="hidden"]), select, textarea'))
-    .filter(isVisible).slice(0, maxItems).map((f) => ({
+    .filter(perceptible).slice(0, maxItems).map((f) => ({
       type: f.type ?? f.tagName.toLowerCase(),
       name: f.name ?? '',
       etiquette: accessibleName(f).slice(0, 120),

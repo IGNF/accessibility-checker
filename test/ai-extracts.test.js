@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectAiExtracts } from '../src/custom-checks.js';
 
-function element({ tagName, text, attrs = {}, parent = null, value = '' }) {
+function element({ tagName, text, attrs = {}, parent = null, value = '', masque = false }) {
   return {
     tagName: tagName.toUpperCase(),
     innerText: text,
     textContent: text,
     value,
+    masque,
     getAttribute: (name) => attrs[name] ?? null,
     getBoundingClientRect: () => ({ width: 20, height: 20 }),
     closest: () => parent
@@ -28,19 +29,30 @@ test('extraits IA : utilise le nom accessible et préserve les espaces visibles'
     attrs: { 'aria-label': 'Ma sélection de cartes' },
     parent: { innerText: 'Cartes sélectionnées\n1' }
   });
+  // Bouton d'une modale DSFR fermée (visibility: hidden) : boîte non nulle mais imperceptible
+  const boutonMasque = element({ tagName: 'button', text: 'Fermer', parent: { innerText: 'Fermer' }, masque: true });
   const listes = {
     'a[href]': [lien],
-    'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]': [bouton]
+    'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]': [bouton, boutonMasque]
   };
+  let arbreAxe = null;
   const win = {
     URL,
     location: { href: 'https://exemple.fr/' },
     axe: {
+      setup: () => { arbreAxe = {}; },
+      teardown: () => { arbreAxe = null; },
+      utils: { getNodeFromTree: (el) => el },
       commons: {
+        dom: { isVisibleToScreenReaders: (el) => !el.masque },
         text: {
-          accessibleText: (el) => el.getAttribute('aria-labelledby')
-            ? 'Lien vers la fiche produit'
-            : el.getAttribute('aria-label') ?? el.innerText
+          accessibleText: (el) => {
+            // Comme axe-core : hors axe.run ou axe.setup, l'arbre virtuel est absent
+            if (!arbreAxe) throw new TypeError("Cannot read properties of null (reading 'props')");
+            return el.getAttribute('aria-labelledby')
+              ? 'Lien vers la fiche produit'
+              : el.getAttribute('aria-label') ?? el.innerText;
+          }
         }
       }
     },
@@ -57,4 +69,6 @@ test('extraits IA : utilise le nom accessible et préserve les espaces visibles'
   assert.equal(extracts.liens[0].texte, 'Lien vers la fiche produit');
   assert.equal(extracts.liens[0].contexte, 'Fiche produit Voir la fiche');
   assert.equal(extracts.boutons[0].intitule, 'Ma sélection de cartes');
+  assert.equal(extracts.boutons.length, 1, 'un bouton masqué ne doit pas être soumis à l’IA');
+  assert.equal(arbreAxe, null, 'axe.teardown doit libérer l’arbre pour les analyses axe suivantes');
 });

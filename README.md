@@ -247,7 +247,9 @@ Deux niveaux de résultats, pour concilier couverture et fiabilité :
      description détaillée des images complexes (1.6), images-texte (1.8), liens
      explicites (6.1), titre de page (8.6), changements de langue (8.7), pertinence des
      titres (9.1), étiquettes (11.2), regroupements de
-     champs (11.5) et intitulés de bouton (11.9).
+     champs (11.5) et intitulés de bouton (11.9). Pour les liens, boutons et champs, l'IA
+     juge le nom accessible calculé par axe-core ; les éléments masqués aux technologies
+     d'assistance (modale fermée, `visibility: hidden`…) ne lui sont pas soumis.
 
 Le rapport affiche la couverture effective (critères testés / 106). Les signalements IA
 peuvent comporter des faux positifs : ils alimentent une revue humaine, pas une déclaration
