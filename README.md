@@ -26,6 +26,20 @@ npm install
 Le binaire Cypress est téléchargé automatiquement à l'installation.
 Pour ouvrir l'interface Cypress en local : `npm run cypress:open`.
 
+### Tester le tier IA
+
+`npm run test:ia` lance les tests hors ligne du pipeline ; le test sur fixtures réelles
+est ignoré si `ANTHROPIC_API_KEY` n'est pas définie. Pour exécuter aussi ces fixtures,
+avec un fichier `.env` contenant cette variable et Node.js 24 ou supérieur :
+
+```bash
+NODE_USE_ENV_PROXY=1 node --env-file=.env --test test/ia-pipeline.test.js test/fixtures-ia.test.js
+```
+
+Sans proxy, retirez `NODE_USE_ENV_PROXY=1`. Le test réel appelle l'API Anthropic et
+engendre un coût ; il vérifie des cas positifs et négatifs sur les critères texte et
+sur les images.
+
 ## Utilisation
 
 ```bash

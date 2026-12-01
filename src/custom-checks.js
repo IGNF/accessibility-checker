@@ -522,6 +522,11 @@ function extraireContenuIA(win, maxItems) {
   const headings = Array.from(doc.querySelectorAll('h1, h2, h3, h4, h5, h6')).slice(0, 20)
     .map((h) => ({ niveau: Number(h.tagName[1]), texte: txt(h).slice(0, 120) }));
 
+  const languesBalisees = Array.from(doc.querySelectorAll('[lang]'))
+    .filter((el) => el !== doc.documentElement && txt(el))
+    .slice(0, 20)
+    .map((el) => ({ lang: (el.getAttribute('lang') ?? '').slice(0, 20), texte: txt(el).slice(0, 200) }));
+
   // Plan des zones de regroupement (9.2) : landmarks dans l'ordre du document
   const landmarks = Array.from(doc.querySelectorAll(
     'header, nav, main, footer, aside, [role="banner"], [role="navigation"], [role="main"], [role="contentinfo"], [role="complementary"], [role="search"]'
@@ -549,6 +554,7 @@ function extraireContenuIA(win, maxItems) {
 
   return {
     lang: doc.documentElement.lang || '',
+    languesBalisees,
     titre: doc.title,
     h1: txt(doc.querySelector('h1')),
     headings,

@@ -31,9 +31,15 @@ test('extraits IA : utilise le nom accessible et préserve les espaces visibles'
   });
   // Bouton d'une modale DSFR fermée (visibility: hidden) : boîte non nulle mais imperceptible
   const boutonMasque = element({ tagName: 'button', text: 'Fermer', parent: { innerText: 'Fermer' }, masque: true });
+  const passageAnglais = element({
+    tagName: 'p',
+    text: 'Our organization provides consulting services.',
+    attrs: { lang: 'en' }
+  });
   const listes = {
     'a[href]': [lien],
-    'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]': [bouton, boutonMasque]
+    'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]': [bouton, boutonMasque],
+    '[lang]': [passageAnglais]
   };
   let arbreAxe = null;
   const win = {
@@ -70,5 +76,8 @@ test('extraits IA : utilise le nom accessible et préserve les espaces visibles'
   assert.equal(extracts.liens[0].contexte, 'Fiche produit Voir la fiche');
   assert.equal(extracts.boutons[0].intitule, 'Ma sélection de cartes');
   assert.equal(extracts.boutons.length, 1, 'un bouton masqué ne doit pas être soumis à l’IA');
+  assert.deepEqual(extracts.languesBalisees, [
+    { lang: 'en', texte: 'Our organization provides consulting services.' }
+  ]);
   assert.equal(arbreAxe, null, 'axe.teardown doit libérer l’arbre pour les analyses axe suivantes');
 });

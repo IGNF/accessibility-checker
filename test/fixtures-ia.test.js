@@ -3,7 +3,7 @@
  * avec défauts de pertinence flagrants à signaler et cas sains à ne pas signaler.
  * Ignoré si ANTHROPIC_API_KEY est absente.
  *
- * Avertissement : appelle l'API Anthropic (coût ≈ 0,02 $ avec haiku) et reste
+ * Avertissement : appelle l'API Anthropic (coût ≈ 0,04 $ avec haiku) et reste
  * une évaluation statistique — un modèle non déterministe peut manquer un cas
  * limite ; les défauts sont volontairement grossiers pour minimiser ce risque.
  * Derrière un proxy : lancer avec NODE_USE_ENV_PROXY=1 (Node ≥ 24).
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURES_DIR = join(ROOT, 'test', 'fixtures-ia');
+const IMAGES_DIR = join(FIXTURES_DIR, 'images');
 const TMP_DIR = join(ROOT, 'test', '.tmp-ia');
 
 /** Fixture → critère attendu dans les signalements IA de la page. */
@@ -28,24 +29,38 @@ const FIXTURES_IA = {
   '8.7-langue-non-balisee.html': '8.7',
   '9.1-titre-trompeur.html': '9.1',
   '11.2-etiquette-non-pertinente.html': '11.2',
-  '11.9-bouton-non-pertinent.html': '11.9'
+  '11.9-bouton-non-pertinent.html': '11.9',
+  '1.2-image-informative-declaree-decorative.html': '1.2',
+  '1.3-alternative-image-incorrecte.html': '1.3'
 };
 
 /** Fixture saine → critère qui ne doit pas être signalé par l'IA. */
 const FIXTURES_IA_ABSENTES = {
   '6.1-liens-explicites.html': '6.1',
   '8.6-titre-pertinent.html': '8.6',
-  '11.9-bouton-pertinent.html': '11.9'
+  '8.7-langue-balisee.html': '8.7',
+  '9.1-titre-pertinent.html': '9.1',
+  '11.2-etiquette-pertinente.html': '11.2',
+  '11.9-bouton-pertinent.html': '11.9',
+  '1.2-image-decorative.html': '1.2',
+  '1.3-alternative-image-pertinente.html': '1.3'
 };
+
+const FIXTURE_COUNT = Object.keys(FIXTURES_IA).length + Object.keys(FIXTURES_IA_ABSENTES).length;
+const IMAGE_FIXTURE_COUNT = 4;
 
 test('signalements IA sur les fixtures « jugement »', {
   skip: !process.env.ANTHROPIC_API_KEY && 'ANTHROPIC_API_KEY absente (test ignoré : nécessite l\'API Anthropic)',
   timeout: 900_000
 }, async (t) => {
   const server = http.createServer((req, res) => {
-    const fichier = join(FIXTURES_DIR, basename(new URL(req.url, 'http://localhost').pathname));
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const estImage = pathname.startsWith('/images/');
+    const fichier = join(estImage ? IMAGES_DIR : FIXTURES_DIR, basename(pathname));
     if (!existsSync(fichier)) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.writeHead(200, {
+      'content-type': estImage ? 'image/png' : 'text/html; charset=utf-8'
+    });
     res.end(readFileSync(fichier));
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
@@ -83,10 +98,12 @@ test('signalements IA sur les fixtures « jugement »', {
 
     await t.test('toutes les pages ont été analysées', () => {
       assert.equal(rapport.totals.pageErrors, 0, JSON.stringify(rapport.errors));
+      assert.equal(rapport.pages.length, FIXTURE_COUNT);
     });
 
-    await t.test('la consommation IA est comptabilisée', () => {
-      assert.ok(rapport.aiUsage?.calls > 0, JSON.stringify(rapport.aiUsage));
+    await t.test('chaque page et chaque image attendue ont déclenché un appel IA', () => {
+      assert.ok(rapport.aiUsage?.calls >= FIXTURE_COUNT + IMAGE_FIXTURE_COUNT,
+        `attendu au moins ${FIXTURE_COUNT + IMAGE_FIXTURE_COUNT} appels (texte + images), reçu : ${rapport.aiUsage?.calls}`);
     });
 
     for (const [fichier, critere] of Object.entries(FIXTURES_IA)) {
