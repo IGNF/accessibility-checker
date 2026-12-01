@@ -15,15 +15,73 @@ function esc(s) {
 
 const SOURCE_LABELS = { heuristique: 'Heuristique', ia: 'IA', axe: 'axe-core' };
 
+function regroupementInterPages(pages) {
+  const pageFindings = pages.map((p) => p.findings ?? []);
+  const groupes = new Map();
+  for (const [pageIndex, page] of pages.entries()) {
+    if (page.parcours) continue;
+    for (const finding of pageFindings[pageIndex]) {
+      if (finding.source !== 'ia' || !finding.target?.trim()) continue;
+      const cible = finding.target.normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('fr-FR');
+      const key = `${finding.criterion}\u0000${cible}`;
+      const groupe = groupes.get(key) ?? [];
+      groupe.push({ pageIndex, url: page.url, finding });
+      groupes.set(key, groupe);
+    }
+  }
+
+  const retires = pages.map(() => new Set());
+  const communs = [];
+  for (const groupe of groupes.values()) {
+    const urls = [...new Set(groupe.map((item) => item.url))];
+    if (urls.length < 2) continue;
+    for (const item of groupe) retires[item.pageIndex].add(item.finding);
+
+    const details = [];
+    const detailKeys = new Set();
+    for (const item of groupe) {
+      const detailKey = `${item.url}\u0000${item.finding.message}\u0000${item.finding.confidence}`;
+      if (detailKeys.has(detailKey)) continue;
+      detailKeys.add(detailKey);
+      details.push({
+        url: item.url,
+        message: item.finding.message,
+        confidence: item.finding.confidence
+      });
+    }
+    const base = groupe[0].finding;
+    communs.push({
+      ...base,
+      message: `Signalement regroupé sur ${urls.length} pages ; les détails propres à chaque page sont conservés ci-dessous.`,
+      details
+    });
+  }
+
+  return {
+    pageFindings: pageFindings.map((findings, index) => findings.filter((f) => !retires[index].has(f))),
+    communs
+  };
+}
+
+function confidenceIA(confidence) {
+  if (typeof confidence !== 'number' || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) {
+    return '<span class="confidence confidence-inconnue">Confiance non renseignée</span>';
+  }
+  const niveau = confidence < 0.5 ? 'faible' : confidence < 0.8 ? 'moyenne' : 'elevee';
+  const libelle = { faible: 'faible', moyenne: 'moyenne', elevee: 'élevée' }[niveau];
+  const pourcentage = (confidence * 100).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+  return `<span class="confidence confidence-${niveau}">Confiance ${libelle} : ${pourcentage} %</span>`;
+}
+
 function findingsTable(findings, caption) {
   if (!findings?.length) return '';
   const rows = findings.map((f) => `
       <tr>
         <td><strong>${esc(f.criterion)}</strong></td>
         <td>${esc(f.theme)}</td>
-        <td><span class="source source-${esc(f.source)}">${esc(SOURCE_LABELS[f.source] ?? f.source)}</span>${typeof f.confidence === 'number' ? ` (${Math.round(f.confidence * 100)} %)` : ''}</td>
+        <td><span class="source source-${esc(f.source)}">${esc(SOURCE_LABELS[f.source] ?? f.source)}</span>${f.details ? ' <span>Confiance détaillée par page</span>' : f.source === 'ia' ? ` ${confidenceIA(f.confidence)}` : typeof f.confidence === 'number' ? ` (${Math.round(f.confidence * 100)} %)` : ''}</td>
         <td><code>${esc(f.target)}</code></td>
-        <td>${esc(f.message)}${f.state ? ` <span class="state">${esc(f.state)}</span>` : ''}</td>
+        <td>${esc(f.message)}${f.details ? `<details><summary>Détails par page (${f.details.length})</summary><ul>${f.details.map((d) => `<li><a href="#page-${esc(encodeURIComponent(d.url))}">${esc(d.url)}</a> — ${esc(d.message)}${typeof d.confidence === 'number' ? ` (${confidenceIA(d.confidence)})` : ''}</li>`).join('')}</ul></details>` : ''}${f.state ? ` <span class="state">${esc(f.state)}</span>` : ''}</td>
       </tr>`).join('');
   return `
       <table>
@@ -44,7 +102,8 @@ function findingsTable(findings, caption) {
 /** Génère un rapport HTML autonome et accessible à partir du résumé JSON. */
 export function buildHtmlReport(summary) {
   const { totals } = summary;
-  const pagesHtml = summary.pages.map((p) => {
+  const { pageFindings, communs } = regroupementInterPages(summary.pages);
+  const pagesHtml = summary.pages.map((p, index) => {
     const rows = p.violations.map((v) => `
       <tr>
         <td><code>${esc(v.rule)}</code></td>
@@ -96,7 +155,7 @@ export function buildHtmlReport(summary) {
         </thead>
         <tbody>${rows}</tbody>
       </table>` : '<p><strong>Aucune violation détectée.</strong></p>'}
-      ${findingsTable(p.findings, `Signalements à vérifier manuellement sur ${p.url} (non bloquants)`)}
+      ${findingsTable(pageFindings[index], `Signalements à vérifier manuellement sur ${p.url} (non bloquants)`)}
     </section>`;
   }).join('');
 
@@ -106,10 +165,12 @@ export function buildHtmlReport(summary) {
       <ul>${summary.errors.map((e) => `<li>${e.parcours ? `Parcours « ${esc(e.parcours)} » — ` : ''}${esc(e.url)} — ${esc(e.error)}</li>`).join('')}</ul>
     </section>` : '';
 
-  const siteFindingsHtml = summary.siteFindings?.length ? `
+  const siteFindings = [...(summary.siteFindings ?? []), ...communs];
+  const siteFindingsHtml = siteFindings.length ? `
     <section aria-labelledby="titre-site">
       <h2 id="titre-site">Signalements à l'échelle du site</h2>
-      ${findingsTable(summary.siteFindings, 'Signalements inter-pages à vérifier manuellement (non bloquants)')}
+      ${communs.length ? '<p>Les signalements IA ayant le même critère et la même cible sur plusieurs pages sont regroupés ici ; les détails par page restent consultables.</p>' : ''}
+      ${findingsTable(siteFindings, 'Signalements inter-pages à vérifier manuellement (non bloquants)')}
     </section>` : '';
 
   const cov = summary.coverage;
@@ -123,6 +184,15 @@ Un audit manuel reste indispensable pour une déclaration de conformité.</em></
   const u = summary.aiUsage;
   const aiUsageHtml = u?.calls ? `
 <p><em>Coût du tier IA : ${u.calls} appel(s) au modèle ${esc(u.model)}, ${u.inputTokens.toLocaleString('fr-FR')} tokens en entrée + ${u.outputTokens.toLocaleString('fr-FR')} en sortie${u.estimatedCostUsd == null ? '' : `, soit environ <strong>${u.estimatedCostUsd.toFixed(3)} $</strong> pour ce rapport (tarif indicatif)`}.</em></p>` : '';
+
+  const hasIA = [...siteFindings, ...pageFindings.flat()].some((f) => f.source === 'ia');
+  const legendIA = hasIA ? `
+<p>Confiance des signalements IA :
+  <span class="confidence confidence-faible">faible : moins de 50 %</span>
+  <span class="confidence confidence-moyenne">moyenne : de 50 à moins de 80 %</span>
+  <span class="confidence confidence-elevee">élevée : 80 % et plus</span>
+  <span class="confidence confidence-inconnue">non renseignée</span>.
+  La confiance ne mesure ni la gravité ni la conformité : tous ces signalements restent à vérifier.</p>` : '';
 
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -147,6 +217,11 @@ Un audit manuel reste indispensable pour une déclaration de conformité.</em></
   .source-heuristique { background: #e8edff; color: #000091; }
   .source-ia { background: #feebcb; color: #6e445a; }
   .source-axe { background: #e3f3e3; color: #18753c; }
+  .confidence { display: inline-block; padding: .15rem .5rem; border: 1px solid currentColor; border-radius: .25rem; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .confidence-faible { background: #eee; color: #333; }
+  .confidence-moyenne { background: #dcecff; color: #003a70; }
+  .confidence-elevee { background: #eee5ff; color: #4a2473; }
+  .confidence-inconnue { background: #fff; color: #333; }
   .state { display: inline-block; margin-left: .25rem; padding: .1rem .4rem; border-radius: .25rem; background: #fef3e0; color: #7a4d00; font-size: .85em; }
   .interactions { color: #444; font-size: .9em; }
   .kpi { display: inline-block; margin-right: 2rem; }
@@ -158,6 +233,7 @@ Un audit manuel reste indispensable pour une déclaration de conformité.</em></
 <p>Référentiel : ${esc(summary.referential)} — Généré le ${esc(new Date(summary.date).toLocaleString('fr-FR'))}</p>
 ${coverageHtml}
 ${aiUsageHtml}
+${legendIA}
 <section aria-labelledby="titre-synthese">
   <h2 id="titre-synthese">Synthèse</h2>
   <p>

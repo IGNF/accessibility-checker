@@ -246,11 +246,30 @@ Deux niveaux de résultats, pour concilier couverture et fiabilité :
    - IA (option `--ai`, API Anthropic) : pertinence des alternatives d'images (1.2, 1.3),
      description détaillée des images complexes (1.6), images-texte (1.8), liens
      explicites (6.1), titre de page (8.6), changements de langue (8.7), pertinence des
-     titres (9.1), cohérence des landmarks (9.2), étiquettes (11.2), regroupements de
+     titres (9.1), étiquettes (11.2), regroupements de
      champs (11.5) et intitulés de bouton (11.9).
 
 Le rapport affiche la couverture effective (critères testés / 106). Les signalements IA
 peuvent comporter des faux positifs : ils alimentent une revue humaine, pas une déclaration
-de conformité.
+de conformité. Leur confiance est indiquée par un libellé et une couleur : faible en dessous
+de 50 %, moyenne de 50 % à moins de 80 %, élevée à partir de 80 %, ou non renseignée.
+Ce niveau ne mesure ni la gravité ni la conformité et tous les signalements restent à vérifier.
+Dans le rapport HTML, les signalements IA ayant le même critère et la même cible sur plusieurs
+pages sont regroupés ; leurs explications, niveaux de confiance et liens vers les pages restent
+accessibles dans les détails du signalement. Les détails propres à chaque page sont préservés
+dans le rapport JSON.
+
+Dans le récapitulatif du rapport global, la colonne des tests déterministes compte les critères
+en échec ; elle est verte au-dessus de 70 % de critères sans violation détectée et rouge sinon.
+Ce seuil interne indique l'ampleur des corrections, pas la conformité. La colonne de revue humaine
+compte les autres critères à vérifier (hors critères déterministes, chacun compté une fois) ayant
+au moins un signalement IA, heuristique ou axe-core. Une teinte bleue croissante indique le volume
+de revue : aucune, faible (1–8 critères), moyen (9–17) ou élevé (18–26), sans exprimer leur gravité
+ni la conformité. Elle liste aussi les
+critères bloquants (1.3, 1.6, 4.1, 6.1, 10.7, 11.2, 11.9, 11.10, 12.9 : défaut pouvant empêcher
+l'accès à un contenu ou à une fonction) signalés par une heuristique, par axe-core ou par l'IA
+avec une confiance d'au moins 80 %. Ces critères sont définis dans `CRITERES_BLOQUANTS`
+([scripts/synthese-plateformes.mjs](scripts/synthese-plateformes.mjs)) et restent à confirmer
+par une revue humaine. L'absence de constat ne garantit pas la conformité.
 
 Le détail règle par règle se trouve dans [src/rgaa-mapping.js](src/rgaa-mapping.js).

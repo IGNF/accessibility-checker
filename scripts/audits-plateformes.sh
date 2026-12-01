@@ -19,8 +19,24 @@ PAGES[remonterletemps]="https://remonterletemps.ign.fr/ https://remonterletemps.
 PAGES[geodata-paris]="https://geodata-paris.fr/fr/ https://geodata-paris.fr/fr/qui-sommes-nous https://geodata-paris.fr/fr/formations/formation-initiale https://geodata-paris.fr/fr/formation-initiale/cycle-ingenieur https://geodata-paris.fr/fr/nos-masters https://geodata-paris.fr/fr/formations/formation-professionnelle https://geodata-paris.fr/fr/comment-candidater-geodata-paris https://geodata-paris.fr/fr/la-recherche-geodata-paris https://geodata-paris.fr/fr/actualites https://geodata-paris.fr/fr/contacts https://geodata-paris.fr/fr/declaration-daccessibilite-rgaa https://geodata-paris.fr/fr/plan-du-site"
 PAGES[boutique]="https://boutique.ign.fr/ https://boutique.ign.fr/cartes/cartes-randonnee-france/top25-seriebleue.html https://boutique.ign.fr/cartes-de-tourisme-france-top100d29-finistere-9782758553236-1.html https://boutique.ign.fr/customer/account/login/ https://boutique.ign.fr/customer/account/create/ https://boutique.ign.fr/checkout/cart/ https://boutique.ign.fr/commander-une-carte https://boutique.ign.fr/aide https://boutique.ign.fr/accessibilite https://boutique.ign.fr/effectuer-un-retour"
 PAGES[macarte]="https://macarte.ign.fr/ https://macarte.ign.fr/atlas/ https://macarte.ign.fr/aide/tuto https://macarte.ign.fr/edition/carte/ https://macarte.ign.fr/edition/narration https://macarte.ign.fr/edition/statistique https://macarte.ign.fr/edition/adresses https://macarte.ign.fr/minecraft/ https://macarte.ign.fr/cgu https://macarte.ign.fr/mentions-legales https://macarte.ign.fr/cookies-et-statistiques"
+PAGES[cartosp]="https://cartographie-services-publics.modernisation.gouv.fr/ https://cartographie-services-publics.modernisation.gouv.fr/carte https://cartographie-services-publics.modernisation.gouv.fr/guide-d-utilisation https://cartographie-services-publics.modernisation.gouv.fr/foire-aux-questions https://cartographie-services-publics.modernisation.gouv.fr/a-propos https://cartographie-services-publics.modernisation.gouv.fr/nous-contacter https://cartographie-services-publics.modernisation.gouv.fr/accessibilite https://cartographie-services-publics.modernisation.gouv.fr/mentions-legales https://cartographie-services-publics.modernisation.gouv.fr/donnees-personnelles https://cartographie-services-publics.modernisation.gouv.fr/plan-du-site"
+PAGES[geoportail]="https://www.geoportail.gouv.fr/ https://www.geoportail.gouv.fr/carte https://www.geoportail.gouv.fr/accessibilite https://www.geoportail.gouv.fr/explorer-les-cartes/login"
 
-ORDRE=(geoportail-urbanisme adresse mondiagartif cartesgouv planification observatoire-foret ign geodesie remonterletemps geodata-paris boutique macarte)
+PAGES[validateur-demo]="https://demo-validator.ign.fr/"
+PAGES[validateur-tri]="https://validateur-tri.ign.fr/"
+PAGES[api-dscr]="https://api-dscr.ign.fr/api/"
+PAGES[observatoire-sols]="https://osf.gissol.fr/"
+PAGES[cartofob]="https://cartofob.ign.fr/"
+PAGES[espace-revendeurs]="https://espace-revendeurs.ign.fr/"
+PAGES[edugeo]="https://www.edugeo.fr/"
+PAGES[api-carto]="https://apicarto.ign.fr"
+PAGES[ovacarte]="https://ovacarte.ign.fr/"
+PAGES[naviforest]="https://naviforest.ign.fr/"
+PAGES[espace-collaboratif]="https://espacecollaboratif.ign.fr/"
+PAGES[remonterletemps-corse]="https://geostoria.isula.corsica/"
+PAGES[remonterletemps-mayotte]="https://mayotte.ign.fr/"
+
+ORDRE=(geoportail-urbanisme adresse mondiagartif cartesgouv cartosp planification observatoire-foret ign geoportail geodesie remonterletemps geodata-paris boutique macarte validateur-demo validateur-tri api-dscr observatoire-sols cartofob espace-revendeurs edugeo api-carto ovacarte naviforest espace-collaboratif remonterletemps-corse remonterletemps-mayotte)
 [[ $# -gt 0 ]] && ORDRE=("$@")
 
 for nom in "${ORDRE[@]}"; do

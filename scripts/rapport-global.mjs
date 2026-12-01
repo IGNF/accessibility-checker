@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildHtmlReport } from '../src/report.js';
 import { estimateCost } from '../src/ai-checker.js';
+import { classeResultatDeterministe, couvertureGlobale, CRITERES_BLOQUANTS, evaluerRevueHumaine, niveauChargeRevue, SEUIL_CONFIANCE_IA } from './synthese-plateformes.mjs';
 
 const MODE = process.argv.includes('--critiques') ? 'critiques' : process.argv.includes('--ia') ? 'ia' : 'complet';
 const CRITIQUES = MODE === 'critiques';
@@ -30,14 +31,29 @@ const PLATEFORMES = [
   ['pf-adresse', 'Base Adresse Nationale', 'https://adresse.data.gouv.fr'],
   ['pf-mondiagartif', 'Mon Diagnostic Artificialisation', 'https://mondiagartif.beta.gouv.fr'],
   ['pf-cartesgouv', 'Cartes.gouv.fr', 'https://cartes.gouv.fr'],
+  ['pf-cartosp', 'Cartographie des services publics', 'https://cartographie-services-publics.modernisation.gouv.fr'],
   ['pf-planification', 'Portail cartographique des énergies renouvelables', 'https://planification.climat-energie.gouv.fr'],
   ['pf-observatoire-foret', 'Observatoire des forêts françaises', 'https://observatoire.foret.gouv.fr'],
   ['pf-ign', 'IGN – site institutionnel', 'https://www.ign.fr'],
+  ['pf-geoportail', 'Géoportail', 'https://www.geoportail.gouv.fr'],
   ['pf-geodesie', 'Géodésie', 'https://geodesie.ign.fr'],
   ['pf-remonterletemps', 'Remonter le temps', 'https://remonterletemps.ign.fr'],
   ['pf-geodata-paris', 'Geodata Paris (ex-ENSG)', 'https://geodata-paris.fr/fr/'],
   ['pf-boutique', 'Boutique IGN', 'https://boutique.ign.fr'],
-  ['pf-macarte', 'Ma carte', 'https://macarte.ign.fr']
+  ['pf-macarte', 'Ma carte', 'https://macarte.ign.fr'],
+  ['pf-validateur-demo', 'Validateurs Démo', 'https://demo-validator.ign.fr'],
+  ['pf-validateur-tri', 'Validateur TRI', 'https://validateur-tri.ign.fr'],
+  ['pf-api-dscr', 'API DSCR', 'https://api-dscr.ign.fr/api/'],
+  ['pf-observatoire-sols', 'Observatoire des sols de France', 'https://osf.gissol.fr'],
+  ['pf-cartofob', 'Cartofob', 'https://cartofob.ign.fr'],
+  ['pf-espace-revendeurs', 'Espace revendeurs', 'https://espace-revendeurs.ign.fr'],
+  ['pf-edugeo', 'Édugéo', 'https://www.edugeo.fr'],
+  ['pf-api-carto', 'API Carto', 'https://apicarto.ign.fr'],
+  ['pf-ovacarte', 'Ovacarte', 'https://ovacarte.ign.fr'],
+  ['pf-naviforest', 'Naviforest', 'https://naviforest.ign.fr'],
+  ['pf-espace-collaboratif', 'Espace Collaboratif', 'https://espacecollaboratif.ign.fr'],
+  ['pf-remonterletemps-corse', 'Remonter le temps Corse', 'https://geostoria.isula.corsica'],
+  ['pf-remonterletemps-mayotte', 'Remonter le temps Mayotte', 'https://mayotte.ign.fr']
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -75,14 +91,18 @@ function seulementIA(d) {
 
 const data = PLATEFORMES.map(([dir, nom, url]) => {
   const d = JSON.parse(readFileSync(`${dir}/rgaa-report.json`, 'utf8'));
-  const html = CRITIQUES ? buildHtmlReport(seulementCritiques(d)) : IA ? buildHtmlReport(seulementIA(d)) : readFileSync(`${dir}/rgaa-report.html`, 'utf8');
+  const html = buildHtmlReport(CRITIQUES ? seulementCritiques(d) : IA ? seulementIA(d) : d);
   const iaTous = d.pages.flatMap((p) => p.findings.filter((f) => f.source === 'ia'));
+  const criteresCouverts = new Set([...d.coverage.auto, ...d.coverage.review]);
+  const signalements = [...(d.siteFindings ?? []), ...d.pages.flatMap((p) => p.findings)]
+    .filter((f) => criteresCouverts.has(f.criterion));
+  const iaGlobal = signalements.filter((f) => f.source === 'ia').length;
   const iaRetenus = iaTous.filter(retenuIA);
   const parCritere = {};
   for (const f of iaRetenus) parCritere[f.criterion] = (parCritere[f.criterion] ?? 0) + 1;
   const u = d.aiUsage ?? { model: null, inputTokens: 0, outputTokens: 0, calls: 0 };
   const cout = u.estimatedCostUsd ?? estimateCost(u) ?? 0;
-  return { dir, nom, url, d, html, s: score(d), ia: iaTous.length, iaRetenus: iaRetenus.length, parCritere, usage: u, cout };
+  return { dir, nom, url, d, html, s: score(d), couverture: couvertureGlobale(d, signalements), revue: evaluerRevueHumaine(d, signalements), signalements: signalements.length, ia: iaTous.length, iaGlobal, iaRetenus: iaRetenus.length, parCritere, usage: u, cout };
 });
 
 const noteIA = `Signalements produits par le modèle ${esc(data.find((x) => x.d.aiUsage)?.d.aiUsage.model ?? 'IA')} sur les critères de jugement, filtrés sur les critères à fort impact (${[...IA_CRITERES].join(', ')}) et une confiance ≥ ${Math.round(IA_SEUIL * 100)} %. Ils demandent une confirmation humaine et ne font jamais échouer la CI ; les violations axe-core et les heuristiques ne figurent pas dans cette version. Coût estimé au tarif indicatif du modèle (1 $/M tokens en entrée et 5 $/M en sortie pour claude-haiku-4-5).`;
@@ -94,13 +114,30 @@ const tableau = IA
   ? `<table class="sc"><tr><th>Plateforme</th><th>Pages</th><th>Signalements IA (tous)</th><th>Retenus (fort impact, confiance ≥ ${Math.round(IA_SEUIL * 100)} %)</th><th>Par critère</th><th>Appels</th><th>Tokens entrée / sortie</th><th>Coût estimé</th></tr>${data.map((x) => `<tr><td><b>${x.nom}</b></td><td>${x.d.totals.pages}</td><td>${x.ia}</td><td><b>${x.iaRetenus}</b></td><td>${parCritereTxt(x)}</td><td>${x.usage.calls}</td><td>${x.usage.inputTokens.toLocaleString('fr-FR')} / ${x.usage.outputTokens.toLocaleString('fr-FR')}</td><td>${x.cout.toFixed(2)} $</td></tr>`).join('')}<tr><td><b>Total</b></td><td>${data.reduce((n, x) => n + x.d.totals.pages, 0)}</td><td>${data.reduce((n, x) => n + x.ia, 0)}</td><td><b>${data.reduce((n, x) => n + x.iaRetenus, 0)}</b></td><td></td><td>${data.reduce((n, x) => n + x.usage.calls, 0)}</td><td>${data.reduce((n, x) => n + x.usage.inputTokens, 0).toLocaleString('fr-FR')} / ${data.reduce((n, x) => n + x.usage.outputTokens, 0).toLocaleString('fr-FR')}</td><td>${data.reduce((n, x) => n + x.cout, 0).toFixed(2)} $</td></tr></table><p><small>${note}</small></p>`
   : CRITIQUES
   ? `<table class="sc"><tr><th>Plateforme</th><th>Taux de conformité (critères testables)</th><th>Pages</th><th>Occurrences critiques</th><th>Critères concernés par une violation critique</th></tr>${data.map((x) => `<tr><td><b>${x.nom}</b></td><td>${badge(x)} (${x.s.testes - x.s.echecs.length}/${x.s.testes})</td><td>${x.d.totals.pages}</td><td>${x.d.totals.violationsBySeverity.critical}</td><td>${critCritiques(x.d).join(', ') || '—'}</td></tr>`).join('')}</table><p><small>${note}</small></p>`
-  : `<table class="sc"><tr><th>Plateforme</th><th>Taux de conformité (critères testables)</th><th>Critères en échec</th><th>Pages</th><th>Critiques</th><th>Sérieuses</th><th>Modérées</th><th>Mineures</th><th>Signalements IA</th><th>Coût IA estimé</th></tr>${data.map((x) => {
+  : `<table class="sc"><thead><tr><th scope="col">Plateforme</th>
+    <th scope="col" class="deterministe">Tests déterministes</th>
+    <th scope="col" class="revue">Autres critères : revue humaine</th>
+    <th scope="col">Critères en échec</th><th scope="col">Pages</th><th scope="col">Occurrences C / S / M / m</th><th scope="col">Signalements (tous)</th><th scope="col">Coût IA estimé</th></tr></thead><tbody>${data.map((x) => {
   const b = x.d.totals.violationsBySeverity;
-  return `<tr><td><b>${x.nom}</b></td><td>${badge(x)} (${x.s.testes - x.s.echecs.length}/${x.s.testes})</td><td>${x.s.echecs.join(', ') || '—'}</td><td>${x.d.totals.pages}</td><td>${b.critical}</td><td>${b.serious}</td><td>${b.moderate}</td><td>${b.minor}</td><td>${x.ia}</td><td>${x.cout.toFixed(2)} $</td></tr>`;
-}).join('')}<tr><td><b>Total</b></td><td></td><td></td><td>${data.reduce((n, x) => n + x.d.totals.pages, 0)}</td><td></td><td></td><td></td><td></td><td>${data.reduce((n, x) => n + x.ia, 0)}</td><td>${data.reduce((n, x) => n + x.cout, 0).toFixed(2)} $</td></tr></table><p><small>${note}</small></p>`;
+  const c = x.couverture;
+  return `<tr><td><b>${x.nom}</b></td>
+    <td class="deterministe ${classeResultatDeterministe(x.s.taux)}"><strong>${x.s.echecs.length} / ${c.auto}</strong> en échec<br>${x.s.taux} % sans violation détectée</td>
+    <td class="revue-charge-${niveauChargeRevue(c.signales, c.aVerifier)}"><strong>${x.revue.bloquants.length ? `${x.revue.bloquants.length} bloquant${x.revue.bloquants.length > 1 ? 's' : ''}</strong> : ${x.revue.bloquants.join(', ')}` : 'Aucun bloquant</strong>'}<br>${c.signales} / ${c.aVerifier} critères signalés</td>
+    <td>${x.s.echecs.join(', ') || '—'}</td><td>${x.d.totals.pages}</td><td>${b.critical} / ${b.serious} / ${b.moderate} / ${b.minor}</td><td>${x.signalements} (dont ${x.iaGlobal} IA)</td><td>${x.cout.toFixed(2)} $</td></tr>`;
+}).join('')}<tr><td><b>Total</b></td><td colspan="3"></td><td>${data.reduce((n, x) => n + x.d.totals.pages, 0)}</td><td></td><td>${data.reduce((n, x) => n + x.signalements, 0)} (dont ${data.reduce((n, x) => n + x.iaGlobal, 0)} IA)</td><td>${data.reduce((n, x) => n + x.cout, 0).toFixed(2)} $</td></tr></tbody></table>
+<p><small>Tests déterministes : vert si plus de 70 % des critères testés sont sans violation détectée, rouge sinon ; ce seuil interne indique l'ampleur des corrections, pas la conformité. Autres critères : la teinte bleue indique uniquement le volume de revue (aucun, faible : 1–8, moyen : 9–17, élevé : 18–26 critères signalés), pas leur gravité ni la conformité. Les critères bloquants listés (${[...CRITERES_BLOQUANTS].join(', ')}) sont ceux signalés par une heuristique, par axe-core ou par l'IA avec une confiance d'au moins ${SEUIL_CONFIANCE_IA * 100} % ; cette classification est interne et à confirmer. Un critère signalé plusieurs fois ne compte qu'une fois dans la colonne de revue humaine. Les signalements ne sont pas des violations confirmées et leur absence ne prouve pas la conformité.</small></p>
+<p><small>Occurrences C / S / M / m : critiques / sérieuses / modérées / mineures.</small></p>`;
 
 const css = data[0].html.match(/<style>[\s\S]*?<\/style>/)[0];
-const extra = `<style>.pf{background:#000091;color:#fff;padding:16px 24px;margin:48px 0 16px}.pf h1{margin:0;color:#fff;border:0}.pf p{margin:4px 0 0}section{page-break-before:always}table.sc{border-collapse:collapse;width:100%}table.sc td,table.sc th{border:1px solid #888;padding:6px;text-align:left}table.sc th{background:#000091;color:#fff}</style>`;
+const extra = `<style>.pf{background:#000091;color:#fff;padding:16px 24px;margin:48px 0 16px}.pf h1{margin:0;color:#fff;border:0}.pf p{margin:4px 0 0}section{page-break-before:always}table.sc{border-collapse:collapse;width:100%}table.sc td,table.sc th{border:1px solid #888;padding:6px;text-align:left}table.sc th{background:#000091;color:#fff}
+table.sc th.deterministe{background:#e5f1ff;color:#123963}
+table.sc td.deterministe-ok{background:#dff0e3;color:#155724}
+table.sc td.deterministe-a-corriger{background:#fce8e6;color:#8a1c13}
+table.sc .revue{background:#fff0d6;color:#633900}
+table.sc td.revue-charge-faible{background:#e8f0f8;color:#1f2937}
+table.sc td.revue-charge-moyenne{background:#c8d8e8;color:#1f2937}
+table.sc td.revue-charge-forte{background:#a8bfd6;color:#1f2937}
+table.sc .deterministe,table.sc .revue,table.sc [class*="revue-charge-"]{print-color-adjust:exact}</style>`;
 const sections = data.map((x, i) => {
   const b = x.html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
   const kpi = IA ? `Signalements IA retenus : <b>${x.iaRetenus}</b> sur ${x.ia}` : `Taux de conformité (critères testables) : <b>${x.s.taux} %</b>`;
@@ -118,7 +155,7 @@ const imprimer = (nom, contenu) => {
   execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', `--print-to-pdf=${join(tmp, nom)}.pdf`, `file://${join(tmp, nom)}.html`], { stdio: 'ignore' });
   pdfs.push(join(tmp, `${nom}.pdf`));
 };
-imprimer('cover', `<meta charset="utf-8">${extra}<style>body{font-family:sans-serif;margin:30px}</style><h1>${titre}</h1><p>Généré le ${new Date().toLocaleDateString('fr-FR')} avec rgaa-ci (${IA ? 'signalements IA « à vérifier » uniquement' : `axe-core + Cypress${CRITIQUES ? '' : ' + signalements IA « à vérifier »'}`}). Détails dépliés ; version interactive : ${SORTIE}.html.</p>${tableau}`);
+imprimer('cover', `<meta charset="utf-8">${extra}<style>@page{size:A4 landscape;margin:10mm}body{font-family:sans-serif;margin:0}table.sc{font-size:9pt}table.sc td,table.sc th{padding:3px;overflow-wrap:anywhere}</style><h1>${titre}</h1><p>Généré le ${new Date().toLocaleDateString('fr-FR')} avec rgaa-ci (${IA ? 'signalements IA « à vérifier » uniquement' : `axe-core + Cypress${CRITIQUES ? '' : ' + signalements IA « à vérifier »'}`}). Détails dépliés ; version interactive : ${SORTIE}.html.</p>${tableau}`);
 data.forEach((x, i) => {
   const kpi = IA ? `Signalements IA retenus : <b>${x.iaRetenus}</b> / ${x.ia}` : `Taux de conformité (critères testables) : <b style="color:${couleur(x.s.taux)}">${x.s.taux} %</b>`;
   const detail = IA ? `Par critère : ${parCritereTxt(x)}` : CRITIQUES ? `Critères avec violation critique : ${critCritiques(x.d).join(', ') || '—'}` : `Critères en échec : ${x.s.echecs.join(', ') || '—'}`;

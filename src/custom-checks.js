@@ -469,14 +469,15 @@ export function collectInternalLinks(win, max = 150) {
 /** Extraits de page soumis au tier IA (uniquement si --ai est actif). */
 export function collectAiExtracts(win, maxItems = 20) {
   const doc = win.document;
-  const txt = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const txt = (el) => (el?.innerText ?? el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const accessibleName = (el) => win.axe.commons.text.accessibleText(el).replace(/\s+/g, ' ').trim();
   const absUrl = (src) => { try { return new win.URL(src, win.location.href).href; } catch { return null; } };
 
   const seen = new Set();
   const liens = [];
   for (const a of doc.querySelectorAll('a[href]')) {
     if (liens.length >= maxItems || !isVisible(a)) continue;
-    const texte = txt(a) || a.getAttribute('aria-label') || a.title || '';
+    const texte = accessibleName(a);
     if (!texte) continue;
     const key = `${texte}|${a.getAttribute('href')}`;
     if (seen.has(key)) continue;
@@ -491,22 +492,15 @@ export function collectAiExtracts(win, maxItems = 20) {
   const boutons = Array.from(doc.querySelectorAll(
     'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]'
   )).filter(isVisible).slice(0, maxItems).map((b) => ({
-    intitule: (txt(b) || b.value || b.getAttribute('aria-label') || b.title || '').slice(0, 120),
+    intitule: accessibleName(b).slice(0, 120),
     contexte: txt(b.closest('form, p, li, td') ?? b.parentElement).slice(0, 150)
   }));
 
-  const labelOf = (f) => {
-    if (f.id) {
-      const l = doc.querySelector(`label[for="${win.CSS?.escape ? win.CSS.escape(f.id) : f.id}"]`);
-      if (l) return txt(l);
-    }
-    return txt(f.closest('label')) || f.getAttribute('aria-label') || f.placeholder || '';
-  };
   const champs = Array.from(doc.querySelectorAll('input:not([type="hidden"]), select, textarea'))
     .filter(isVisible).slice(0, maxItems).map((f) => ({
       type: f.type ?? f.tagName.toLowerCase(),
       name: f.name ?? '',
-      etiquette: labelOf(f).slice(0, 120),
+      etiquette: accessibleName(f).slice(0, 120),
       regroupement: txt(f.closest('fieldset')?.querySelector(':scope > legend')) ||
         (f.closest('[role="group"], [role="radiogroup"]')?.getAttribute('aria-label') ?? '')
     }));

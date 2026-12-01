@@ -35,8 +35,7 @@ Signale uniquement des manquements probables aux critères suivants :
 - 6.1 : lien dont l'intitulé, même avec son contexte, n'est pas explicite (destination/fonction incompréhensible) ;
 - 8.6 : titre de page (title) non pertinent par rapport au contenu ;
 - 8.7 : passage de texte dans une autre langue que la langue de la page, visiblement non balisé (attribut lang) ;
-- 9.1 : titre de section (h1…h6) non pertinent ou trompeur par rapport à la structure ;
-- 9.2 : structure du document incohérente au vu de la liste des landmarks fournie (en-tête, navigation, contenu principal ou pied de page absent, dupliqué ou imbriqué de façon aberrante) ;
+- 9.1 : texte d'un titre de section non pertinent ou trompeur par rapport au contenu qu'il introduit ; ne signale pas les titres vides ni leur ordre, déjà vérifiés automatiquement ;
 - 11.2 : étiquette de champ de formulaire non pertinente (ne décrit pas la saisie attendue) ;
 - 11.5 : champs de même nature (mêmes informations, ex. plusieurs radios ou cases d'un même choix, adresse en plusieurs champs) sans regroupement (champ « regroupement » vide) ;
 - 11.9 : intitulé de bouton non pertinent (ne décrit pas l'action).
