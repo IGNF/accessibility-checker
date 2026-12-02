@@ -7,7 +7,7 @@
  * (test d'inclusion : des violations annexes peuvent s'y ajouter, par exemple
  * 12.6 « region » sur la fixture 9.2 qui supprime la zone main).
  * `signalements` : critères attendus dans les signalements « à vérifier » de la
- * page (règles axe « reviewOnFail » : bypass, frame-title-unique).
+ * page (règles axe « reviewOnFail » ou résultats `incomplete`).
  * Une liste vide = page témoin : aucune violation attendue.
  *
  * 4.3 (multimédia) n'a pas encore de fixture. 4.10 est un signalement « à vérifier » :
@@ -32,6 +32,7 @@ export const FIXTURES = {
   '7.3-zone-defilante-non-focusable.html': { criteres: ['7.3'] },
   '8.1-doctype-absent.html': { criteres: ['8.1'] },
   '8.2-aria-invalide.html': { criteres: ['8.2'] },
+  '8.2-aria-labelledby-casse.html': { criteres: [], signalements: ['8.2'] },
   '8.2-id-duplique.html': { criteres: ['8.2'] },
   '8.3-langue-absente.html': { criteres: ['8.3'] },
   '8.4-langue-invalide.html': { criteres: ['8.4'] },

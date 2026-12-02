@@ -6,6 +6,7 @@ import { buildHtmlReport } from './report.js';
 import { runCrossPageChecks } from './cross-page-checks.js';
 import { runAiChecks } from './ai-checker.js';
 import { coveredCriteria } from './rgaa-mapping.js';
+import { compareReports } from './baseline.js';
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -123,6 +124,7 @@ export async function runAudit(conf) {
     config: {
       failOn: conf.failOn,
       maxViolations: conf.maxViolations,
+      failOnNew: conf.failOnNew,
       viewport: conf.viewport,
       ignoreRules: conf.ignoreRules,
       interactions: conf.interactions !== false,
@@ -142,6 +144,20 @@ export async function runAudit(conf) {
     siteFindings,
     errors
   };
+
+  const baselineDiff = conf.baseline
+    ? compareReports(summary, conf.baseline, { unavailablePages: errors })
+    : null;
+  if (baselineDiff) {
+    summary.baseline = {
+      file: conf.baselinePath,
+      newViolations: baselineDiff.newViolations,
+      resolvedViolations: baselineDiff.resolvedViolations
+    };
+    summary.totals.newViolationsAboveThreshold = baselineDiff.newViolations
+      .filter((violation) => reachesThreshold(violation.impact, conf.failOn))
+      .length;
+  }
 
   // Rapport JSON (exploitable en CI)
   const jsonPath = join(outputDir, 'rgaa-report.json');
@@ -166,14 +182,27 @@ export async function runAudit(conf) {
       console.log(`Consommation IA : ${aiUsage.calls} appel(s), ${aiUsage.inputTokens} tokens en entrée + ${aiUsage.outputTokens} en sortie (${aiUsage.model}${cout})`);
     }
     console.log(`Seuil d'échec : ${conf.failOn} (tolérance : ${conf.maxViolations})`);
+    if (baselineDiff) {
+      console.log(`Baseline : ${baselineDiff.newViolations.length} nouvelle(s), ${baselineDiff.resolvedViolations.length} résolue(s)`);
+    }
     console.log(`Rapports : ${jsonPath}${conf.html ? ` et ${join(outputDir, 'rgaa-report.html')}` : ''}`);
   }
 
   let exitCode = 0;
-  if (errors.length && !pages.length) {
+  const thresholdCount = conf.failOnNew
+    ? (summary.totals.newViolationsAboveThreshold ?? 0)
+    : failingCount;
+  if (conf.failOnNew && errors.length) {
+    console.error('\n⚠ Analyse incomplète : comparaison à la baseline impossible pour toutes les pages.');
     exitCode = 2;
-  } else if (failingCount > conf.maxViolations) {
-    console.error(`\n✖ ÉCHEC : ${failingCount} occurrence(s) de niveau "${conf.failOn}" ou plus (tolérance : ${conf.maxViolations}).`);
+  } else if (errors.length && !pages.length) {
+    exitCode = 2;
+  } else if (thresholdCount > conf.maxViolations) {
+    if (conf.failOnNew) {
+      console.error(`\n✖ ÉCHEC : ${thresholdCount} nouvelle(s) occurrence(s) de niveau "${conf.failOn}" ou plus (tolérance : ${conf.maxViolations}).`);
+    } else {
+      console.error(`\n✖ ÉCHEC : ${thresholdCount} occurrence(s) de niveau "${conf.failOn}" ou plus (tolérance : ${conf.maxViolations}).`);
+    }
     exitCode = 1;
   } else if (!conf.quiet) {
     console.log('\n✔ SUCCÈS : aucun dépassement du seuil.');

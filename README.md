@@ -85,6 +85,8 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--output <dossier>` | Dossier des rapports | `rgaa-report` |
 | `--fail-on <niveau>` | Seuil d'échec : `critical`, `serious`, `moderate`, `minor`, `any` | `serious` |
 | `--max-violations <n>` | Tolérance d'occurrences au-dessus du seuil | `0` |
+| `--baseline <fichier>` | Compare les violations au rapport JSON précédent | — |
+| `--fail-on-new` | Avec une baseline, échoue seulement sur les nouvelles violations au-dessus du seuil | désactivé |
 | `--viewport <LxH>` | Taille du viewport | `1280x720` |
 | `--timeout <ms>` | Timeout de chargement | `30000` |
 | `--ai` | Active les signalements IA « à vérifier » (nécessite `ANTHROPIC_API_KEY`) | désactivé |
@@ -96,6 +98,24 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--parcours <fichier>` | Fichier JSON de parcours (actions rejouées avant analyse, voir ci-dessous) | — |
 | `--no-html` | Désactive le rapport HTML | — |
 | `--quiet` | Sortie console minimale | — |
+
+Avec `--baseline`, le rapport JSON inclut les violations nouvelles et résolues,
+comparées par URL, parcours, règle axe et cible CSS. Ajoutez `--fail-on-new`
+pour que seules les nouvelles occurrences au-dessus du seuil `--fail-on`
+fassent échouer la CI ; `--max-violations` s'applique alors à ces nouvelles
+occurrences. Les anciennes violations restent visibles dans le rapport.
+
+```bash
+# Produire la baseline une première fois
+node bin/rgaa-ci.js --url https://mon-site.fr --output rapport-base
+
+# À l'exécution suivante : signaler les évolutions et bloquer sur les nouvelles
+node bin/rgaa-ci.js --url https://mon-site.fr \
+  --baseline rapport-base/rgaa-report.json --fail-on-new
+```
+
+Les mêmes options sont configurables dans `rgaa.config.json` avec les champs
+`baseline` et `failOnNew`.
 
 ### Scénarios d'interaction
 

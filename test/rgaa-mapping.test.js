@@ -47,6 +47,12 @@ test('les règles reviewOnFail sont routées vers « à vérifier », hors couve
   }
 });
 
+test('les résultats incomplete ARIA sont couverts par des signalements non bloquants', () => {
+  assert.deepEqual(AXE_INCOMPLETE_RULES['aria-valid-attr-value'].rgaa, ['8.2']);
+  assert.ok(axeRules.has('aria-valid-attr-value'), 'aria-valid-attr-value n’existe pas dans axe-core');
+  assert.ok(!Object.hasOwn(AXE_REVIEW_RULES, 'aria-valid-attr-value'));
+});
+
 test('le critère 4.10 est signalé à vérifier et non compté comme automatique', () => {
   const { auto, review } = coveredCriteria();
   assert.ok(!auto.includes('4.10'));

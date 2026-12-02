@@ -145,7 +145,8 @@ export const AXE_REVIEW_RULES = {
  * humain doit vérifier. Jamais bloquant.
  */
 export const AXE_INCOMPLETE_RULES = {
-  'color-contrast': { rgaa: ['3.2'], theme: 'Couleurs' }
+  'color-contrast':        { rgaa: ['3.2'], theme: 'Couleurs' },
+  'aria-valid-attr-value': { rgaa: ['8.2'], theme: 'Éléments obligatoires' }
 };
 
 /**

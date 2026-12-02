@@ -8,6 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runAudit } from '../src/runner.js';
 import { fetchSitemapUrls } from '../src/sitemap.js';
+import { validateReport } from '../src/baseline.js';
 
 function printHelp() {
   console.log(`
@@ -26,6 +27,8 @@ Options :
   --fail-on <niveau>     Seuil d'échec : critical | serious | moderate | minor | any
                          (défaut : serious)
   --max-violations <n>   Nombre max de violations tolérées au-dessus du seuil (défaut : 0)
+  --baseline <fichier>   Rapport JSON précédent pour comparer les violations
+  --fail-on-new          Avec --baseline, échouer uniquement sur les nouvelles violations
   --viewport <LxH>       Taille du viewport, ex. 1280x720 (défaut : 1280x720)
   --timeout <ms>         Timeout de chargement de page (défaut : 30000)
   --ai                   Activer les signalements IA « à vérifier » (critères de
@@ -69,6 +72,14 @@ function parseArgs(argv) {
       case '--output': args.output = argv[++i]; break;
       case '--fail-on': args.failOn = argv[++i]; break;
       case '--max-violations': args.maxViolations = Number(argv[++i]); break;
+      case '--baseline':
+        if (!argv[i + 1] || argv[i + 1].startsWith('--')) {
+          console.error('--baseline nécessite un chemin vers un rapport JSON.');
+          process.exit(2);
+        }
+        args.baseline = argv[++i];
+        break;
+      case '--fail-on-new': args.failOnNew = true; break;
       case '--viewport': args.viewport = argv[++i]; break;
       case '--timeout': args.timeout = Number(argv[++i]); break;
       case '--ai': args.ai = true; break;
@@ -113,6 +124,8 @@ function loadConfig(args) {
     output: args.output ?? fileConf.output ?? 'rgaa-report',
     failOn: args.failOn ?? fileConf.failOn ?? 'serious',
     maxViolations: args.maxViolations ?? fileConf.maxViolations ?? 0,
+    baselinePath: args.baseline ?? fileConf.baseline ?? null,
+    failOnNew: args.failOnNew ?? fileConf.failOnNew ?? false,
     viewport: args.viewport ?? fileConf.viewport ?? '1280x720',
     timeout: args.timeout ?? fileConf.timeout ?? 30000,
     html: args.html && (fileConf.html ?? true),
@@ -184,6 +197,33 @@ function loadConfig(args) {
   if (conf.ai.enabled && !process.env.ANTHROPIC_API_KEY) {
     console.error('--ai nécessite la variable d\'environnement ANTHROPIC_API_KEY (ne mettez jamais la clé dans un fichier versionné).');
     process.exit(2);
+  }
+
+  if (conf.failOnNew && !conf.baselinePath) {
+    console.error('--fail-on-new nécessite --baseline <fichier> ou "baseline" dans la configuration.');
+    process.exit(2);
+  }
+  if (typeof conf.failOnNew !== 'boolean') {
+    console.error('"failOnNew" doit être un booléen dans la configuration.');
+    process.exit(2);
+  }
+  if (conf.baselinePath !== null) {
+    if (typeof conf.baselinePath !== 'string' || !conf.baselinePath.trim()) {
+      console.error('"baseline" doit être un chemin vers un rapport JSON.');
+      process.exit(2);
+    }
+    conf.baselinePath = resolve(conf.baselinePath);
+    if (!existsSync(conf.baselinePath)) {
+      console.error(`Fichier de baseline introuvable : ${conf.baselinePath}`);
+      process.exit(2);
+    }
+    try {
+      conf.baseline = JSON.parse(readFileSync(conf.baselinePath, 'utf8'));
+      validateReport(conf.baseline, 'Baseline');
+    } catch (e) {
+      console.error(`Baseline invalide : ${e.message}`);
+      process.exit(2);
+    }
   }
 
   if (conf.login) {

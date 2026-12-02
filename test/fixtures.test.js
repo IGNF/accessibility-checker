@@ -29,7 +29,10 @@ test('les critères attendus par les fixtures figurent dans la couverture annonc
       assert.ok(auto.includes(c), `${fichier} : le critère ${c} n'est pas dans la couverture automatique`);
     }
     for (const c of signalements) {
-      assert.ok(review.includes(c), `${fichier} : le critère ${c} n'est pas dans la couverture « à vérifier »`);
+      assert.ok(
+        review.includes(c) || auto.includes(c),
+        `${fichier} : le critère ${c} n'est couvert ni automatiquement ni « à vérifier »`
+      );
     }
   }
 });
@@ -103,6 +106,10 @@ test('détection des critères RGAA sur les fixtures', { timeout: 900_000 }, asy
         for (const c of signalements) {
           assert.ok((page.findings ?? []).some((f) => f.criterion === c),
             `signalement ${c} absent — signalements : ${(page.findings ?? []).map((f) => f.criterion).join(', ') || 'aucun'}`);
+        }
+        if (fichier === '8.2-aria-labelledby-casse.html') {
+          assert.ok(page.findings.some((f) => f.source === 'axe' && f.criterion === '8.2'));
+          assert.ok(!page.violations.some((v) => v.rule === 'aria-valid-attr-value'));
         }
       });
     }
