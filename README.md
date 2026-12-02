@@ -40,6 +40,30 @@ Sans proxy, retirez `NODE_USE_ENV_PROXY=1`. Le test réel appelle l'API Anthropi
 engendre un coût ; il vérifie des cas positifs et négatifs sur les critères texte et
 sur les images.
 
+### Vérifier le mapping axe-core
+
+`npm run test:mapping` vérifie que les règles annoncées comme violations ne sont ni
+dépréciées ni limitées à des résultats `incomplete`, et que les règles « à vérifier »
+ne gonflent pas la couverture automatique.
+
+Le benchmark ACT compare rgaa-ci aux cas officiels approuvés du [corpus W3C ACT](https://www.w3.org/WAI/content-assets/wcag-act-rules/testcases.json).
+Les correspondances ACT → axe sont volontairement limitées aux règles sélectionnées dans
+`scripts/act-rules.js` ; ce n'est pas une équivalence générale entre WCAG et RGAA.
+Le lot complet contient actuellement 130 cas approuvés ; il nécessite une connexion réseau
+et peut être long. Commencez par une seule règle si vous voulez un contrôle ciblé :
+
+```bash
+npm run test:act -- --list
+npm run test:act -- --rule 674b10
+npm run test:act
+```
+
+Le benchmark télécharge les pages dans un répertoire temporaire, les analyse localement
+avec rgaa-ci puis supprime les fichiers temporaires. Il ignore les cas `inapplicable`,
+affiche les divergences ACT/axe et retourne 1 s'il en trouve, 2 si l'exécution échoue.
+Derrière un proxy avec Node.js 24 ou supérieur, préfixez la commande par
+`NODE_USE_ENV_PROXY=1`.
+
 ## Utilisation
 
 ```bash
@@ -245,7 +269,7 @@ Deux niveaux de résultats, pour concilier couverture et fiabilité :
    titres, landmarks…) et vérifications maison (doctype, id dupliqués, placeholder seul comme
    étiquette, balises de présentation, fieldset sans légende, reflow à 320 px), dont une
    violation prouve objectivement l'échec du critère.
-   Critères concernés : 1.1, 2.1, 2.2, 3.1, 3.2, 4.3, 4.10, 5.7, 6.2, 7.1, 7.3, 8.1–8.5,
+   Critères concernés : 1.1, 2.1, 2.2, 3.1, 3.2, 4.3, 5.7, 6.2, 7.1, 7.3, 8.1–8.5,
    8.8, 8.9, 9.1–9.3, 10.4, 10.11, 10.12, 11.1, 11.6, 11.13, 12.6, 12.7, 13.1, 13.8.
 2. **Signalements « à vérifier » (jamais bloquants)** — détections demandant une confirmation
    humaine :
@@ -255,6 +279,8 @@ Deux niveaux de résultats, pour concilier couverture et fiabilité :
      d'évitement (12.7), tabindex positifs (12.8), piège clavier (12.9), documents
      bureautiques en téléchargement (13.3), contrastes indéterminables par axe — fond
      d'image, dégradé… (3.2) ;
+   - règle axe `no-autoplay-audio` (4.10) : vérification non concluante à confirmer
+     manuellement ;
    - règles axe expérimentales (titre de tableau 5.4, en-têtes de cellules 5.7, paragraphe
      stylé en titre 9.1, étiquette visible ≠ nom accessible 11.2, orientation
      verrouillée 13.9) ;

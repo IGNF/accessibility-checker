@@ -10,8 +10,8 @@
  * page (règles axe « reviewOnFail » : bypass, frame-title-unique).
  * Une liste vide = page témoin : aucune violation attendue.
  *
- * Critères couverts par le mapping mais sans fixture : 4.3 et 4.10 (multimédia) —
- * axe-core classe ces cas en « incomplete », pas en violation déterministe.
+ * 4.3 (multimédia) n'a pas encore de fixture. 4.10 est un signalement « à vérifier » :
+ * axe-core classe no-autoplay-audio en « incomplete », pas en violation déterministe.
  *
  * Les fixtures « …-dans-modale », « …-dans-panneau » et « …-menu-ouvert-320 »
  * exercent les scénarios d'interaction génériques : le défaut n'existe (ou n'est

@@ -28,8 +28,6 @@ export const AXE_TO_RGAA = {
 
   // Thématique 4 — Multimédia
   'video-caption':        { rgaa: ['4.3'], theme: 'Multimédia' },
-  'audio-caption':        { rgaa: ['4.3'], theme: 'Multimédia' },   // 4.3.1 : média temporel sans sous-titres synchronisés
-  'no-autoplay-audio':    { rgaa: ['4.10'], theme: 'Multimédia' },
 
   // Thématique 5 — Tableaux
   'td-headers-attr':      { rgaa: ['5.7'], theme: 'Tableaux' },
@@ -65,8 +63,6 @@ export const AXE_TO_RGAA = {
   'aria-conditional-attr': { rgaa: ['8.2'], theme: 'Éléments obligatoires' },
   'aria-deprecated-role': { rgaa: ['8.2'], theme: 'Éléments obligatoires' },
   'aria-prohibited-attr': { rgaa: ['8.2'], theme: 'Éléments obligatoires' },
-  'aria-roledescription': { rgaa: ['8.2'], theme: 'Éléments obligatoires' }, // 8.2.1 : aria-roledescription hors rôle valide
-  'aria-braille-equivalent': { rgaa: ['8.2'], theme: 'Éléments obligatoires' }, // 8.2.1 : équivalent braille sans alternative standard
 
   // Thématique 8 — Éléments obligatoires
   'document-title':       { rgaa: ['8.5'], theme: 'Éléments obligatoires' },
@@ -74,7 +70,6 @@ export const AXE_TO_RGAA = {
   'html-lang-valid':      { rgaa: ['8.4'], theme: 'Éléments obligatoires' },
   'html-xml-lang-mismatch': { rgaa: ['8.4'], theme: 'Éléments obligatoires' },
   'valid-lang':           { rgaa: ['8.8'], theme: 'Éléments obligatoires' },
-  'duplicate-id-aria':    { rgaa: ['8.2'], theme: 'Éléments obligatoires' },
   'meta-refresh':         { rgaa: ['13.1'], theme: 'Consultation' },
 
   // Thématique 9 — Structuration (9.1/9.2 : via les règles best-practice activées ci-dessous)
@@ -138,7 +133,10 @@ export const BEST_PRACTICE_RULES = [
  */
 export const AXE_REVIEW_RULES = {
   'bypass':             { rgaa: ['12.7'], theme: 'Navigation' },
-  'frame-title-unique': { rgaa: ['2.2'], theme: 'Cadres' }
+  'frame-title-unique': { rgaa: ['2.2'], theme: 'Cadres' },
+  'no-autoplay-audio': { rgaa: ['4.10'], theme: 'Multimédia' },
+  'aria-braille-equivalent': { rgaa: ['8.2'], theme: 'Éléments obligatoires' },
+  'duplicate-id-aria': { rgaa: ['8.2'], theme: 'Éléments obligatoires' }
 };
 
 /**

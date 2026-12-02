@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node bin/rgaa-ci.js --config rgaa.config.json",
     "test:fixtures": "node --test test/fixtures.test.js",
+    "test:mapping": "node --test test/rgaa-mapping.test.js",
+    "test:act": "node scripts/benchmark-act.mjs",
     "test:ia": "node --test test/ia-pipeline.test.js test/fixtures-ia.test.js",
     "test:sso": "node --test test/sso.test.js",
     "test:parcours": "node --test test/parcours.test.js",
