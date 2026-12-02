@@ -32,10 +32,31 @@ function nodeOf(el, failureSummary) {
   return { target: [cssPath(el)], html: (el.outerHTML ?? '').slice(0, 300), failureSummary };
 }
 
-/** Violations déterministes hors axe-core : 8.1, 8.9, 11.6. */
+/** Violations déterministes hors axe-core : 8.1, 8.2, 8.9, 11.1 et 11.6. */
 export function runCustomChecks(win) {
   const doc = win.document;
   const out = [];
+
+  // RGAA 8.2 (test 8.2.1) : les valeurs d'attribut id doivent être uniques
+  const elementsById = new Map();
+  for (const el of doc.querySelectorAll('[id]')) {
+    const id = el.getAttribute('id');
+    if (!elementsById.has(id)) elementsById.set(id, []);
+    elementsById.get(id).push(el);
+  }
+  const duplicateIds = [...elementsById].filter(([, elements]) => elements.length > 1);
+  if (duplicateIds.length) {
+    out.push({
+      id: 'rgaa-duplicate-id',
+      impact: 'moderate',
+      description: 'Chaque valeur d’attribut id doit être unique dans la page (RGAA 8.2)',
+      help: 'Valeur d’attribut id utilisée plusieurs fois',
+      helpUrl: RGAA_URL('8.2'),
+      nodes: duplicateIds.flatMap(([id, elements]) => elements.map((el) => (
+        nodeOf(el, `La valeur id="${id}" est utilisée ${elements.length} fois.`)
+      )))
+    });
+  }
 
   // RGAA 8.1 (tests 8.1.1/8.1.2) : type de document présent et valide
   const dt = doc.doctype;
@@ -66,6 +87,30 @@ export function runCustomChecks(win) {
       help: 'Balises ou attributs de présentation obsolètes détectés',
       helpUrl: RGAA_URL('8.9'),
       nodes: presentational.map((el) => nodeOf(el, 'Remplacer la mise en forme en HTML par des styles CSS.'))
+    });
+  }
+
+  // RGAA 11.1 (test 11.1.1) : un placeholder seul n'est pas une étiquette de champ
+  const placeholderOnly = Array.from(doc.querySelectorAll(
+    'input:not([type]), input[type="text"], input[type="search"], input[type="url"], ' +
+    'input[type="tel"], input[type="email"], input[type="password"], textarea'
+  )).filter((el) => {
+    if (!isVisible(el)) return false;
+    if (!el.getAttribute('placeholder')?.trim()) return false;
+    if (el.labels?.length) return false;
+    if (el.getAttribute('aria-label')?.trim()) return false;
+    if (el.getAttribute('title')?.trim()) return false;
+    const references = (el.getAttribute('aria-labelledby') ?? '').trim().split(/\s+/).filter(Boolean);
+    return !references.some((id) => doc.getElementById(id)?.textContent.trim());
+  });
+  if (placeholderOnly.length) {
+    out.push({
+      id: 'rgaa-placeholder-only-label',
+      impact: 'serious',
+      description: 'Chaque champ de formulaire doit avoir une étiquette conforme (RGAA 11.1)',
+      help: 'Le placeholder est le seul nom du champ et ne constitue pas une étiquette',
+      helpUrl: RGAA_URL('11.1'),
+      nodes: placeholderOnly.map((el) => nodeOf(el, 'Associer une étiquette conforme au champ ; un placeholder seul ne suffit pas.'))
     });
   }
 

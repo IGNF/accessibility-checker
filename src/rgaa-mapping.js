@@ -113,7 +113,9 @@ export const AXE_TO_RGAA = {
 
   // Vérifications maison (src/custom-checks.js)
   'rgaa-doctype':         { rgaa: ['8.1'], theme: 'Éléments obligatoires' }, // 8.1.1/8.1.2 : doctype présent et valide
+  'rgaa-duplicate-id':    { rgaa: ['8.2'], theme: 'Éléments obligatoires' }, // 8.2.1 : valeurs id uniques
   'rgaa-presentation-markup': { rgaa: ['8.9'], theme: 'Éléments obligatoires' }, // 8.9.1 : balises/attributs de présentation
+  'rgaa-placeholder-only-label': { rgaa: ['11.1'], theme: 'Formulaires' }, // 11.1.1 : le placeholder seul n'est pas une étiquette
   'rgaa-fieldset-legend': { rgaa: ['11.6'], theme: 'Formulaires' },    // 11.6.1 : regroupement de champs sans légende
   'rgaa-reflow-320':      { rgaa: ['10.11'], theme: 'Présentation' }   // 10.11.1 : défilement horizontal à 320 px
 };
