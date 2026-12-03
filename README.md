@@ -89,8 +89,10 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--fail-on-new` | Avec une baseline, échoue seulement sur les nouvelles violations au-dessus du seuil | désactivé |
 | `--viewport <LxH>` | Taille du viewport | `1280x720` |
 | `--timeout <ms>` | Timeout de chargement | `30000` |
-| `--ai` | Active les signalements IA « à vérifier » (nécessite `ANTHROPIC_API_KEY`) | désactivé |
-| `--ai-model <nom>` | Modèle Anthropic utilisé | `claude-haiku-4-5` |
+| `--ai` | Active les signalements IA « à vérifier » (Anthropic requiert une clé API) | désactivé |
+| `--ai-provider <nom>` | Fournisseur IA : `anthropic` ou `openai-compatible` | `anthropic` |
+| `--ai-endpoint <url>` | URL complète de l'API Anthropic ou compatible OpenAI | URL du fournisseur |
+| `--ai-model <nom>` | Modèle ; requis avec `openai-compatible` | `claude-haiku-4-5` avec Anthropic |
 | `--ai-max-items <n>` | Éléments max soumis à l'IA par page | `20` |
 | `--no-interactions` | Désactive les scénarios d'interaction génériques (voir ci-dessous) | activés |
 | `--login-origin <url>` | Origine du SSO (Keycloak…) vers lequel redirigent les pages protégées ; identifiants dans `RGAA_LOGIN_USER` / `RGAA_LOGIN_PASSWORD` | — |
@@ -196,8 +198,22 @@ Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
 - `httpHeaders` : en-têtes HTTP à envoyer (ex. jeton d'accès à un environnement de recette) ;
 - `basicAuth` : `{ "username": "...", "password": "..." }` ;
 - `login` : `{ "origin": "https://sso.example.org", "url": "https://site/login", "usernameSelector": "…", "passwordSelector": "…", "submitSelector": "…" }` — les identifiants restent dans `RGAA_LOGIN_USER` / `RGAA_LOGIN_PASSWORD` ;
-- `ai` : `{ "enabled": true, "model": null, "maxItemsPerPage": 20 }` — la clé API n'est
-  **jamais** mise dans ce fichier : uniquement la variable d'environnement `ANTHROPIC_API_KEY`.
+- `ai` : `{ "enabled": true, "provider": "anthropic", "endpoint": null, "model": null, "maxItemsPerPage": 20 }` —
+  les clés API ne sont **jamais** mises dans ce fichier. Utilisez `RGAA_AI_API_KEY` ;
+  `ANTHROPIC_API_KEY` reste accepté pour Anthropic, et `OPENAI_API_KEY` pour
+  `openai-compatible`. Une clé est facultative pour un endpoint compatible local sans authentification.
+
+Exemple avec un endpoint compatible OpenAI :
+
+```bash
+RGAA_AI_API_KEY="$SECRET_IA" node bin/rgaa-ci.js --url https://mon-site.fr --ai \
+  --ai-provider openai-compatible \
+  --ai-endpoint https://api.openai.com/v1/chat/completions \
+  --ai-model gpt-4o-mini
+```
+
+Le format compatible OpenAI utilise Chat Completions, y compris les images en entrée.
+Les signalements restent « à vérifier » et ne font jamais échouer la CI.
 
 ### Coût et réseau du mode IA
 
@@ -214,7 +230,7 @@ Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
 |---|---|
 | `0` | Aucun dépassement du seuil |
 | `1` | Violations au-delà du seuil → le pipeline échoue |
-| `2` | Erreur d'exécution (config invalide, pages inaccessibles) |
+| `2` | Erreur d'exécution (config invalide, analyse partielle ou pages inaccessibles) |
 
 ## Rapports
 
@@ -259,8 +275,9 @@ jobs:
 
 Entrées disponibles : `urls`, `sitemap`, `config` (un `rgaa.config.json` du dépôt appelant,
 ajouter alors un `actions/checkout` avant), `fail-on`, `max-violations`, `max-pages`,
-`output`, `comment-pr`, `artifact-name`, `github-token`, `ai`, `ai-model` et
-`anthropic-api-key` (à passer via `${{ secrets.ANTHROPIC_API_KEY }}`, jamais en clair).
+`output`, `comment-pr`, `artifact-name`, `github-token`, `ai`, `ai-provider`,
+`ai-endpoint`, `ai-model`, `ai-api-key` (clé générique à passer via un secret) et
+`anthropic-api-key` (ancienne entrée conservée pour compatibilité).
 
 L'action publie les rapports en artefact, **commente automatiquement la pull request**
 avec la synthèse par critère RGAA (commentaire mis à jour à chaque push), et fait échouer

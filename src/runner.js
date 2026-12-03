@@ -192,10 +192,12 @@ export async function runAudit(conf) {
   const thresholdCount = conf.failOnNew
     ? (summary.totals.newViolationsAboveThreshold ?? 0)
     : failingCount;
-  if (conf.failOnNew && errors.length) {
-    console.error('\n⚠ Analyse incomplète : comparaison à la baseline impossible pour toutes les pages.');
-    exitCode = 2;
-  } else if (errors.length && !pages.length) {
+  if (errors.length) {
+    if (conf.failOnNew) {
+      console.error('\n⚠ Analyse incomplète : comparaison à la baseline impossible pour toutes les pages.');
+    } else {
+      console.error('\n⚠ Analyse incomplète : certaines pages n’ont pas pu être analysées.');
+    }
     exitCode = 2;
   } else if (thresholdCount > conf.maxViolations) {
     if (conf.failOnNew) {

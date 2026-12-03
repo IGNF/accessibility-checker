@@ -33,9 +33,12 @@ Options :
   --timeout <ms>         Timeout de chargement de page (défaut : 30000)
   --ai                   Activer les signalements IA « à vérifier » (critères de
                          jugement : 1.2, 1.3, 6.1, 8.6, 8.7, 11.2, 11.9…).
-                         Nécessite la variable d'environnement ANTHROPIC_API_KEY.
+                         Anthropic nécessite une clé API ; openai-compatible accepte
+                         RGAA_AI_API_KEY ou OPENAI_API_KEY.
                          Jamais bloquant pour la CI.
-  --ai-model <nom>       Modèle Anthropic à utiliser (défaut : claude-haiku-4-5)
+  --ai-provider <nom>    Fournisseur : anthropic | openai-compatible (défaut : anthropic)
+  --ai-endpoint <url>    URL complète de l'API (endpoint compatible OpenAI ou Anthropic)
+  --ai-model <nom>       Modèle à utiliser (défaut Anthropic : claude-haiku-4-5)
   --ai-max-items <n>     Nombre max d'éléments soumis à l'IA par page (défaut : 20)
   --login-origin <url>   Origine du formulaire de connexion (SSO Keycloak…) vers lequel
                          les pages protégées redirigent, ex. https://sso.example.org. Les
@@ -56,7 +59,7 @@ Options :
 Codes de sortie :
   0  aucun dépassement du seuil
   1  violations au-delà du seuil
-  2  erreur d'exécution (page inaccessible, config invalide…)
+  2  erreur d'exécution (analyse partielle ou impossible, config invalide…)
 `);
 }
 
@@ -83,6 +86,8 @@ function parseArgs(argv) {
       case '--viewport': args.viewport = argv[++i]; break;
       case '--timeout': args.timeout = Number(argv[++i]); break;
       case '--ai': args.ai = true; break;
+      case '--ai-provider': args.aiProvider = argv[++i]; break;
+      case '--ai-endpoint': args.aiEndpoint = argv[++i]; break;
       case '--ai-model': args.aiModel = argv[++i]; break;
       case '--ai-max-items': args.aiMaxItems = Number(argv[++i]); break;
       case '--login-origin': args.loginOrigin = argv[++i]; break;
@@ -149,6 +154,8 @@ function loadConfig(args) {
       : null,
     ai: {
       enabled: args.ai ?? fileConf.ai?.enabled ?? false,
+      provider: args.aiProvider ?? fileConf.ai?.provider ?? 'anthropic',
+      endpoint: args.aiEndpoint ?? fileConf.ai?.endpoint ?? null,
       model: args.aiModel ?? fileConf.ai?.model ?? null,
       maxItemsPerPage: args.aiMaxItems ?? fileConf.ai?.maxItemsPerPage ?? 20
     }
@@ -194,8 +201,30 @@ function loadConfig(args) {
     process.exit(2);
   }
 
-  if (conf.ai.enabled && !process.env.ANTHROPIC_API_KEY) {
-    console.error('--ai nécessite la variable d\'environnement ANTHROPIC_API_KEY (ne mettez jamais la clé dans un fichier versionné).');
+  if (!['anthropic', 'openai-compatible'].includes(conf.ai.provider)) {
+    console.error('"ai.provider" doit être "anthropic" ou "openai-compatible".');
+    process.exit(2);
+  }
+  if (conf.ai.endpoint !== null) {
+    let endpoint;
+    try {
+      endpoint = new URL(conf.ai.endpoint);
+    } catch {
+      console.error('"ai.endpoint" doit être une URL absolue HTTP(S).');
+      process.exit(2);
+    }
+    if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password) {
+      console.error('"ai.endpoint" doit être une URL HTTP(S) sans identifiants intégrés.');
+      process.exit(2);
+    }
+  }
+  if (conf.ai.enabled && conf.ai.provider === 'openai-compatible' && !conf.ai.model) {
+    console.error('"ai.model" est requis avec le fournisseur openai-compatible.');
+    process.exit(2);
+  }
+  if (conf.ai.enabled && conf.ai.provider === 'anthropic'
+      && !process.env.RGAA_AI_API_KEY && !process.env.ANTHROPIC_API_KEY) {
+    console.error('--ai avec Anthropic nécessite RGAA_AI_API_KEY ou ANTHROPIC_API_KEY (ne mettez jamais la clé dans un fichier versionné).');
     process.exit(2);
   }
 

@@ -34,15 +34,27 @@ inputs:
     required: false
     default: "rgaa-report"
   ai:
-    description: "Activer les signalements IA « à vérifier » (nécessite anthropic-api-key) : true | false"
+    description: "Activer les signalements IA « à vérifier » (Anthropic requiert une clé API) : true | false"
     required: false
     default: "false"
   ai-model:
-    description: "Modèle Anthropic utilisé pour les signalements IA (défaut : claude-haiku-4-5)"
+    description: "Modèle utilisé pour les signalements IA (requis avec openai-compatible)"
+    required: false
+    default: ""
+  ai-provider:
+    description: "Fournisseur IA : anthropic ou openai-compatible (défaut : anthropic)"
+    required: false
+    default: ""
+  ai-endpoint:
+    description: "URL complète de l'endpoint Anthropic ou compatible OpenAI"
+    required: false
+    default: ""
+  ai-api-key:
+    description: "Clé API générique (secret) pour le fournisseur IA sélectionné"
     required: false
     default: ""
   anthropic-api-key:
-    description: "Clé API Anthropic — passer un secret (secrets.ANTHROPIC_API_KEY), jamais en clair"
+    description: "Clé API Anthropic historique — passer un secret, jamais en clair"
     required: false
     default: ""
   comment-pr:
@@ -96,16 +108,22 @@ runs:
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_AI: ${{ inputs.ai }}
         INPUT_AI_MODEL: ${{ inputs.ai-model }}
+        INPUT_AI_PROVIDER: ${{ inputs.ai-provider }}
+        INPUT_AI_ENDPOINT: ${{ inputs.ai-endpoint }}
+        INPUT_AI_API_KEY: ${{ inputs.ai-api-key }}
         INPUT_AI_KEY: ${{ inputs.anthropic-api-key }}
       run: |
         # La clé ne transite que par l'environnement, jamais en argument (visible dans ps/logs)
         [ -n "$INPUT_AI_KEY" ] && export ANTHROPIC_API_KEY="$INPUT_AI_KEY"
+        [ -n "$INPUT_AI_API_KEY" ] && export RGAA_AI_API_KEY="$INPUT_AI_API_KEY"
         ARGS=()
         [ -n "$INPUT_CONFIG" ] && ARGS+=(--config "$INPUT_CONFIG")
         for u in $INPUT_URLS; do ARGS+=(--url "$u"); done
         [ -n "$INPUT_SITEMAP" ] && ARGS+=(--sitemap "$INPUT_SITEMAP" --max-pages "$INPUT_MAX_PAGES")
         [ "$INPUT_AI" = "true" ] && ARGS+=(--ai)
         [ -n "$INPUT_AI_MODEL" ] && ARGS+=(--ai-model "$INPUT_AI_MODEL")
+        [ -n "$INPUT_AI_PROVIDER" ] && ARGS+=(--ai-provider "$INPUT_AI_PROVIDER")
+        [ -n "$INPUT_AI_ENDPOINT" ] && ARGS+=(--ai-endpoint "$INPUT_AI_ENDPOINT")
         set +e
         node "$GITHUB_ACTION_PATH/bin/rgaa-ci.js" "${ARGS[@]}" \
           --output "$INPUT_OUTPUT" \

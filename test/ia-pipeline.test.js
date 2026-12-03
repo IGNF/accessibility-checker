@@ -12,6 +12,8 @@ import { AI_CRITERIA } from '../src/rgaa-mapping.js';
 
 const fetchOriginal = globalThis.fetch;
 const cleOriginale = process.env.ANTHROPIC_API_KEY;
+const cleGeneriqueOriginale = process.env.RGAA_AI_API_KEY;
+const cleOpenAiOriginale = process.env.OPENAI_API_KEY;
 const silencieux = { error: () => {} };
 const conf = { ai: { model: null } };
 
@@ -20,6 +22,10 @@ afterEach(() => {
   globalThis.fetch = fetchOriginal;
   if (cleOriginale === undefined) delete process.env.ANTHROPIC_API_KEY;
   else process.env.ANTHROPIC_API_KEY = cleOriginale;
+  if (cleGeneriqueOriginale === undefined) delete process.env.RGAA_AI_API_KEY;
+  else process.env.RGAA_AI_API_KEY = cleGeneriqueOriginale;
+  if (cleOpenAiOriginale === undefined) delete process.env.OPENAI_API_KEY;
+  else process.env.OPENAI_API_KEY = cleOpenAiOriginale;
 });
 
 function reponseApi(texte) {
@@ -45,17 +51,26 @@ function pageDeTest() {
 }
 
 test('signalements IA : mapping, filtrage des critères hors périmètre et bornage de la confiance', async () => {
-  globalThis.fetch = async () => reponseApi('```json\n' + JSON.stringify({
-    signalements: [
-      { critere: '6.1', cible: 'Cliquez ici', probleme: 'Lien non explicite', confiance: 0.8 },
-      { critere: '3.2', cible: 'texte gris', probleme: 'hors périmètre IA, doit être filtré', confiance: 0.9 },
-      { critere: '11.9', cible: 'Bouton « 1 »', probleme: 'Intitulé non pertinent', confiance: 1.4 }
-    ]
-  }) + '\n```');
+  let endpoint;
+  let options;
+  globalThis.fetch = async (url, requestOptions) => {
+    endpoint = url;
+    options = requestOptions;
+    return reponseApi('```json\n' + JSON.stringify({
+      signalements: [
+        { critere: '6.1', cible: 'Cliquez ici', probleme: 'Lien non explicite', confiance: 0.8 },
+        { critere: '3.2', cible: 'texte gris', probleme: 'hors périmètre IA, doit être filtré', confiance: 0.9 },
+        { critere: '11.9', cible: 'Bouton « 1 »', probleme: 'Intitulé non pertinent', confiance: 1.4 }
+      ]
+    }) + '\n```');
+  };
 
   const page = pageDeTest();
   const usage = await runAiChecks([page], conf, silencieux);
 
+  assert.equal(endpoint, 'https://api.anthropic.com/v1/messages');
+  assert.equal(options.headers['x-api-key'], 'cle-de-test');
+  assert.equal(options.headers['anthropic-version'], '2023-06-01');
   assert.equal(page.findings.length, 2, JSON.stringify(page.findings));
   const [lien, bouton] = page.findings;
   assert.deepEqual(
@@ -69,6 +84,79 @@ test('signalements IA : mapping, filtrage des critères hors périmètre et born
     { calls: usage.calls, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
     { calls: 1, inputTokens: 100, outputTokens: 20 }
   );
+});
+
+test('fournisseur compatible OpenAI : endpoint, authentification, texte et image', async () => {
+  process.env.RGAA_AI_API_KEY = 'cle-compatible-de-test';
+  const appels = [];
+  globalThis.fetch = async (url, options) => {
+    if (url === 'https://images.exemple.test/logo.png') {
+      return {
+        ok: true,
+        headers: { get: () => 'image/png' },
+        arrayBuffer: async () => Uint8Array.from([0]).buffer
+      };
+    }
+    appels.push({ url, options, body: JSON.parse(options.body) });
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: '{"signalements":[{"critere":"1.2","cible":"logo","probleme":"Image informative","confiance":0.8}]}' } }],
+        usage: { prompt_tokens: 120, completion_tokens: 24 }
+      })
+    };
+  };
+  const page = pageDeTest();
+  page.aiExtracts.imagesDecoratives = [{ src: 'https://images.exemple.test/logo.png' }];
+
+  const usage = await runAiChecks([page], {
+    ai: {
+      provider: 'openai-compatible',
+      endpoint: 'https://ia.exemple.test/v1/chat/completions',
+      model: 'modele-local'
+    }
+  }, silencieux);
+
+  assert.equal(appels.length, 2, 'analyse texte puis analyse image');
+  for (const appel of appels) {
+    assert.equal(appel.url, 'https://ia.exemple.test/v1/chat/completions');
+    assert.equal(appel.options.headers.authorization, 'Bearer cle-compatible-de-test');
+    assert.equal(appel.options.headers['x-api-key'], undefined);
+    assert.equal(appel.body.model, 'modele-local');
+    assert.equal(appel.body.messages[0].role, 'system');
+  }
+  assert.ok(appels[0].body.messages[1].content.some((block) =>
+    block.type === 'text' && /Extraits de la page/.test(block.text)));
+  assert.ok(appels[1].body.messages[1].content.some((block) =>
+    block.type === 'image_url' && block.image_url.url === 'data:image/png;base64,AA=='));
+  assert.equal(page.findings[0].criterion, '1.2');
+  assert.deepEqual(
+    { calls: usage.calls, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
+    { calls: 2, inputTokens: 240, outputTokens: 48 }
+  );
+  assert.equal(usage.estimatedCostUsd, null, 'ne pas appliquer le tarif Anthropic aux autres fournisseurs');
+});
+
+test('endpoint compatible local : clé API facultative', async () => {
+  delete process.env.RGAA_AI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  let headers;
+  globalThis.fetch = async (_url, options) => {
+    headers = options.headers;
+    return {
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: '{"signalements":[]}' } }],
+        usage: { prompt_tokens: 1, completion_tokens: 1 }
+      })
+    };
+  };
+
+  await runAiChecks([pageDeTest()], {
+    ai: { provider: 'openai-compatible', model: 'modele-local' }
+  }, silencieux);
+
+  assert.equal(headers.authorization, undefined);
 });
 
 test('réponse IA non analysable : aucun signalement, pas d\'exception', async () => {

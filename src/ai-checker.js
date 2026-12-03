@@ -1,15 +1,18 @@
 /**
- * Tier IA « à vérifier » : soumet des extraits de page à l'API Anthropic pour
+ * Tier IA « à vérifier » : soumet des extraits de page à un fournisseur IA pour
  * les critères RGAA nécessitant un jugement humain (pertinence des alternatives,
  * caractère explicite des liens…). Les signalements produits ne sont JAMAIS
  * comptés dans le seuil d'échec de la CI : ils demandent une revue humaine.
  * La clé API est lue exclusivement dans la variable d'environnement
- * ANTHROPIC_API_KEY (jamais dans la configuration, jamais journalisée).
+ * RGAA_AI_API_KEY ou la variable historique du fournisseur (jamais dans la
+ * configuration, jamais journalisée).
  */
 import { AI_CRITERIA, themeOf } from './rgaa-mapping.js';
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
+const OPENAI_COMPATIBLE_URL = 'https://api.openai.com/v1/chat/completions';
+const PROVIDERS = ['anthropic', 'openai-compatible'];
 export const DEFAULT_MODEL = 'claude-haiku-4-5';
 // Tarif indicatif ($ par million de tokens) pour l'estimation de coût affichée dans les rapports
 const PRICING = {
@@ -57,9 +60,19 @@ ${JSON_FORMAT}`;
  * Retourne la consommation de tokens cumulée { model, calls, inputTokens, outputTokens, estimatedCostUsd }.
  */
 export async function runAiChecks(pages, conf, log = console) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error('variable d\'environnement ANTHROPIC_API_KEY absente (requise par --ai)');
-  const model = conf.ai.model || DEFAULT_MODEL;
+  const provider = conf.ai.provider ?? 'anthropic';
+  if (!PROVIDERS.includes(provider)) {
+    throw new Error(`fournisseur IA inconnu : ${provider}`);
+  }
+  const apiKey = process.env.RGAA_AI_API_KEY
+    || (provider === 'anthropic' ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY);
+  if (provider === 'anthropic' && !apiKey) {
+    throw new Error('variable d\'environnement RGAA_AI_API_KEY ou ANTHROPIC_API_KEY absente (requise par --ai)');
+  }
+  const model = conf.ai.model || (provider === 'anthropic' ? DEFAULT_MODEL : null);
+  if (!model) throw new Error('ai.model est requis avec le fournisseur openai-compatible');
+  const endpoint = conf.ai.endpoint
+    || (provider === 'anthropic' ? API_URL : OPENAI_COMPATIBLE_URL);
   const usage = { model, calls: 0, inputTokens: 0, outputTokens: 0 };
 
   for (const page of pages) {
@@ -67,33 +80,33 @@ export async function runAiChecks(pages, conf, log = console) {
     if (!extracts) continue;
     const findings = [];
     try {
-      findings.push(...await analyzeText(apiKey, model, extracts, usage));
+      findings.push(...await analyzeText(provider, endpoint, apiKey, model, extracts, usage));
     } catch (e) {
       log.error(`  ⚠ Analyse IA (texte) impossible sur ${page.url} : ${e.message}`);
     }
     try {
-      findings.push(...await analyzeImages(apiKey, model, extracts, usage));
+      findings.push(...await analyzeImages(provider, endpoint, apiKey, model, extracts, usage));
     } catch (e) {
       log.error(`  ⚠ Analyse IA (images) impossible sur ${page.url} : ${e.message}`);
     }
     page.findings = [...(page.findings ?? []), ...findings];
     delete page.aiExtracts;
   }
-  usage.estimatedCostUsd = estimateCost(usage);
+  usage.estimatedCostUsd = provider === 'anthropic' ? estimateCost(usage) : null;
   return usage;
 }
 
-async function analyzeText(apiKey, model, extracts, usage) {
+async function analyzeText(provider, endpoint, apiKey, model, extracts, usage) {
   const { imagesDecoratives, imagesInformatives, ...textExtracts } = extracts;
   const content = [{
     type: 'text',
     text: `Extraits de la page à auditer (JSON) :\n${JSON.stringify(textExtracts, null, 1)}`
   }];
-  const answer = await callAnthropic(apiKey, model, TEXT_SYSTEM, content, usage);
+  const answer = await callProvider(provider, endpoint, apiKey, model, TEXT_SYSTEM, content, usage);
   return parseFindings(answer);
 }
 
-async function analyzeImages(apiKey, model, extracts, usage) {
+async function analyzeImages(provider, endpoint, apiKey, model, extracts, usage) {
   const items = [
     ...extracts.imagesDecoratives.map((i) => ({ ...i, statut: 'déclarée décorative' })),
     ...extracts.imagesInformatives.map((i) => ({
@@ -113,7 +126,7 @@ async function analyzeImages(apiKey, model, extracts, usage) {
   }
   if (!content.length) return [];
   content.push({ type: 'text', text: 'Audite ces images au regard des critères 1.2, 1.3, 1.6 et 1.8.' });
-  const answer = await callAnthropic(apiKey, model, VISION_SYSTEM, content, usage);
+  const answer = await callProvider(provider, endpoint, apiKey, model, VISION_SYSTEM, content, usage);
   return parseFindings(answer);
 }
 
@@ -131,27 +144,56 @@ async function fetchImage(url) {
   }
 }
 
-async function callAnthropic(apiKey, model, system, content, usage) {
-  const res = await fetch(API_URL, {
+async function callProvider(provider, endpoint, apiKey, model, system, content, usage) {
+  const anthropic = provider === 'anthropic';
+  const requestContent = anthropic ? content : content.map((block) => (
+    block.type === 'image'
+      ? {
+          type: 'image_url',
+          image_url: {
+            url: `data:${block.source.media_type};base64,${block.source.data}`
+          }
+        }
+      : { type: 'text', text: block.text }
+  ));
+  const headers = { 'content-type': 'application/json' };
+  if (anthropic) {
+    headers['anthropic-version'] = API_VERSION;
+    if (apiKey) headers['x-api-key'] = apiKey;
+  } else if (apiKey) {
+    headers.authorization = `Bearer ${apiKey}`;
+  }
+  const body = anthropic
+    ? { model, max_tokens: 1500, system, messages: [{ role: 'user', content: requestContent }] }
+    : {
+        model,
+        max_tokens: 1500,
+        messages: [{ role: 'system', content: system }, { role: 'user', content: requestContent }]
+      };
+  const res = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': API_VERSION,
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({ model, max_tokens: 1500, system, messages: [{ role: 'user', content }] }),
+    headers,
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(90000)
   });
   if (!res.ok) {
-    throw new Error(`API Anthropic ${res.status} — ${(await res.text()).slice(0, 200)}`);
+    const details = (await res.text()).slice(0, 200);
+    throw new Error(`API ${provider} ${res.status} — ${apiKey ? details.replaceAll(apiKey, '[REDACTED]') : details}`);
   }
   const data = await res.json();
   if (usage) {
     usage.calls += 1;
-    usage.inputTokens += data.usage?.input_tokens ?? 0;
-    usage.outputTokens += data.usage?.output_tokens ?? 0;
+    usage.inputTokens += data.usage?.input_tokens ?? data.usage?.prompt_tokens ?? 0;
+    usage.outputTokens += data.usage?.output_tokens ?? data.usage?.completion_tokens ?? 0;
   }
-  return data.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+  const answer = anthropic
+    ? data.content?.filter((b) => b.type === 'text').map((b) => b.text).join('\n')
+    : data.choices?.[0]?.message?.content;
+  if (typeof answer === 'string') return answer;
+  if (Array.isArray(answer)) {
+    return answer.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+  }
+  throw new Error(`réponse API ${provider} invalide : contenu textuel absent`);
 }
 
 function parseFindings(answer) {
