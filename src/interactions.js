@@ -20,11 +20,78 @@
 export const INTERACTION_LIMITS = { disclosures: 20, modals: 5 };
 
 const DIALOG_SELECTOR = 'dialog, [role="dialog"], [role="alertdialog"]';
+const CONSENT_REGION_SELECTOR = [
+  DIALOG_SELECTOR,
+  '[role="banner"]',
+  '[role="region"]',
+  'aside',
+  'section',
+  '[aria-label]',
+  '[aria-labelledby]',
+  '[id*="cookie" i]',
+  '[class*="cookie" i]',
+  '[id*="consent" i]',
+  '[class*="consent" i]'
+].join(', ');
+const CONSENT_CONTEXT = /\b(?:cookies?|consent(?:ement)?|traceurs?|trackers?)\b/;
+const REFUSAL_CONTROL_SELECTOR = 'button, [role="button"], input[type="button"], input[type="submit"]';
 
 function isVisible(el) {
   if (!el || !el.isConnected) return false;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0;
+}
+
+function normalizeText(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function consentRefusalPriority(el) {
+  const label = normalizeText(
+    el.getAttribute('aria-label')
+      || el.getAttribute('title')
+      || el.textContent
+      || el.value
+      || ''
+  );
+  if (/^(?:tout|tous) refuser$|^refuser tout$|^refuser (?:tous? les )?(?:cookies?|traceurs?)(?: non essentiels?)?$|^continuer sans accepter(?: les cookies?)?$|^(?:reject|decline|deny) all(?: cookies?)?$|^continue without accepting(?: cookies?)?$/.test(label)) {
+    return 2;
+  }
+  if (/^(?:refuser|rejeter|reject|decline|deny)$/.test(label)) return 1;
+  return 0;
+}
+
+/** Trouve un contrôle explicite de refus dans une zone identifiée comme consentement. */
+export function findConsentRefusal(doc) {
+  const candidates = Array.from(doc.querySelectorAll(REFUSAL_CONTROL_SELECTOR))
+    .filter((el) => isVisible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true')
+    .map((el) => ({ el, priority: consentRefusalPriority(el), label: describeTrigger(el) }))
+    .filter((candidate) => candidate.priority > 0);
+
+  const eligible = candidates.filter(({ el }) => {
+    let region = el.parentElement;
+    let depth = 0;
+    while (region && region !== doc.body && region !== doc.documentElement && depth < 8) {
+      const text = normalizeText([
+        region.getAttribute('aria-label'),
+        region.getAttribute('title'),
+        region.textContent
+      ].filter(Boolean).join(' '));
+      const boundedText = text.length <= 1500;
+      const hasConsentContext = boundedText && CONSENT_CONTEXT.test(text);
+      const boundedGenericRegion = region.tagName.toLowerCase() === 'div' && boundedText;
+      if (isVisible(region)
+          && hasConsentContext
+          && (region.matches(CONSENT_REGION_SELECTOR) || boundedGenericRegion)) return true;
+      region = region.parentElement;
+      depth++;
+    }
+    return false;
+  });
+
+  eligible.sort((a, b) => b.priority - a.priority);
+  return eligible[0] ?? null;
 }
 
 function controlledTargets(el, doc) {

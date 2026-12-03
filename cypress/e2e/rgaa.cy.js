@@ -18,7 +18,14 @@ import {
   collectAiExtracts,
   checkFormState
 } from '../../src/custom-checks.js';
-import { findTriggers, describeTrigger, closeDialogs, violationKeys, newViolations } from '../../src/interactions.js';
+import {
+  findConsentRefusal,
+  findTriggers,
+  describeTrigger,
+  closeDialogs,
+  violationKeys,
+  newViolations
+} from '../../src/interactions.js';
 import frLocale from 'axe-core/locales/fr.json';
 
 const conf = Cypress.env('rgaa');
@@ -210,7 +217,7 @@ function restoreLoginSession() {
  * Ouvre une page prête à être analysée : neutralisation de la CSP, restauration de la
  * session SSO, visite, attente du rendu (SPA) et injection d'axe-core.
  */
-function openPage(url) {
+function openPage(url, page) {
   // Neutralise la CSP (en-tête et balise meta) qui bloquerait l'injection d'axe-core
   cy.intercept({ resourceType: 'document' }, (req) => {
     req.continue((res) => {
@@ -252,6 +259,23 @@ function openPage(url) {
   });
   if (conf.waitAfterLoad) cy.wait(conf.waitAfterLoad);
 
+  page.interactions = {
+    ...(page.interactions ?? {}),
+    consentDismissal: { status: conf.dismissConsent ? 'no-refusal-found' : 'disabled' }
+  };
+  if (conf.dismissConsent) {
+    cy.window({ log: false }).then((win) => {
+      const refusal = findConsentRefusal(win.document);
+      if (!refusal) return;
+      refusal.el.click();
+      page.interactions = {
+        ...page.interactions,
+        consentDismissal: { status: 'refusal-clicked', button: refusal.label }
+      };
+      return cy.wait(SETTLE_MS, { log: false });
+    });
+  }
+
   cy.injectAxe();
   cy.configureAxe({ locale: frLocale });
 }
@@ -263,8 +287,6 @@ function openPage(url) {
  * l'étape vérifie en plus l'état du formulaire soumis (11.10, 12.8, 8.6, 7.5).
  */
 function runParcours(pc) {
-  openPage(pc.url);
-
   const page = {
     url: pc.url,
     parcours: pc.nom,
@@ -279,6 +301,7 @@ function runParcours(pc) {
     links: [],
     aiExtracts: null
   };
+  openPage(pc.url, page);
   const seen = new Set();
   const seenFindings = new Set();
   let titleBefore = '';
@@ -362,8 +385,6 @@ describe('Audit RGAA (critères automatisables)', () => {
 
   conf.urls.forEach((url) => {
     it(`analyse ${url}`, () => {
-      openPage(url);
-
       const page = {
         url,
         timestamp: new Date().toISOString(),
@@ -376,6 +397,7 @@ describe('Audit RGAA (critères automatisables)', () => {
         links: [],
         aiExtracts: null
       };
+      openPage(url, page);
 
       cy.window({ log: false })
         .then({ timeout: 120000 }, (win) => {

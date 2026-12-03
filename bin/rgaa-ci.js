@@ -50,6 +50,8 @@ Options :
   --parcours <fichier>   Fichier JSON de parcours : suites d'actions (cliquer, saisir, soumettre,
                          attendre, analyser) rejouées avant analyse — ex. soumission d'un
                          formulaire vide (11.10, 12.8, 8.6). Voir README.
+  --dismiss-consent      Activer le refus des bandeaux détectés (défaut)
+  --no-dismiss-consent   Désactiver le refus automatique des bandeaux de consentement
   --no-interactions      Désactiver les scénarios d'interaction génériques (ouverture des
                          menus, dépliables et modales avant réanalyse ; menu ouvert à 320 px).
   --no-html              Ne pas générer le rapport HTML
@@ -93,6 +95,8 @@ function parseArgs(argv) {
       case '--login-origin': args.loginOrigin = argv[++i]; break;
       case '--login-url': args.loginUrl = argv[++i]; break;
       case '--parcours': args.parcoursFile = argv[++i]; break;
+      case '--dismiss-consent': args.dismissConsent = true; break;
+      case '--no-dismiss-consent': args.dismissConsent = false; break;
       case '--no-interactions': args.interactions = false; break;
       case '--no-html': args.html = false; break;
       case '--quiet': args.quiet = true; break;
@@ -137,6 +141,7 @@ function loadConfig(args) {
     quiet: args.quiet || (fileConf.quiet ?? false),
     ignoreRules: fileConf.ignoreRules ?? [],
     waitAfterLoad: fileConf.waitAfterLoad ?? 1000,
+    dismissConsent: args.dismissConsent ?? fileConf.dismissConsent ?? true,
     interactions: args.interactions ?? fileConf.interactions ?? true,
     parcours: fileConf.parcours ?? [],
     httpHeaders: fileConf.httpHeaders ?? {},
@@ -234,6 +239,10 @@ function loadConfig(args) {
   }
   if (typeof conf.failOnNew !== 'boolean') {
     console.error('"failOnNew" doit être un booléen dans la configuration.');
+    process.exit(2);
+  }
+  if (typeof conf.dismissConsent !== 'boolean') {
+    console.error('"dismissConsent" doit être un booléen dans la configuration.');
     process.exit(2);
   }
   if (conf.baselinePath !== null) {

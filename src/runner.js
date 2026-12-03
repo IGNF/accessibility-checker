@@ -57,6 +57,7 @@ export async function runAudit(conf) {
         basicAuth: conf.basicAuth,
         login: conf.login,
         waitAfterLoad: conf.waitAfterLoad,
+        dismissConsent: conf.dismissConsent,
         interactions: conf.interactions !== false,
         parcours: conf.parcours ?? [],
         ai: conf.ai?.enabled ? { maxItemsPerPage: conf.ai.maxItemsPerPage } : null,
@@ -128,6 +129,7 @@ export async function runAudit(conf) {
       viewport: conf.viewport,
       ignoreRules: conf.ignoreRules,
       interactions: conf.interactions !== false,
+      dismissConsent: conf.dismissConsent,
       ai: !!conf.ai?.enabled
     },
     coverage: coveredCriteria({ ai: !!conf.ai?.enabled }),

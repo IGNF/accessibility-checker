@@ -53,6 +53,10 @@ inputs:
     description: "Clé API générique (secret) pour le fournisseur IA sélectionné"
     required: false
     default: ""
+  dismiss-consent:
+    description: "Refuser les bandeaux de consentement détectés avant l'audit : true | false (défaut : true)"
+    required: false
+    default: ""
   anthropic-api-key:
     description: "Clé API Anthropic historique — passer un secret, jamais en clair"
     required: false
@@ -111,6 +115,7 @@ runs:
         INPUT_AI_PROVIDER: ${{ inputs.ai-provider }}
         INPUT_AI_ENDPOINT: ${{ inputs.ai-endpoint }}
         INPUT_AI_API_KEY: ${{ inputs.ai-api-key }}
+        INPUT_DISMISS_CONSENT: ${{ inputs.dismiss-consent }}
         INPUT_AI_KEY: ${{ inputs.anthropic-api-key }}
       run: |
         # La clé ne transite que par l'environnement, jamais en argument (visible dans ps/logs)
@@ -124,6 +129,8 @@ runs:
         [ -n "$INPUT_AI_MODEL" ] && ARGS+=(--ai-model "$INPUT_AI_MODEL")
         [ -n "$INPUT_AI_PROVIDER" ] && ARGS+=(--ai-provider "$INPUT_AI_PROVIDER")
         [ -n "$INPUT_AI_ENDPOINT" ] && ARGS+=(--ai-endpoint "$INPUT_AI_ENDPOINT")
+        [ "$INPUT_DISMISS_CONSENT" = "true" ] && ARGS+=(--dismiss-consent)
+        [ "$INPUT_DISMISS_CONSENT" = "false" ] && ARGS+=(--no-dismiss-consent)
         set +e
         node "$GITHUB_ACTION_PATH/bin/rgaa-ci.js" "${ARGS[@]}" \
           --output "$INPUT_OUTPUT" \

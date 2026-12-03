@@ -94,6 +94,7 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--ai-endpoint <url>` | URL complète de l'API Anthropic ou compatible OpenAI | URL du fournisseur |
 | `--ai-model <nom>` | Modèle ; requis avec `openai-compatible` | `claude-haiku-4-5` avec Anthropic |
 | `--ai-max-items <n>` | Éléments max soumis à l'IA par page | `20` |
+| `--dismiss-consent` / `--no-dismiss-consent` | Active / désactive le refus des bandeaux de consentement | activé |
 | `--no-interactions` | Désactive les scénarios d'interaction génériques (voir ci-dessous) | activés |
 | `--login-origin <url>` | Origine du SSO (Keycloak…) vers lequel redirigent les pages protégées ; identifiants dans `RGAA_LOGIN_USER` / `RGAA_LOGIN_PASSWORD` | — |
 | `--login-url <url>` | Page qui déclenche la connexion (ex. `https://site/login`) | première URL |
@@ -121,6 +122,14 @@ Les mêmes options sont configurables dans `rgaa.config.json` avec les champs
 
 ### Scénarios d'interaction
 
+Avant la première analyse, l'outil cherche un bouton de refus explicite dans une
+zone identifiée comme liée aux cookies ou au consentement. Il privilégie « Tout
+refuser » et n'active jamais « Accepter » ; sans bouton de refus reconnu, il ne
+touche pas au bandeau. Le rapport indique l'action dans
+`pages[].interactions.consentDismissal` (`refusal-clicked`, `no-refusal-found` ou
+`disabled`) et la configuration dans `config.dismissConsent`. Désactivez ce
+comportement avec `--no-dismiss-consent` ou `"dismissConsent": false`.
+
 Une part importante des non-conformités relevées en audit manuel se trouve dans des
 contenus masqués au chargement : menus, accordéons, panneaux, modales. Après l'analyse
 de la page telle que chargée, l'outil :
@@ -132,12 +141,13 @@ de la page telle que chargée, l'outil :
 3. à 320 px de large, ouvre le **menu** de l'en-tête et ses sous-menus avant de
    revérifier l'absence de défilement horizontal (critère 10.11).
 
-Aucun sélecteur propre à un site n'est utilisé ; les liens et boutons de soumission ne
-sont jamais activés, et toute navigation hors de la page interrompt la passe. Seules les
+Aucun sélecteur propre à un site n'est utilisé ; les scénarios de menus et de modales
+n'activent ni lien ni bouton de soumission, et toute navigation hors de la page interrompt
+la passe. Seules les
 occurrences **nouvelles** sont ajoutées au rapport, annotées de l'état qui les a révélées
 (ex. « après ouverture de la modale « Paramètres d'affichage » »). Limites : 20 dépliables
 et 5 modales par page. Désactivable avec `--no-interactions` ou `"interactions": false`
-dans la configuration.
+dans la configuration. Cette option ne désactive pas le refus du consentement.
 
 ### Parcours (états après action)
 
@@ -276,7 +286,8 @@ jobs:
 Entrées disponibles : `urls`, `sitemap`, `config` (un `rgaa.config.json` du dépôt appelant,
 ajouter alors un `actions/checkout` avant), `fail-on`, `max-violations`, `max-pages`,
 `output`, `comment-pr`, `artifact-name`, `github-token`, `ai`, `ai-provider`,
-`ai-endpoint`, `ai-model`, `ai-api-key` (clé générique à passer via un secret) et
+`ai-endpoint`, `ai-model`, `ai-api-key` (clé générique à passer via un secret),
+`dismiss-consent` (true par défaut, false pour désactiver) et
 `anthropic-api-key` (ancienne entrée conservée pour compatibilité).
 
 L'action publie les rapports en artefact, **commente automatiquement la pull request**

@@ -84,6 +84,7 @@ jobs:
 | Recette protégée par mot de passe | `"basicAuth": { "username": "…", "password": "…" }` |
 | Ignorer une règle (faux positif assumé) | `"ignoreRules": ["color-contrast"]` |
 | Appli non déployée | Démarrez-la dans un step précédent, puis `"urls": ["http://localhost:3000"]` |
+| Bandeau de cookies | Refus explicite automatique avant l'audit ; désactivation avec `dismiss-consent: "false"` dans l'action ou `"dismissConsent": false` dans la config |
 | Signalements IA « à vérifier » (liens explicites, pertinence des alternatives…) | `ai: "true"` + `ai-provider: "openai-compatible"` + `ai-model` + `ai-api-key: ${{ secrets.CLE_IA }}` dans le `with:` de l'action ; ajoutez `ai-endpoint` pour un endpoint personnalisé — jamais bloquant. Anthropic reste le fournisseur par défaut et conserve l'entrée historique `anthropic-api-key`. |
 
 Toutes les options : voir le [README](README.md).
