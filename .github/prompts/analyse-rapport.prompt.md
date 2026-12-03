@@ -1,10 +1,10 @@
 ---
 description: "Analyser un rgaa-report.json : prioriser les violations par cause racine et proposer des correctifs HTML/ARIA"
 name: "Analyse rapport RGAA"
-argument-hint: "Chemin du rapport (ex. rgaa-report/rgaa-report.json)"
+argument-hint: "Chemin du rapport (ex. rapports/rgaa-report/rgaa-report.json)"
 agent: "agent"
 ---
-Analyse le rapport JSON indiqué (par défaut [rgaa-report/rgaa-report.json](../../rgaa-report/rgaa-report.json)) et produis une synthèse actionnable :
+Analyse le rapport JSON indiqué (par défaut [rapports/rgaa-report/rgaa-report.json](../../rapports/rgaa-report/rgaa-report.json)) et produis une synthèse actionnable :
 
 1. **Regrouper par cause racine** plutôt que par page : une même violation (même règle axe + même extrait HTML ou même composant) présente sur N pages = un seul correctif.
 2. **Prioriser** : d'abord les violations `critical` et `serious` (elles font échouer la CI avec le seuil par défaut), puis par nombre d'occurrences.

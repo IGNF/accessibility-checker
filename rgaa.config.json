@@ -4,7 +4,7 @@
   ],
   "sitemap": null,
   "maxPages": 25,
-  "output": "rgaa-report",
+  "output": "rapports/rgaa-report",
   "failOn": "serious",
   "maxViolations": 0,
   "viewport": "1280x720",

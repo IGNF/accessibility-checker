@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+import { contrastLabel } from '../src/captures.js';
 
 const args = process.argv.slice(2);
 const AVEC_VALEUR = ['--nom', '--connecte', '--seuil-ia'];
@@ -83,18 +84,28 @@ const occRevelees = d.pages.reduce((s, p) => s + p.violations.filter((v) => v.st
 const parCritere = {};
 const parTheme = {};
 const parPage = [];
+/** Ajoute à `map` les captures des occurrences de `v` (une entrée par fichier, avec les pages où elle apparaît). */
+const ajouterCaptures = (map, v, p) => {
+  for (const nd of v.nodes) {
+    if (!nd.capture?.file) continue;
+    const cap = map.get(nd.capture.file) ?? { ...nd.capture, target: nd.target, contrast: nd.contrast, state: v.state, impact: v.impact, pages: new Set() };
+    cap.pages.add(label(p));
+    map.set(nd.capture.file, cap);
+  }
+};
 for (const p of d.pages) {
   const b = { critical: 0, serious: 0, moderate: 0, minor: 0 };
   for (const v of p.violations) {
     b[v.impact] = (b[v.impact] ?? 0) + v.nodeCount;
     for (const c of v.rgaaCriteria?.length ? v.rgaaCriteria : ['—']) {
-      const e = (parCritere[c] ??= { occ: 0, pages: new Set(), regles: {}, sev: 'minor', revele: 0, exemples: [] });
+      const e = (parCritere[c] ??= { occ: 0, pages: new Set(), regles: {}, sev: 'minor', revele: 0, exemples: [], captures: new Map() });
       e.occ += v.nodeCount;
       e.pages.add(label(p));
       e.regles[v.rule] = (e.regles[v.rule] ?? 0) + v.nodeCount;
       if (SEV_ORDER.indexOf(v.impact) < SEV_ORDER.indexOf(e.sev)) e.sev = v.impact;
       if (v.state) e.revele += v.nodeCount;
       if (e.exemples.length < 4) e.exemples.push({ page: label(p), help: v.help, node: v.nodes[0], state: v.state, impact: v.impact });
+      ajouterCaptures(e.captures, v, p);
       const t = theme(c) || 'Hors RGAA';
       parTheme[t] = (parTheme[t] ?? 0) + v.nodeCount;
     }
@@ -123,6 +134,24 @@ const barre = (counts) => {
 const kpi = (n, l, color) => `<div class="kpi"${color ? ` style="border-top-color:${color}"` : ''}><strong${color ? ` style="color:${color}"` : ''}>${n}</strong><span>${l}</span></div>`;
 const exemple = (x) => `<li><span class="ex-head">${chip(x.impact)} ${esc(x.help)}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''} <code class="page">${esc(x.page)}</code></span><code class="sel">${esc(x.node.target)}</code><pre>${esc(x.node.html.slice(0, 200))}</pre>${x.node.failureSummary ? `<p class="fix">${esc(resume(x.node.failureSummary).replace(/^Corriger (tous|l’un) (les|des) éléments suivants\s*:\s*/i, '').slice(0, 260))}</p>` : ''}</li>`;
 
+// Captures d'écran : les premières sont visibles, les autres dans un bloc repliable (déplié dans le PDF)
+const CAPTURES_VISIBLES = 6;
+const figureCapture = (x) => {
+  const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}"` : '';
+  const contraste = contrastLabel(x.contrast);
+  const pagesCap = [...x.pages];
+  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="Capture d’écran : l’élément fautif est encadré en rouge"><figcaption>${chip(x.impact)}${contraste ? ` <b>${esc(contraste.charAt(0).toUpperCase() + contraste.slice(1))}</b>` : ''}<code class="sel">${esc(x.target)}</code>${pagesCap.slice(0, 3).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pagesCap.length > 3 ? ` <small>+${pagesCap.length - 3} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''}</figcaption></figure>`;
+};
+const galerie = (captures) => {
+  const liste = [...captures.values()].sort((a, b) => SEV_ORDER.indexOf(a.impact) - SEV_ORDER.indexOf(b.impact));
+  if (!liste.length) return '';
+  const reste = liste.slice(CAPTURES_VISIBLES);
+  return `<div class="galerie"><p class="galerie-titre"><b>Captures d’écran</b> <small>(${liste.length}, élément fautif encadré en rouge)</small></p>
+  <div class="captures">${liste.slice(0, CAPTURES_VISIBLES).map(figureCapture).join('')}</div>
+  ${reste.length ? `<details><summary>${reste.length} autre(s) capture(s)</summary><div class="captures">${reste.map(figureCapture).join('')}</div></details>` : ''}</div>`;
+};
+const nbCaptures = new Set(d.pages.flatMap((p) => p.violations.flatMap((v) => v.nodes.map((nd) => nd.capture?.file))).filter(Boolean)).size;
+
 const ficheCritere = (c, compact = false) => {
   const e = parCritere[c];
   const [impact, fix] = GUIDE[c] ?? [];
@@ -130,6 +159,7 @@ const ficheCritere = (c, compact = false) => {
   <header><span class="num">${esc(c)}</span><div><h3>${esc(INTITULES[c] ?? 'Hors RGAA (bonne pratique)')}</h3><p class="meta">${esc(theme(c) || 'Hors RGAA')} · ${chip(e.sev)} · <b>${e.occ}</b> occurrence(s) sur <b>${e.pages.size}</b> page(s)/parcours${e.revele ? ` · <span class="state">${e.revele} révélée(s) par interaction</span>` : ''}</p></div></header>
   ${impact ? `<div class="guide"><p><b>Impact :</b> ${impact}</p><p><b>Correction :</b> ${fix}</p></div>` : ''}
   <p class="ou"><b>Où :</b> ${[...e.pages].slice(0, 10).map((p) => `<code>${esc(p)}</code>`).join(' ')}${e.pages.size > 10 ? ` <small>… +${e.pages.size - 10}</small>` : ''}</p>
+  ${galerie(e.captures)}
   ${compact ? '' : `<ul class="exemples">${e.exemples.slice(0, 1).map(exemple).join('')}</ul>${e.exemples.length > 1 ? `<details><summary>${e.exemples.length - 1} autre(s) exemple(s)</summary><ul class="exemples">${e.exemples.slice(1).map(exemple).join('')}</ul></details>` : ''}`}
 </article>`;
 };
@@ -148,12 +178,16 @@ const htmlPages = parPage.filter((x) => !x.p.parcours).map(({ p, b }) => {
   return `<tr><td><code>${esc(short(p.url))}</code><br><small>${estConnecte(p) ? '🔒 espace connecté' : 'public'} · ${esc(interTxt)}</small></td><td class="bar">${barre(b)}</td><td>${crits.map((c) => `<span class="mini">${c}</span>`).join(' ') || '—'}</td><td class="n">${p.findings.length}</td></tr>`;
 }).join('');
 
-const htmlParcours = parcours.map((pc) => `<article class="fiche fiche-parcours">
+const htmlParcours = parcours.map((pc) => {
+  const captures = new Map();
+  for (const v of pc.violations) ajouterCaptures(captures, v, pc);
+  return `<article class="fiche fiche-parcours">
   <header><span class="num">▶</span><div><h3>${esc(pc.parcours)}</h3><p class="meta"><code>${esc(short(pc.url))}</code></p></div></header>
   <ol class="etapes">${(pc.etapes ?? []).map((e) => `<li>${esc(e.replace(/^\d+\.\s*/, ''))}</li>`).join('')}</ol>
-  ${pc.violations.length ? `<p><b>${pc.violations.reduce((s, v) => s + v.nodeCount, 0)} occurrence(s) révélée(s) :</b></p><ul class="exemples">${pc.violations.map((v) => exemple({ impact: v.impact, help: `${v.rgaaCriteria.join(', ')} — ${v.help}`, state: v.state, page: label(pc), node: v.nodes[0] })).join('')}</ul>` : '<p class="ok">Aucune violation supplémentaire révélée par ce parcours.</p>'}
+  ${pc.violations.length ? `<p><b>${pc.violations.reduce((s, v) => s + v.nodeCount, 0)} occurrence(s) révélée(s) :</b></p><ul class="exemples">${pc.violations.map((v) => exemple({ impact: v.impact, help: `${v.rgaaCriteria.join(', ')} — ${v.help}`, state: v.state, page: label(pc), node: v.nodes[0] })).join('')}</ul>${galerie(captures)}` : '<p class="ok">Aucune violation supplémentaire révélée par ce parcours.</p>'}
   ${pc.findings.length ? `<div class="guide"><p><b>À vérifier après l’action :</b></p><ul>${pc.findings.map((f) => `<li><b>${esc(f.criterion)}</b> ${esc(resume(f.message))}</li>`).join('')}</ul></div>` : ''}
-</article>`).join('');
+</article>`;
+}).join('');
 
 const htmlHeur = grouper(heur).map(([c, list]) => {
   const msgs = {};
@@ -175,7 +209,7 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> Le taux porte sur les ${testes.length} critères RGAA qu’un test automatique peut trancher objectivement (sur 106) ; il n’est pas le taux officiel d’un audit, qui exige l’évaluation manuelle de tous les critères applicables. Les <b>violations</b> prouvent un échec ; les <b>signalements « à vérifier »</b> (heuristiques, IA, parcours) demandent une confirmation humaine et ne bloquent pas l’intégration continue. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après ouverture d’un menu, d’un panneau ou d’une modale, ou après une action d’un parcours.</div>
+<div class="note"><b>Comment lire ce rapport.</b> Le taux porte sur les ${testes.length} critères RGAA qu’un test automatique peut trancher objectivement (sur 106) ; il n’est pas le taux officiel d’un audit, qui exige l’évaluation manuelle de tous les critères applicables. Les <b>violations</b> prouvent un échec ; les <b>signalements « à vérifier »</b> (heuristiques, IA, parcours) demandent une confirmation humaine et ne bloquent pas l’intégration continue. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après ouverture d’un menu, d’un panneau ou d’une modale, ou après une action d’un parcours.${nbCaptures ? ` Les ${nbCaptures} <b>captures d’écran</b> montrent chaque élément fautif visible encadré en rouge, dans l’état où il a été détecté ; le cadre est tracé autour de l’élément sans modifier ses couleurs.` : ''}</div>
 ${S('Vue d’ensemble')}
 <div class="grid2">
   <div>
@@ -260,6 +294,10 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6rem 0} th,td
 .t-echec{background:#ffd6d6;color:#8b0000} .t-ok{background:#d9f3dd} .t-review{background:#fff2cc} .t-hors{background:#eee;color:#666}
 .legende i.t-echec{background:#ffd6d6} .legende i.t-ok{background:#d9f3dd} .legende i.t-review{background:#fff2cc} .legende i.t-hors{background:#eee}
 .liste{font-size:.88rem;padding-left:1.2rem} .liste li{margin:.25rem 0} .ok{color:#18753c}
+.galerie{margin:.5rem 0} .galerie-titre{margin:.3rem 0;font-size:.9rem} .galerie-titre small{color:var(--gris)}
+.captures{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-start;margin:.3rem 0}
+.capture{margin:0;max-width:100%;flex:0 1 auto} .capture img{display:block;max-width:100%;height:auto;border:1px solid #bbb;border-radius:3px}
+.capture figcaption{font-size:.78rem;margin-top:.2rem;max-width:40rem;overflow-wrap:anywhere} .capture figcaption code.sel{margin:.15rem 0}
 footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
 @media print{
   @page{size:A4 portrait;margin:11mm 10mm}
@@ -267,7 +305,8 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   main{max-width:none;padding:0} nav.sommaire{display:none}
   h2{break-before:page;margin-top:0;font-size:1.2rem} h2:first-of-type{break-before:auto} .note{margin:.8rem 0}
   .grid2{grid-template-columns:1fr 1fr;gap:1rem} .kpi strong{font-size:1.3rem}
-  .fiche{box-shadow:none} .fiche header,.exemples li,tr,.kpi{break-inside:avoid}
+  .fiche{box-shadow:none} .fiche header,.exemples li,tr,.kpi,.capture{break-inside:avoid}
+  .capture img{max-height:120mm;width:auto}
   details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
   table{font-size:8pt} th,td{padding:.25rem .35rem} thead{display:table-header-group}
   pre{font-size:7pt} a{color:inherit;text-decoration:none}

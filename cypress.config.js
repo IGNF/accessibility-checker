@@ -1,5 +1,6 @@
 import { defineConfig } from 'cypress';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 export default defineConfig({
   e2e: {
@@ -13,6 +14,15 @@ export default defineConfig({
         rgaaResult(page) {
           appendFileSync(config.env.rgaa.resultsFile, JSON.stringify(page) + '\n', 'utf8');
           return null;
+        },
+        // Capture d'un élément fautif (PNG en base64), rangée dans <sortie>/captures/ ;
+        // retourne ses dimensions réelles, lues dans l'en-tête IHDR
+        rgaaCapture({ nom, data }) {
+          const dir = config.env.rgaa.captures.dir;
+          const png = Buffer.from(data, 'base64');
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, `${basename(nom)}.png`), png);
+          return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
         }
       });
       return config;

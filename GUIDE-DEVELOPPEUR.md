@@ -19,7 +19,7 @@ npm install
 node bin/rgaa-ci.js --url https://ma-plateforme.fr
 ```
 
-Ouvrez ensuite `rgaa-report/rgaa-report.html` dans un navigateur :
+Ouvrez ensuite `rapports/rgaa-report/rgaa-report.html` dans un navigateur :
 chaque violation y figure avec le code HTML fautif et comment la corriger.
 
 Plus de détails (options, dépannage, audit d'une appli locale) :

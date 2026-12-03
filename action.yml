@@ -32,7 +32,7 @@ inputs:
   output:
     description: "Dossier de sortie des rapports"
     required: false
-    default: "rgaa-report"
+    default: "rapports/rgaa-report"
   ai:
     description: "Activer les signalements IA « à vérifier » (Anthropic requiert une clé API) : true | false"
     required: false
@@ -55,6 +55,10 @@ inputs:
     default: ""
   dismiss-consent:
     description: "Refuser les bandeaux de consentement détectés avant l'audit : true | false (défaut : true)"
+    required: false
+    default: ""
+  captures:
+    description: "Captures d'écran des éléments fautifs, publiées avec les rapports : true | false (défaut : true)"
     required: false
     default: ""
   anthropic-api-key:
@@ -116,6 +120,7 @@ runs:
         INPUT_AI_ENDPOINT: ${{ inputs.ai-endpoint }}
         INPUT_AI_API_KEY: ${{ inputs.ai-api-key }}
         INPUT_DISMISS_CONSENT: ${{ inputs.dismiss-consent }}
+        INPUT_CAPTURES: ${{ inputs.captures }}
         INPUT_AI_KEY: ${{ inputs.anthropic-api-key }}
       run: |
         # La clé ne transite que par l'environnement, jamais en argument (visible dans ps/logs)
@@ -131,6 +136,8 @@ runs:
         [ -n "$INPUT_AI_ENDPOINT" ] && ARGS+=(--ai-endpoint "$INPUT_AI_ENDPOINT")
         [ "$INPUT_DISMISS_CONSENT" = "true" ] && ARGS+=(--dismiss-consent)
         [ "$INPUT_DISMISS_CONSENT" = "false" ] && ARGS+=(--no-dismiss-consent)
+        [ "$INPUT_CAPTURES" = "true" ] && ARGS+=(--captures)
+        [ "$INPUT_CAPTURES" = "false" ] && ARGS+=(--no-captures)
         set +e
         node "$GITHUB_ACTION_PATH/bin/rgaa-ci.js" "${ARGS[@]}" \
           --output "$INPUT_OUTPUT" \

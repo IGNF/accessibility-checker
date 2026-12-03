@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * Compare les déclarations d'accessibilité publiées (taux officiel, non-conformités
- * citées) avec les résultats de rgaa-ci (pf-<nom>/rgaa-report.json).
+ * citées) avec les résultats de rgaa-ci (rapports/plateformes/<nom>/rgaa-report.json).
  * Les déclarations ne citent que les NC « les plus bloquantes », en prose : le
  * rattachement à un critère RGAA 4.1 est une lecture (champ `nc`, commentaire = extrait).
- * Usage : node scripts/comparaison-declarations.mjs  → comparaison-declarations.html (+ .pdf si google-chrome)
+ * Usage : node scripts/comparaison-declarations.mjs  → rapports/synthese/comparaison-declarations.html (+ .pdf si google-chrome)
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const INTITULES = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
@@ -15,84 +15,84 @@ const tri = (a, b) => a.localeCompare(b, 'fr', { numeric: true });
 
 const DECLARATIONS = [
   {
-    dir: 'pf-geoportail-urbanisme', nom: 'Géoportail de l’urbanisme', site: 'https://www.geoportail-urbanisme.gouv.fr',
+    dir: 'rapports/plateformes/geoportail-urbanisme', nom: 'Géoportail de l’urbanisme', site: 'https://www.geoportail-urbanisme.gouv.fr',
     url: 'https://www.geoportail-urbanisme.gouv.fr/accessibilite/',
     etat: 'non conforme', taux: 0, auditeur: 'aucun audit publié', date: '—', version: '—',
     remarque: 'La page « Accessibilité » du site est vide (« Aucun article ») : absence de déclaration, assimilée à « non conforme ». Comparaison limitée aux résultats de l’outil.',
     nc: {}
   },
   {
-    dir: 'pf-adresse', nom: 'Base Adresse Nationale', site: 'https://adresse.data.gouv.fr',
+    dir: 'rapports/plateformes/adresse', nom: 'Base Adresse Nationale', site: 'https://adresse.data.gouv.fr',
     url: 'https://adresse.data.gouv.fr/accessibilite',
     etat: 'non conforme', taux: 0, auditeur: 'aucun audit réalisé', date: '—', version: 'RGAA 4',
     remarque: 'Déclaration « non conforme » faute d’audit : aucune non-conformité listée.',
     nc: {}
   },
   {
-    dir: 'pf-mondiagartif', nom: 'Mon Diagnostic Artificialisation', site: 'https://mondiagartif.beta.gouv.fr',
+    dir: 'rapports/plateformes/mondiagartif', nom: 'Mon Diagnostic Artificialisation', site: 'https://mondiagartif.beta.gouv.fr',
     url: 'https://mondiagartif.beta.gouv.fr/accessibilite',
     etat: 'non conforme', taux: 0, auditeur: 'aucun audit réalisé', date: '07/07/2022', version: 'RGAA',
     remarque: 'Déclaration « non conforme » faute d’audit (générateur BetaGouv) : aucune non-conformité listée.',
     nc: {}
   },
   {
-    dir: 'pf-cartesgouv', nom: 'Cartes.gouv.fr', site: 'https://cartes.gouv.fr',
+    dir: 'rapports/plateformes/cartesgouv', nom: 'Cartes.gouv.fr', site: 'https://cartes.gouv.fr',
     url: 'https://cartes.gouv.fr/accessibilite/',
     etat: 'non conforme', taux: 46.77, auditeur: 'SMILE (Maroua Ouri)', date: '08/09/2026', version: 'RGAA 4.1.2',
     remarque: 'Déclaration arrivant à terme, nouvel audit de contrôle planifié fin 2026 ; NC « en cours de correction ».',
     nc: { '1.1': 'Images dépourvues d’attribut alt', '1.2': 'Images décoratives non ignorées par les TA', '1.6': 'Image nécessitant une description détaillée sans description', '2.1': 'Cadres (iframe) sans title', '3.2': 'Contraste insuffisant textes', '3.3': 'Contraste insuffisant composants d’interface', '6.2': 'Lien non fonctionnel et lien vide', '7.1': 'Composants riches ne respectant pas les bonnes pratiques', '7.3': 'Composants non utilisables au clavier', '7.4': 'Absence de bouton de validation sur les filtres', '7.5': 'Messages de statut non restitués', '8.4': 'Code de langue incorrect (en sur page FR)', '8.6': 'Intitulé de page (title) peu pertinent', '8.7': 'Termes en anglais sans changement de langue', '8.9': 'Balises HTML à des fins de présentation', '9.1': 'Structuration titres incorrecte', '9.2': 'Structure du document non homogène', '10.2': 'Information incompréhensible CSS désactivées', '10.7': 'Indicateur de focus peu visible', '10.11': 'Défilement horizontal à 320 px / mobile tronqué', '10.12': 'Contenus tronqués avec espacement de texte', '11.1': 'Champs sans étiquette', '11.5': 'Absence de regroupement de champs identiques', '11.9': 'Intitulé de bouton imprécis', '11.10': 'Contrôle / aide à la saisie inadapté', '11.13': 'autocomplete manquant', '12.6': 'Rôles absents ou incorrects sur les régions', '12.7': 'Absence de liens d’accès rapide', '12.8': 'Ordre de tabulation incohérent' }
   },
   {
-    dir: 'pf-planification', nom: 'Portail cartographique des énergies renouvelables', site: 'https://planification.climat-energie.gouv.fr',
+    dir: 'rapports/plateformes/planification', nom: 'Portail cartographique des énergies renouvelables', site: 'https://planification.climat-energie.gouv.fr',
     url: 'https://planification.climat-energie.gouv.fr/accessibilite/',
     etat: 'partiellement conforme', taux: 94.6, auditeur: 'SMILE (Maroua Ouri)', date: '24/11/2023 (màj 07/12/2023)', version: 'RGAA 4.1',
     remarque: 'Déclaration ancienne (près de 3 ans) ; carte et outils de traçage dérogés.',
     nc: { '11.5': 'Regroupement inutile sur quelques champs', '11.6': 'Structure manquante au niveau du regroupement', '11.10': 'Erreurs de saisie avec attributs mal placés', '12.8': 'Tabulation incohérente après erreur ou validation' }
   },
   {
-    dir: 'pf-observatoire-foret', nom: 'Observatoire des forêts françaises', site: 'https://observatoire.foret.gouv.fr',
+    dir: 'rapports/plateformes/observatoire-foret', nom: 'Observatoire des forêts françaises', site: 'https://observatoire.foret.gouv.fr',
     url: 'https://observatoire.foret.gouv.fr/accessibilite',
     etat: 'partiellement conforme', taux: 87, auditeur: 'Brigade d’intervention numérique (DINUM), contre-audit IGN (Damien D’Arras)', date: '31/01/2025 (màj 06/02/2025)', version: 'RGAA 4',
     remarque: 'La déclaration ne liste aucune non-conformité : comparaison limitée au taux. Carte exemptée.',
     nc: {}
   },
   {
-    dir: 'pf-ign', nom: 'IGN – site institutionnel', site: 'https://www.ign.fr',
+    dir: 'rapports/plateformes/ign', nom: 'IGN – site institutionnel', site: 'https://www.ign.fr',
     url: 'https://www.ign.fr/declaration-daccessibilite-rgaa',
     etat: 'partiellement conforme', taux: 68, auditeur: 'Smile', date: 'màj 16/05/2025', version: 'RGAA 4.1.2',
     remarque: 'La déclaration couvre aussi l’application mobile Cartes IGN (non comparée).',
     nc: { '1.5': 'Pas d’alternative sur le composant captcha', '2.2': 'Titre d’iframe pas totalement pertinent', '3.2': 'Texte pas assez contrasté (iframe)', '3.3': 'Composant pas assez contrasté (iframe)', '7.1': 'Composant non compatible avec les TA', '7.3': 'Élément non contrôlable au clavier comme à la souris', '7.4': 'Changement de contexte sans avertir', '7.5': 'Message d’alerte non identifié', '8.2': 'Attribut non autorisé dans le code', '8.6': 'Title de page pas totalement pertinent', '8.9': 'Balise p vide dans un contenu textuel', '9.2': 'Structure en bas de page à améliorer', '10.4': 'Perte d’information en zoom 200 %', '11.4': 'Étiquette et champ pas accolés', '11.5': 'Regroupement de champs appliqué à tort / manquant (boutons radio)', '11.9': 'Intitulé du bouton pas pertinent', '11.10': 'Aucune indication des champs obligatoires', '11.11': 'Pas de suggestion de saisie', '11.13': 'autocomplete manquant', '13.5': 'Alternative manquante sur contenu cryptique' }
   },
   {
-    dir: 'pf-geodesie', nom: 'Géodésie', site: 'https://geodesie.ign.fr',
+    dir: 'rapports/plateformes/geodesie', nom: 'Géodésie', site: 'https://geodesie.ign.fr',
     url: 'https://geodesie.ign.fr/declaration-daccessibilite',
     etat: 'partiellement conforme', taux: 83.33, auditeur: 'SMILE', date: 'màj 16/05/2025', version: 'RGAA 4.1.2',
     remarque: 'Géodésie de poche et serveur de fiches déclarés non conformes et non audités ; PDF dérogés.',
     nc: { '7.1': 'Disclosure implémenté comme système d’onglets', '7.4': 'Changement de contexte sans avertir', '8.2': 'Attribut align non autorisé dans table', '8.6': 'Title de la page de recherche pas pertinent', '8.7': 'Changement de langue sur un mot sans indication', '8.9': 'Balise p vide dans un contenu textuel', '9.2': 'Structure bas de page à améliorer', '11.1': 'Champ de recherche sans étiquette', '12.8': 'Tabulation dans le vide dans la modale de recherche' }
   },
   {
-    dir: 'pf-remonterletemps', nom: 'Remonter le temps', site: 'https://remonterletemps.ign.fr',
+    dir: 'rapports/plateformes/remonterletemps', nom: 'Remonter le temps', site: 'https://remonterletemps.ign.fr',
     url: 'https://remonterletemps.ign.fr/accessibilite',
     etat: 'non conforme', taux: 43, auditeur: 'Smile', date: '13/01/2025 (màj 24/09/2025)', version: 'RGAA 4.1.2',
     remarque: 'Cartes des pages « Voir et comparer » et « Télécharger » exemptées ; vidéo YouTube et Piwik dérogés.',
     nc: { '1.2': 'Images décoratives non déterminées comme telles', '3.1': 'Information donnée uniquement par la couleur', '3.2': 'Contrastes insuffisants', '4.1': 'Vidéo sans transcription', '4.11': 'Pas de contrôle de la vidéo d’accueil', '7.1': 'Composants riches non conformes / scripts incompatibles TA / modales', '7.3': 'Composants riches non manipulables au clavier', '8.6': 'Pertinence des titres à revoir', '9.2': 'Structure de la page incohérente', '10.7': 'Prise de focus non visible', '11.1': 'Étiquettes manquantes', '12.7': 'Lien d’accès rapide', '12.8': 'Ordre de tabulation incohérent', '13.3': 'PDF sans alternative' }
   },
   {
-    dir: 'pf-geodata-paris', nom: 'Geodata Paris (ex-ENSG)', site: 'https://geodata-paris.fr/fr/',
+    dir: 'rapports/plateformes/geodata-paris', nom: 'Geodata Paris (ex-ENSG)', site: 'https://geodata-paris.fr/fr/',
     url: 'https://geodata-paris.fr/fr/declaration-daccessibilite-rgaa',
     etat: 'partiellement conforme', taux: 80.28, auditeur: 'SMILE (Maroua Ouri)', date: '22/07/2026', version: 'RGAA 4.1.2',
     remarque: 'Lecteur YouTube dérogé (contenu tiers).',
     nc: { '1.2': 'Images décoratives non ignorées', '1.4': 'CAPTCHA avec alternative peu pertinente', '1.5': 'CAPTCHA sans alternative non visuelle', '3.1': 'Information uniquement par la couleur', '4.1': 'Vidéos sans transcription', '4.3': 'Vidéos sans sous-titres', '7.3': 'Navigation clavier d’un carrousel', '8.7': 'Termes anglais sans indication de langue', '11.9': 'Intitulé de bouton imprécis', '11.10': 'Champs obligatoires mal indiqués', '11.11': 'Message d’erreur de date non associé au champ', '11.13': 'autocomplete manquant', '12.6': 'Rôle navigation absent du menu en version réduite', '13.3': 'PDF non accessibles sans alternative' }
   },
   {
-    dir: 'pf-boutique', nom: 'Boutique IGN', site: 'https://boutique.ign.fr',
+    dir: 'rapports/plateformes/boutique', nom: 'Boutique IGN', site: 'https://boutique.ign.fr',
     url: 'https://boutique.ign.fr/accessibilite',
     etat: 'partiellement conforme', taux: 64.8, auditeur: 'Clever Age (suivi SU4)', date: '01/10/2026', version: 'RGAA 4.1.2',
     remarque: '46 C / 25 NC / 35 NA ; seules 6 familles de NC « les plus bloquantes » sont citées.',
     nc: { '1.5': 'Absence d’accès alternatif au CAPTCHA', '3.1': 'Informations portées uniquement par couleur/forme/position', '3.2': 'Contrastes insuffisants', '3.3': 'Contrastes insuffisants (composants)', '4.13': 'Médias non compatibles avec les TA', '8.9': 'Balises uniquement à des fins de présentation', '9.1': 'Structuration insuffisante (titres)' }
   },
   {
-    dir: 'pf-macarte', nom: 'Ma carte', site: 'https://macarte.ign.fr',
+    dir: 'rapports/plateformes/macarte', nom: 'Ma carte', site: 'https://macarte.ign.fr',
     url: 'https://macarte.ign.fr/declaration-daccessibilite-rgaa.pdf',
     etat: 'non conforme', taux: 30, auditeur: 'SMILE (Maroua Ouri)', date: '12/04/2023', version: 'RGAA 4.1',
     remarque: 'Audit réalisé sur macarte-qualif.ign.fr ; carte, barre d’outils et éditeur dérogés. Déclaration de plus de 3 ans.',
@@ -175,8 +175,9 @@ ${synthese}
 ${sections}
 </body></html>`;
 
-writeFileSync('comparaison-declarations.html', doc, 'utf8');
+mkdirSync('rapports/synthese', { recursive: true });
+writeFileSync('rapports/synthese/comparaison-declarations.html', doc, 'utf8');
 try {
-  execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=comparaison-declarations.pdf', `file://${process.cwd()}/comparaison-declarations.html`], { stdio: 'ignore' });
+  execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=rapports/synthese/comparaison-declarations.pdf', `file://${process.cwd()}/rapports/synthese/comparaison-declarations.html`], { stdio: 'ignore' });
 } catch { console.warn('PDF non généré (google-chrome indisponible)'); }
 console.table(lignes.map((l) => ({ plateforme: l.decl.nom, declare: `${l.decl.taux} %`, outil: `${l.o.taux} %`, citees: l.declares.length, concord: l.concordance.join(' '), signale: l.signale.join(' '), manque: l.manque.join(' '), hors: l.hors.length, nonCites: l.nonCites.join(' ') })));

@@ -8,5 +8,5 @@ rgaa:
   artifacts:
     when: always
     paths:
-      - rgaa-report/
+      - rapports/rgaa-report/
     expire_in: 30 days

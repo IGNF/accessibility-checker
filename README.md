@@ -82,7 +82,7 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--sitemap <url>` | URL d'un sitemap.xml : ses pages sont ajoutées à l'analyse (index de sitemaps supportés) | — |
 | `--max-pages <n>` | Nombre max de pages issues du sitemap | `25` |
 | `--config <fichier>` | Fichier de configuration JSON | — |
-| `--output <dossier>` | Dossier des rapports | `rgaa-report` |
+| `--output <dossier>` | Dossier des rapports | `rapports/rgaa-report` |
 | `--fail-on <niveau>` | Seuil d'échec : `critical`, `serious`, `moderate`, `minor`, `any` | `serious` |
 | `--max-violations <n>` | Tolérance d'occurrences au-dessus du seuil | `0` |
 | `--baseline <fichier>` | Compare les violations au rapport JSON précédent | — |
@@ -96,11 +96,15 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--ai-max-items <n>` | Éléments max soumis à l'IA par page | `20` |
 | `--dismiss-consent` / `--no-dismiss-consent` | Active / désactive le refus des bandeaux de consentement | activé |
 | `--no-interactions` | Désactive les scénarios d'interaction génériques (voir ci-dessous) | activés |
+| `--captures` / `--no-captures` | Active / désactive les captures d'écran des éléments fautifs (voir ci-dessous) | activées |
+| `--max-captures <n>` | Captures max par page ou par parcours | `25` |
 | `--login-origin <url>` | Origine du SSO (Keycloak…) vers lequel redirigent les pages protégées ; identifiants dans `RGAA_LOGIN_USER` / `RGAA_LOGIN_PASSWORD` | — |
 | `--login-url <url>` | Page qui déclenche la connexion (ex. `https://site/login`) | première URL |
 | `--parcours <fichier>` | Fichier JSON de parcours (actions rejouées avant analyse, voir ci-dessous) | — |
 | `--no-html` | Désactive le rapport HTML | — |
 | `--quiet` | Sortie console minimale | — |
+
+Depuis le regroupement des rapports dans `rapports/`, la sortie par défaut de la CLI et de la GitHub Action est `rapports/rgaa-report` (auparavant `rgaa-report`). Un `--output` ou une entrée `output:` explicite reste prioritaire : passez `--output rgaa-report` (ou `output: rgaa-report` dans l'action) pour conserver l'ancien chemin.
 
 Avec `--baseline`, le rapport JSON inclut les violations nouvelles et résolues,
 comparées par URL, parcours, règle axe et cible CSS. Ajoutez `--fail-on-new`
@@ -148,6 +152,26 @@ occurrences **nouvelles** sont ajoutées au rapport, annotées de l'état qui le
 (ex. « après ouverture de la modale « Paramètres d'affichage » »). Limites : 20 dépliables
 et 5 modales par page. Désactivable avec `--no-interactions` ou `"interactions": false`
 dans la configuration. Cette option ne désactive pas le refus du consentement.
+
+### Captures d'écran des éléments fautifs
+
+Chaque occurrence de violation est capturée dans l'état qui l'a révélée (page chargée,
+dépliables ouverts, modale ouverte, page à 320 px, étape d'un parcours) : l'outil fait
+défiler la page jusqu'à l'élément, trace un cadre rouge **autour** de lui sans toucher à
+ses pixels — les couleurs d'un contraste insuffisant restent donc exactes — puis
+enregistre la zone dans `<sortie>/captures/NNN-<règle>.png`. Le nœud correspondant du
+rapport JSON reçoit un champ `capture` (`file`, `width`, `height`) et, pour un contraste,
+la mesure axe-core `contrast` (`ratio`, `expected`, `fg`, `bg`). Les deux rapports HTML
+affichent ces images ; pour les contrastes, la légende indique le rapport mesuré et les couleurs.
+
+Ne sont pas capturés : les éléments invisibles ou sans dimension, ceux situés dans un cadre
+ou un shadow DOM, et les défauts qui portent sur `<html>`, `<head>` ou `<body>` (langue,
+titre, doctype…). Une occurrence identique sur plusieurs pages (en-tête, pied de page)
+réutilise la même image. Les plus graves passent en premier, dans la limite de
+`--max-captures` (25 par défaut) par page ou par parcours. Comptez environ 0,15 s et 2 à
+100 Ko par capture (13 Ko en moyenne mesurés sur un site réel) ; `--no-captures` ou
+`"captures": false` les désactive. Les captures n'influencent pas l'analyse : un audit
+donne les mêmes résultats avec ou sans elles.
 
 ### Parcours (états après action)
 
@@ -204,6 +228,7 @@ dans la configuration (`login.usernameSelector`, `login.passwordSelector`,
 Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
 
 - `parcours` : tableau de parcours (voir ci-dessus) ;
+- `captures` (booléen, `true` par défaut) et `maxCaptures` (entier, `25` par défaut) : captures d'écran des éléments fautifs ;
 - `ignoreRules` : liste de règles axe à désactiver (ex. `["color-contrast"]`) ;
 - `httpHeaders` : en-têtes HTTP à envoyer (ex. jeton d'accès à un environnement de recette) ;
 - `basicAuth` : `{ "username": "...", "password": "..." }` ;
@@ -249,11 +274,18 @@ Deux rapports sont générés dans le dossier de sortie :
 - `rgaa-report.json` : exploitable en CI (par exemple pour un commentaire de merge request).
   Chaque page y liste aussi ses liens internes (`links`), utiles pour élargir l'échantillon —
   notamment découvrir les pages d'un espace connecté ;
-- `rgaa-report.html` : rapport lisible avec critères RGAA, thématiques, sévérités et extraits HTML fautifs.
+- `rgaa-report.html` : rapport lisible avec critères RGAA, thématiques, sévérités, extraits HTML
+  fautifs et captures d'écran ;
+- `captures/` : captures d'écran des éléments fautifs, référencées par les deux rapports (à
+  conserver avec eux, par exemple dans le même artefact CI).
 
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
-prioritaires, pages, parcours, signalements, couverture, annexe) en HTML et PDF :
+prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
+Le PDF contient toutes les captures ; le HTML en affiche six par critère et replie les suivantes.
+
+Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels
+livrés, archives) sont regroupés dans `rapports/` : voir [rapports/README.md](rapports/README.md).
 
 En cas d'échec d'analyse inexpliqué (SSO, SPA), `RGAA_DEBUG=1` enregistre une capture d'écran du
 navigateur dans `<sortie>/captures-echecs/`.
@@ -287,7 +319,8 @@ Entrées disponibles : `urls`, `sitemap`, `config` (un `rgaa.config.json` du dé
 ajouter alors un `actions/checkout` avant), `fail-on`, `max-violations`, `max-pages`,
 `output`, `comment-pr`, `artifact-name`, `github-token`, `ai`, `ai-provider`,
 `ai-endpoint`, `ai-model`, `ai-api-key` (clé générique à passer via un secret),
-`dismiss-consent` (true par défaut, false pour désactiver) et
+`dismiss-consent` (true par défaut, false pour désactiver),
+`captures` (true par défaut, false pour désactiver les captures d'écran) et
 `anthropic-api-key` (ancienne entrée conservée pour compatibilité).
 
 L'action publie les rapports en artefact, **commente automatiquement la pull request**

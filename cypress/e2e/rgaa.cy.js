@@ -5,8 +5,9 @@
  * vérifier », les caractéristiques de page (tests inter-pages) et, si --ai est
  * actif, les extraits soumis au tier IA. Sauf --no-interactions, la page est
  * ensuite réanalysée après ouverture des contenus dépliables, de chaque modale
- * et du menu à 320 px (src/interactions.js). Les résultats sont remontés au
- * processus Node via cy.task ; le seuil d'échec est appliqué par la CLI.
+ * et du menu à 320 px (src/interactions.js). Sauf --no-captures, chaque élément fautif
+ * visible est capturé dans l'état qui l'a révélé (src/captures.js). Les résultats sont
+ * remontés au processus Node via cy.task ; le seuil d'échec est appliqué par la CLI.
  */
 import { mapRule, BEST_PRACTICE_RULES, AXE_REVIEW_RULES, AXE_INCOMPLETE_RULES, AXE_EXPERIMENTAL_RULES } from '../../src/rgaa-mapping.js';
 import {
@@ -26,6 +27,7 @@ import {
   violationKeys,
   newViolations
 } from '../../src/interactions.js';
+import { prepareCapture, contrastData } from '../../src/captures.js';
 import frLocale from 'axe-core/locales/fr.json';
 
 const conf = Cypress.env('rgaa');
@@ -53,13 +55,100 @@ function toViolation(v) {
     helpUrl: v.helpUrl,
     rgaaCriteria: rgaa,
     rgaaTheme: theme,
-    nodes: v.nodes.slice(0, 20).map((n) => ({
-      target: n.target.join(' '),
-      html: n.html.slice(0, 300),
-      failureSummary: n.failureSummary
-    })),
+    nodes: v.nodes.slice(0, 20).map((n) => {
+      const contrast = contrastData(n);
+      return {
+        target: n.target.join(' '),
+        html: n.html.slice(0, 300),
+        failureSummary: n.failureSummary,
+        ...(contrast ? { contrast } : {})
+      };
+    }),
     nodeCount: v.nodes.length
   };
+}
+
+// Captures d'écran des occurrences de violation (preuves visuelles des rapports)
+const SEVERITES = ['critical', 'serious', 'moderate', 'minor'];
+const capturesFaites = new Map(); // empreinte d'occurrence → capture, réutilisée d'une page à l'autre
+const capturesTentees = new WeakSet();
+const capturesParPage = new WeakMap();
+let numeroCapture = 0;
+
+/**
+ * Capture PNG (base64) de la zone `clip`, en coordonnées du viewport de la page auditée,
+ * ou null si la capture échoue. Passe par le protocole DevTools plutôt que cy.screenshot :
+ * sous Electron, après un cy.screenshot, la fenêtre ne produit quasiment plus d'images,
+ * ce qui fige les transitions CSS et requestAnimationFrame (modale restée transparente,
+ * contenu jamais révélé) et fausse toutes les analyses suivantes, pages suivantes comprises.
+ * Le runner affiche la page auditée réduite : la zone est convertie dans ses coordonnées
+ * puis agrandie d'autant, pour une image à la taille réelle.
+ */
+function captureZone(clip) {
+  const iframe = window.top.document.querySelector('iframe.aut-iframe');
+  if (!iframe?.clientWidth) return cy.wrap(null, { log: false });
+  const r = iframe.getBoundingClientRect();
+  const echelle = r.width / iframe.clientWidth;
+  const params = {
+    format: 'png',
+    clip: {
+      x: r.left + clip.x * echelle,
+      y: r.top + clip.y * echelle,
+      // Demi-pixel de marge contre l'arrondi ; la taille réelle est relue dans le PNG
+      width: (clip.width + 0.5) * echelle,
+      height: (clip.height + 0.5) * echelle,
+      scale: 1 / echelle
+    }
+  };
+  const capture = Cypress.automation('remote:debugger:protocol', { command: 'Page.captureScreenshot', params })
+    .then((res) => res?.data ?? null, () => null);
+  return cy.wrap(capture, { log: false, timeout: 30000 });
+}
+
+/**
+ * Capture les occurrences de violation pas encore traitées, dans l'état courant de la
+ * page : à appeler juste après une analyse, avant de refermer le panneau ou la modale
+ * qui les a révélées. Les plus graves passent en premier ; au plus `conf.captures.max`
+ * nouvelles captures par page. Une occurrence identique (règle, cible, HTML, message)
+ * déjà capturée sur une autre page réutilise le même fichier.
+ */
+function captureNew(page) {
+  if (!conf.captures) return;
+  cy.window({ log: false }).then((win) => {
+    const aFaire = [];
+    const violations = [...page.violations].sort((a, b) => SEVERITES.indexOf(a.impact) - SEVERITES.indexOf(b.impact));
+    for (const v of violations) {
+      for (const n of v.nodes) {
+        if (capturesTentees.has(n)) continue;
+        capturesTentees.add(n);
+        const cle = JSON.stringify([v.rule, n.target, n.html, n.failureSummary]);
+        if (capturesFaites.has(cle)) n.capture = capturesFaites.get(cle);
+        else aFaire.push({ v, n, cle });
+      }
+    }
+    if (!aFaire.length) return;
+
+    const defilement = [win.scrollX, win.scrollY];
+    for (const { v, n, cle } of aFaire) {
+      cy.window({ log: false }).then((w) => {
+        if ((capturesParPage.get(page) ?? 0) >= conf.captures.max) return;
+        const zone = prepareCapture(w, n.target);
+        if (!zone) return;
+        numeroCapture += 1;
+        const nom = `${String(numeroCapture).padStart(3, '0')}-${v.rule.replace(/[^a-z0-9-]/gi, '-')}`;
+        captureZone(zone.clip).then((data) => {
+          zone.cleanup();
+          if (!data) return;
+          cy.task('rgaaCapture', { nom, data }, { log: false }).then(({ width, height }) => {
+            n.capture = { file: `captures/${nom}.png`, width, height };
+            capturesFaites.set(cle, n.capture);
+            capturesParPage.set(page, (capturesParPage.get(page) ?? 0) + 1);
+          });
+        });
+      });
+    }
+    cy.window({ log: false }).then((w) => w.scrollTo(...defilement));
+  });
 }
 
 /**
@@ -158,6 +247,7 @@ function runInteractionPasses(page) {
       cy.window({ log: false }).then((w) => {
         if (!samePage(w)) { page.interactions.aborted = 'navigation déclenchée par un contenu dépliable'; return; }
         analyseState(page, `après ouverture des contenus dépliables (${disclosures.length})`, seen, seenFindings);
+        captureNew(page);
       });
     }
 
@@ -169,6 +259,7 @@ function runInteractionPasses(page) {
         cy.window({ log: false }).then((w2) => {
           if (!samePage(w2)) { page.interactions.aborted = `navigation déclenchée par « ${t.label} »`; return; }
           analyseState(page, `après ouverture de la modale « ${t.label} »`, seen, seenFindings);
+          captureNew(page);
           cy.window({ log: false }).then((w3) => closeDialogs(w3.document, t.el));
           cy.wait(SETTLE_MS, { log: false });
         });
@@ -358,6 +449,7 @@ function runParcours(pc) {
         }
       });
       analyseState(page, state, seen, seenFindings);
+      captureNew(page);
       if (etape.formulaire) {
         cy.window({ log: false }).then((win) => {
           for (const f of checkFormState(win, { titleBefore })) {
@@ -415,6 +507,7 @@ describe('Audit RGAA (critères automatisables)', () => {
         page.links = collectInternalLinks(win);
         if (conf.ai) page.aiExtracts = collectAiExtracts(win, conf.ai.maxItemsPerPage);
       });
+      captureNew(page);
 
       // RGAA 10.11 : absence de défilement horizontal à 320 px de large
       cy.viewport(320, 660);
@@ -424,6 +517,7 @@ describe('Audit RGAA (critères automatisables)', () => {
         if (r?.violation) page.violations.push(toViolation(r.violation));
         else if (r?.finding) page.findings.push(r.finding);
       });
+      captureNew(page); // éléments qui débordent, capturés à 320 px
 
       // 10.11 avec le menu ouvert : à 320 px, la navigation est généralement repliée derrière
       // un bouton ; on ouvre les déclencheurs de l'en-tête (menu, puis ses sous-menus) et on
@@ -451,7 +545,8 @@ describe('Audit RGAA (critères automatisables)', () => {
             const state = 'à 320 px, menu ouvert';
             if (r?.violation && !already) page.violations.push({ ...toViolation(r.violation), state });
             else if (r?.finding && !already && !page.findings.some((f) => f.criterion === '10.11')) page.findings.push({ ...r.finding, state });
-            closeDialogs(w.document);
+            captureNew(page);
+            cy.window({ log: false }).then((w2) => closeDialogs(w2.document));
           });
         });
       }

@@ -10,6 +10,7 @@ Outil CLI de tests d'accessibilité RGAA 4.1 automatisés pour CI, basé sur axe
 - [src/report.js](../src/report.js) : génération des rapports `rgaa-report.json` et `rgaa-report.html`.
 - [src/sitemap.js](../src/sitemap.js) : récupération des URLs depuis un sitemap.xml.
 - [src/interactions.js](../src/interactions.js) : scénarios d'interaction génériques (détection sémantique des dépliables et modales, dédoublonnage des occurrences par état) ; jamais de sélecteur propre à un site.
+- [src/captures.js](../src/captures.js) : captures d'écran des éléments fautifs (cadre tracé autour de l'élément sans modifier ses pixels, zone à capturer) ; `cypress.config.js` les range dans `<sortie>/captures/`.
 - [cypress/e2e/rgaa.cy.js](../cypress/e2e/rgaa.cy.js) : spec Cypress qui exécute axe-core sur chaque page.
 
 ## Conventions
@@ -18,7 +19,7 @@ Outil CLI de tests d'accessibilité RGAA 4.1 automatisés pour CI, basé sur axe
 - Code, commentaires et messages utilisateur **en français**.
 - Locale française d'axe-core pour les messages de violations.
 - Toute modification du mapping doit citer le critère RGAA officiel et justifier la solidité du test (voir l'en-tête de [src/rgaa-mapping.js](../src/rgaa-mapping.js)).
-- Ne pas modifier les dossiers `rgaa-report/`, `rgaa-run1/`, `rgaa-run2/`, `rgaa-cartesgouv/`, `rgaa-test-action/` : ce sont des sorties générées.
+- Les rapports d'audit sont regroupés dans `rapports/` (voir [rapports/README.md](../rapports/README.md)) ; les scripts de `scripts/` y lisent et écrivent. Ne pas modifier son contenu à la main, y compris `rapports/rgaa-report/` (sortie par défaut de la CLI) : ce sont des sorties générées.
 
 ## Tester
 

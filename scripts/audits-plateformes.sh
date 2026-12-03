@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance l'audit rgaa-ci (axe + checks maison + IA) sur chaque plateforme, sortie dans pf-<nom>/.
+# Lance l'audit rgaa-ci (axe + checks maison + IA) sur chaque plateforme, sortie dans rapports/plateformes/<nom>/.
 # Pré-requis : .env avec ANTHROPIC_API_KEY. Usage : scripts/audits-plateformes.sh [nom ...]
 set -u
 cd "$(dirname "$0")/.."
@@ -42,7 +42,7 @@ ORDRE=(geoportail-urbanisme adresse mondiagartif cartesgouv cartosp planificatio
 for nom in "${ORDRE[@]}"; do
   args=()
   for u in ${PAGES[$nom]}; do args+=(--url "$u"); done
-  echo "################ $nom (${#args[@]} pages → pf-$nom/)"
-  node bin/rgaa-ci.js "${args[@]}" --output "pf-$nom" --fail-on any --ai --quiet
+  echo "################ $nom (${#args[@]} pages → rapports/plateformes/$nom/)"
+  node bin/rgaa-ci.js "${args[@]}" --output "rapports/plateformes/$nom" --fail-on any --ai --quiet
   echo "→ $nom terminé (code $?)"
 done

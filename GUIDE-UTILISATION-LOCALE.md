@@ -78,7 +78,7 @@ node bin/rgaa-ci.js --url http://localhost:3000
 
 ## 4. Lire les résultats
 
-À la fin de l'audit, deux rapports sont générés dans `rgaa-report/` :
+À la fin de l'audit, deux rapports sont générés dans `rapports/rgaa-report/` :
 
 - **`rgaa-report.html`** — à ouvrir dans un navigateur. Pour chaque violation :
   le critère RGAA, la thématique, la sévérité, le sélecteur CSS, l'extrait HTML

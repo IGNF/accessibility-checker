@@ -5,9 +5,9 @@ comparant rgaa-ci à des outils concurrents. Ce sont des pistes à évaluer, pas
 des fonctionnalités promises ni un engagement de livraison. Les estimations
 d'effort sont indicatives.
 
-**Avancement : 5 pistes réalisées sur 15** — points **2, 4, 5, 8 et 11**. Les trois
+**Avancement : 6 pistes réalisées sur 15** — points **2, 4, 5, 8, 11 et 13**. Les trois
 premières sont intégrées dans le commit `9e35845`. Toutes les pistes classées
-**Faible** sont traitées. Les 10 autres restent à réaliser ou à évaluer ; parmi
+**Faible** sont traitées. Les 9 autres restent à réaliser ou à évaluer ; parmi
 elles, les points **3 et 12** sont classés **Faible à moyen**.
 
 ## Les 15 pistes
@@ -30,7 +30,7 @@ du coût en **durée** d'analyse et des gains d'usage (bruit CI, triage, audit).
 | 10 | À faire | Étendre les simulations : zoom 200 %, espacement du texte, page sans CSS, thème sombre et mesure visuelle du focus après interaction. Présenter les résultats incertains comme des vérifications humaines. | [rgaa-audit](https://github.com/Stan69000/rgaa-audit) | Oui, si les heuristiques restent non bloquantes tant qu'elles ne prouvent pas l'échec. | Détection : moyenne (zoom, espacement, focus). Durée : moyenne à forte (une réanalyse par simulation). | Moyen à fort |
 | 11 | **Réalisé** | Choisir Anthropic ou un endpoint compatible OpenAI via `ai.provider` / `ai.endpoint` ou `--ai-provider` / `--ai-endpoint` ; les clés restent des variables d'environnement. | BALDR | Oui, l'IA reste une aide non bloquante et ses sorties restent à vérifier. | Détection : nulle. Coût et confidentialité de l'IA : gain selon le fournisseur. | Faible à moyen |
 | 12 | À faire | Publier le CLI sur npm et/ou proposer une image Docker pour simplifier l'installation et l'exécution en CI. | [ultra11y](https://github.com/SocialGouv/ultra11y), [eqo](https://github.com/lbframe/eqo), [pa11y-ci](https://github.com/pa11y/pa11y-ci), BALDR | Oui. | Détection : nulle. **Durée CI : gain** (installation et binaire Cypress prêts). | Faible à moyen |
-| 13 | À faire | Produire des captures annotées des éléments fautifs dans les rapports, pas uniquement des captures de diagnostic sur échec. | [rgaa-audit](https://github.com/Stan69000/rgaa-audit), [ultra11y](https://github.com/SocialGouv/ultra11y) | Oui, comme éléments de preuve, sans remplacer la validation humaine. | Détection : nulle. Triage : gain moyen. Durée et taille des rapports : hausse moyenne. | Moyen |
+| 13 | **Réalisé** | Produire des captures annotées des éléments fautifs dans les rapports, pas uniquement des captures de diagnostic sur échec. | [rgaa-audit](https://github.com/Stan69000/rgaa-audit), [ultra11y](https://github.com/SocialGouv/ultra11y) | Oui, comme éléments de preuve, sans remplacer la validation humaine. Le cadre est tracé autour de l'élément sans en modifier les pixels. | Détection : nulle. Triage : gain moyen. Durée et taille des rapports : hausse moyenne. | Moyen |
 | 14 | À évaluer | Étudier une analyse statique du code source, avec localisation des lignes et suggestions de correction. Garder les corrections automatiques limitées aux changements mécaniquement sûrs et afficher un diff avant écriture. | [eqo](https://github.com/lbframe/eqo), [rgaa-source](https://github.com/oussamaLaribi/RGAA) | Oui si les corrections sémantiques (texte alternatif, intitulés, etc.) restent des suggestions humaines. | Détection : moyenne, avant déploiement, avec la ligne fautive. Durée : faible (sans navigateur). | Fort |
 | 15 | À évaluer | Explorer une intégration aux agents de code (compétence, MCP, vérification avant commit) et la création optionnelle de tickets. | [ultra11y](https://github.com/SocialGouv/ultra11y), [axara](https://github.com/polo9908/axara) | Oui, en gardant les sorties explicables et sans verdict de conformité automatique. | Détection : nulle. Boucle de correction : gain moyen (vérification avant commit). | Moyen |
 
@@ -47,6 +47,16 @@ du coût en **durée** d'analyse et des gains d'usage (bruit CI, triage, audit).
   d'intégration `test/partial-analysis.test.js` le vérifie.
 - Point 8 : le test d'intégration `test/consent-dismissal.test.js` vérifie le
   refus avant analyse, le rapport de l'action et la désactivation par CLI.
+- Point 13 : le test d'intégration `test/captures.test.js` vérifie la capture
+  d'un contraste insuffisant (PNG aux dimensions de la zone, mesure de contraste),
+  celle d'un texte révélé en fondu dans une modale après une première capture,
+  l'absence de capture pour `<html>`, la réutilisation d'une capture identique
+  entre deux pages, des résultats identiques avec et sans captures, `--no-captures`
+  et le refus d'un `--max-captures` négatif. Les captures passent par le protocole
+  DevTools : sous Electron, `cy.screenshot` figeait le rendu (transitions,
+  `requestAnimationFrame`) et faisait perdre 42 des 90 occurrences sur un site réel.
+  Sur ce site (7 pages, 2 parcours), les mêmes 90 occurrences sont trouvées avec et
+  sans captures ; les 33 captures ajoutent environ 5 s (45,7 s contre 40,7 s) et 428 Ko.
 
 ## À ne pas reprendre tel quel
 

@@ -23,7 +23,7 @@ Options :
   --sitemap <url>        URL d'un sitemap.xml : toutes ses pages sont analysées
   --max-pages <n>        Nombre max de pages issues du sitemap (défaut : 25)
   --config <fichier>     Fichier de configuration JSON
-  --output <dossier>     Dossier de sortie des rapports (défaut : ./rgaa-report)
+  --output <dossier>     Dossier de sortie des rapports (défaut : ./rapports/rgaa-report)
   --fail-on <niveau>     Seuil d'échec : critical | serious | moderate | minor | any
                          (défaut : serious)
   --max-violations <n>   Nombre max de violations tolérées au-dessus du seuil (défaut : 0)
@@ -54,6 +54,10 @@ Options :
   --no-dismiss-consent   Désactiver le refus automatique des bandeaux de consentement
   --no-interactions      Désactiver les scénarios d'interaction génériques (ouverture des
                          menus, dépliables et modales avant réanalyse ; menu ouvert à 320 px).
+  --captures             Capturer l'écran de chaque élément fautif visible, encadré en rouge,
+                         dans l'état qui l'a révélé (défaut) — dossier captures/ du rapport
+  --no-captures          Ne pas faire de captures d'écran (audit plus rapide)
+  --max-captures <n>     Nombre max de captures par page ou état de parcours (défaut : 25)
   --no-html              Ne pas générer le rapport HTML
   --quiet                Sortie console minimale
   --help                 Affiche cette aide
@@ -98,6 +102,9 @@ function parseArgs(argv) {
       case '--dismiss-consent': args.dismissConsent = true; break;
       case '--no-dismiss-consent': args.dismissConsent = false; break;
       case '--no-interactions': args.interactions = false; break;
+      case '--captures': args.captures = true; break;
+      case '--no-captures': args.captures = false; break;
+      case '--max-captures': args.maxCaptures = Number(argv[++i]); break;
       case '--no-html': args.html = false; break;
       case '--quiet': args.quiet = true; break;
       case '--help': case '-h': printHelp(); process.exit(0); break;
@@ -130,7 +137,7 @@ function loadConfig(args) {
     urls: args.urls.length ? args.urls : (fileConf.urls ?? []),
     sitemap: args.sitemap ?? fileConf.sitemap ?? null,
     maxPages: args.maxPages ?? fileConf.maxPages ?? 25,
-    output: args.output ?? fileConf.output ?? 'rgaa-report',
+    output: args.output ?? fileConf.output ?? 'rapports/rgaa-report',
     failOn: args.failOn ?? fileConf.failOn ?? 'serious',
     maxViolations: args.maxViolations ?? fileConf.maxViolations ?? 0,
     baselinePath: args.baseline ?? fileConf.baseline ?? null,
@@ -143,6 +150,8 @@ function loadConfig(args) {
     waitAfterLoad: fileConf.waitAfterLoad ?? 1000,
     dismissConsent: args.dismissConsent ?? fileConf.dismissConsent ?? true,
     interactions: args.interactions ?? fileConf.interactions ?? true,
+    captures: args.captures ?? fileConf.captures ?? true,
+    maxCaptures: args.maxCaptures ?? fileConf.maxCaptures ?? 25,
     parcours: fileConf.parcours ?? [],
     httpHeaders: fileConf.httpHeaders ?? {},
     basicAuth: fileConf.basicAuth ?? null,
@@ -243,6 +252,14 @@ function loadConfig(args) {
   }
   if (typeof conf.dismissConsent !== 'boolean') {
     console.error('"dismissConsent" doit être un booléen dans la configuration.');
+    process.exit(2);
+  }
+  if (typeof conf.captures !== 'boolean') {
+    console.error('"captures" doit être un booléen dans la configuration.');
+    process.exit(2);
+  }
+  if (!Number.isInteger(conf.maxCaptures) || conf.maxCaptures < 0) {
+    console.error('--max-captures (ou "maxCaptures") doit être un entier positif ou nul.');
     process.exit(2);
   }
   if (conf.baselinePath !== null) {

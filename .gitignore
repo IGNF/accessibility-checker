@@ -6,15 +6,14 @@ rgaa-cartesgouv*/
 rgaa-cartosp*/
 rgaa-boutique-ign*/
 rgaa-remonterletemps/
-pf-*/
-rapport-rgaa-global.*
+# Rapports d'audit regroupés (seul l'index est versionné)
+rapports/*
+!rapports/README.md
 test/.tmp/
 test/.tmp-ia/
 test/.tmp-sso/
 test/.tmp-parcours/
+test/.tmp-captures/
 .env
 rgaa-mutdev*/
 rgaa-cartes-mut-dev/
-rapport-rgaa-global-*
-/comparaison-declarations.html
-/comparaison-declarations.pdf

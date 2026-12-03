@@ -1,5 +1,5 @@
 import cypress from 'cypress';
-import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildHtmlReport } from './report.js';
@@ -18,6 +18,20 @@ function reachesThreshold(impact, failOn) {
   return SEVERITY_ORDER.indexOf(impact) >= SEVERITY_ORDER.indexOf(failOn);
 }
 
+/**
+ * Ne conserve que les captures référencées par le rapport (une tentative rejouée en
+ * laisse d'orphelines) et retourne leur nombre.
+ */
+function cleanCaptures(capturesDir, pages) {
+  const used = new Set(pages.flatMap((p) => p.violations.flatMap((v) => v.nodes.map((n) => n.capture?.file))).filter(Boolean));
+  if (!existsSync(capturesDir)) return used.size;
+  for (const f of readdirSync(capturesDir)) {
+    if (!used.has(`captures/${f}`)) rmSync(join(capturesDir, f), { recursive: true, force: true });
+  }
+  if (!readdirSync(capturesDir).length) rmSync(capturesDir, { recursive: true, force: true });
+  return used.size;
+}
+
 export async function runAudit(conf) {
   const outputDir = resolve(conf.output);
   mkdirSync(outputDir, { recursive: true });
@@ -25,6 +39,9 @@ export async function runAudit(conf) {
   // Les résultats sont échangés avec le processus Cypress via un fichier NDJSON
   const resultsFile = join(outputDir, '.rgaa-results.ndjson');
   rmSync(resultsFile, { force: true });
+  const capturesDir = join(outputDir, 'captures');
+  rmSync(capturesDir, { recursive: true, force: true });
+  const captures = conf.captures !== false && conf.maxCaptures !== 0;
 
   if (!conf.quiet) console.log(`▶ Audit Cypress de ${conf.urls.length} page(s)${conf.parcours?.length ? ` et ${conf.parcours.length} parcours` : ''} …`);
 
@@ -60,6 +77,7 @@ export async function runAudit(conf) {
         dismissConsent: conf.dismissConsent,
         interactions: conf.interactions !== false,
         parcours: conf.parcours ?? [],
+        captures: captures ? { max: conf.maxCaptures ?? 25, dir: capturesDir } : null,
         ai: conf.ai?.enabled ? { maxItemsPerPage: conf.ai.maxItemsPerPage } : null,
         resultsFile
       }
@@ -74,6 +92,7 @@ export async function runAudit(conf) {
     ? readFileSync(resultsFile, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
     : [];
   rmSync(resultsFile, { force: true });
+  const capturesCount = cleanCaptures(capturesDir, pages);
 
   // URLs / parcours sans résultat = test Cypress en échec (page inaccessible, étape introuvable…)
   const analyzed = new Set(pages.filter((p) => !p.parcours).map((p) => p.url));
@@ -92,6 +111,7 @@ export async function runAudit(conf) {
       console.log(`  ${label} : ${p.violations.length} règle(s) en échec (${p.violations.reduce((s, v) => s + v.nodeCount, 0)} occurrence(s)${detail})`);
       if (p.interactions?.aborted) console.log(`    ⚠ scénarios d'interaction interrompus : ${p.interactions.aborted}`);
     }
+    if (capturesCount) console.log(`  ${capturesCount} capture(s) d'écran des éléments fautifs dans ${capturesDir}`);
   }
 
   // Tests inter-pages (12.1, 12.2) — signalements « à vérifier », jamais bloquants
@@ -130,6 +150,7 @@ export async function runAudit(conf) {
       ignoreRules: conf.ignoreRules,
       interactions: conf.interactions !== false,
       dismissConsent: conf.dismissConsent,
+      captures: captures ? conf.maxCaptures ?? 25 : 0,
       ai: !!conf.ai?.enabled
     },
     coverage: coveredCriteria({ ai: !!conf.ai?.enabled }),

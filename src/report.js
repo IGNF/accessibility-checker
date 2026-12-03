@@ -1,3 +1,5 @@
+import { contrastLabel } from './captures.js';
+
 const IMPACT_LABELS = {
   critical: 'Critique',
   serious: 'Sérieuse',
@@ -14,6 +16,15 @@ function esc(s) {
 }
 
 const SOURCE_LABELS = { heuristique: 'Heuristique', ia: 'IA', axe: 'axe-core' };
+
+/** Capture d'écran d'une occurrence (élément encadré en rouge) avec sa cible et, s'il y a lieu, son contraste. */
+function figureCapture(n) {
+  if (!n.capture?.file) return '';
+  const contraste = contrastLabel(n.contrast);
+  const { width, height } = n.capture;
+  const dimensions = Number.isInteger(width) && Number.isInteger(height) ? ` width="${width}" height="${height}"` : '';
+  return `<figure class="capture"><img src="${esc(n.capture.file)}"${dimensions} alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>${esc(n.target)}</code>${contraste ? ` — ${esc(contraste)}` : ''}</figcaption></figure>`;
+}
 
 function regroupementInterPages(pages) {
   const pageFindings = pages.map((p) => p.findings ?? []);
@@ -104,7 +115,9 @@ export function buildHtmlReport(summary) {
   const { totals } = summary;
   const { pageFindings, communs } = regroupementInterPages(summary.pages);
   const pagesHtml = summary.pages.map((p, index) => {
-    const rows = p.violations.map((v) => `
+    const rows = p.violations.map((v) => {
+      const captures = v.nodes.filter((n) => n.capture?.file);
+      return `
       <tr>
         <td><code>${esc(v.rule)}</code></td>
         <td>${v.rgaaCriteria.length ? v.rgaaCriteria.map((c) => `<strong>${esc(c)}</strong>`).join(', ') : '—'}</td>
@@ -117,12 +130,17 @@ export function buildHtmlReport(summary) {
           <details>
             <summary>Détails (${v.nodes.length} exemple(s))</summary>
             <ul>
-              ${v.nodes.map((n) => `<li><code>${esc(n.target)}</code><pre>${esc(n.html)}</pre></li>`).join('')}
+              ${v.nodes.map((n) => `<li><code>${esc(n.target)}</code><pre>${esc(n.html)}</pre>${figureCapture(n)}</li>`).join('')}
             </ul>
             <p><a href="${esc(v.helpUrl)}" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>` : captures.length ? `
+          <details>
+            <summary>Captures d'écran (${captures.length})</summary>
+            <div class="captures">${captures.map(figureCapture).join('')}</div>
           </details>` : ''}
         </td>
-      </tr>`).join('');
+      </tr>`;
+    }).join('');
 
     const inter = p.interactions;
     const interHtml = inter
@@ -224,6 +242,10 @@ Un audit manuel reste indispensable pour une déclaration de conformité.</em></
   .confidence-inconnue { background: #fff; color: #333; }
   .state { display: inline-block; margin-left: .25rem; padding: .1rem .4rem; border-radius: .25rem; background: #fef3e0; color: #7a4d00; font-size: .85em; }
   .interactions { color: #444; font-size: .9em; }
+  .captures { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .capture { margin: .5rem 0; max-width: 100%; }
+  .capture img { display: block; max-width: 100%; height: auto; border: 1px solid #666; }
+  .capture figcaption { font-size: .85em; margin-top: .25rem; overflow-wrap: anywhere; }
   .kpi { display: inline-block; margin-right: 2rem; }
   .kpi strong { font-size: 1.5rem; display: block; }
 </style>

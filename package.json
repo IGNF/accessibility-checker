@@ -14,6 +14,7 @@
     "test:ia": "node --test test/ia-pipeline.test.js test/fixtures-ia.test.js",
     "test:sso": "node --test test/sso.test.js",
     "test:parcours": "node --test test/parcours.test.js",
+    "test:captures": "node --test test/captures.test.js",
     "cypress:open": "cypress open"
   },
   "engines": {

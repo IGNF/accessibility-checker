@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Génère rapport-rgaa-global.html (détails cliquables) et rapport-rgaa-global.pdf
- * (détails dépliés) à partir des rapports JSON/HTML de plusieurs plateformes,
+ * Génère rapports/synthese/rapport-rgaa-global.html (détails cliquables) et .pdf
+ * (détails dépliés) à partir des rapports JSON/HTML de rapports/plateformes/<nom>/,
  * avec le taux de conformité sur les critères RGAA testables automatiquement.
  * Usage : node scripts/rapport-global.mjs [--critiques | --ia [--seuil 0.8]]   (nécessite google-chrome pour le PDF)
  * --critiques : variante rapport-rgaa-global-critiques.{html,pdf} ne détaillant que les
@@ -9,10 +9,11 @@
  * --ia : variante rapport-rgaa-global-ia.{html,pdf} ne contenant que les signalements IA
  * des critères à fort impact (IA_CRITERES) dont la confiance atteint le seuil (défaut 0,7).
  */
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { buildHtmlReport } from '../src/report.js';
 import { estimateCost } from '../src/ai-checker.js';
 import { classeResultatDeterministe, couvertureGlobale, CRITERES_BLOQUANTS, evaluerRevueHumaine, niveauChargeRevue, SEUIL_CONFIANCE_IA } from './synthese-plateformes.mjs';
@@ -20,42 +21,46 @@ import { classeResultatDeterministe, couvertureGlobale, CRITERES_BLOQUANTS, eval
 const MODE = process.argv.includes('--critiques') ? 'critiques' : process.argv.includes('--ia') ? 'ia' : 'complet';
 const CRITIQUES = MODE === 'critiques';
 const IA = MODE === 'ia';
-const SORTIE = MODE === 'complet' ? 'rapport-rgaa-global' : `rapport-rgaa-global-${MODE}`;
+const PLATEFORMES_DIR = 'rapports/plateformes';
+const SYNTHESE_DIR = 'rapports/synthese';
+const SORTIE = join(SYNTHESE_DIR, MODE === 'complet' ? 'rapport-rgaa-global' : `rapport-rgaa-global-${MODE}`);
 // Critères de jugement à fort impact utilisateur : alternatives d'images, intitulés de liens, étiquettes et boutons
 const IA_CRITERES = new Set(['1.2', '1.3', '6.1', '11.2', '11.9']);
 const IA_SEUIL = Number(process.argv[process.argv.indexOf('--seuil') + 1]) || 0.7;
 
-// Dossiers produits par scripts/audits-plateformes.sh
+// Sous-dossiers de rapports/plateformes/ produits par scripts/audits-plateformes.sh
 const PLATEFORMES = [
-  ['pf-geoportail-urbanisme', 'Géoportail de l’urbanisme', 'https://www.geoportail-urbanisme.gouv.fr'],
-  ['pf-adresse', 'Base Adresse Nationale', 'https://adresse.data.gouv.fr'],
-  ['pf-mondiagartif', 'Mon Diagnostic Artificialisation', 'https://mondiagartif.beta.gouv.fr'],
-  ['pf-cartesgouv', 'Cartes.gouv.fr', 'https://cartes.gouv.fr'],
-  ['pf-cartosp', 'Cartographie des services publics', 'https://cartographie-services-publics.modernisation.gouv.fr'],
-  ['pf-planification', 'Portail cartographique des énergies renouvelables', 'https://planification.climat-energie.gouv.fr'],
-  ['pf-observatoire-foret', 'Observatoire des forêts françaises', 'https://observatoire.foret.gouv.fr'],
-  ['pf-ign', 'IGN – site institutionnel', 'https://www.ign.fr'],
-  ['pf-geoportail', 'Géoportail', 'https://www.geoportail.gouv.fr'],
-  ['pf-geodesie', 'Géodésie', 'https://geodesie.ign.fr'],
-  ['pf-remonterletemps', 'Remonter le temps', 'https://remonterletemps.ign.fr'],
-  ['pf-geodata-paris', 'Geodata Paris (ex-ENSG)', 'https://geodata-paris.fr/fr/'],
-  ['pf-boutique', 'Boutique IGN', 'https://boutique.ign.fr'],
-  ['pf-macarte', 'Ma carte', 'https://macarte.ign.fr'],
-  ['pf-validateur-demo', 'Validateurs Démo', 'https://demo-validator.ign.fr'],
-  ['pf-validateur-tri', 'Validateur TRI', 'https://validateur-tri.ign.fr'],
-  ['pf-api-dscr', 'API DSCR', 'https://api-dscr.ign.fr/api/'],
-  ['pf-observatoire-sols', 'Observatoire des sols de France', 'https://osf.gissol.fr'],
-  ['pf-cartofob', 'Cartofob', 'https://cartofob.ign.fr'],
-  ['pf-espace-revendeurs', 'Espace revendeurs', 'https://espace-revendeurs.ign.fr'],
-  ['pf-edugeo', 'Édugéo', 'https://www.edugeo.fr'],
-  ['pf-api-carto', 'API Carto', 'https://apicarto.ign.fr'],
-  ['pf-ovacarte', 'Ovacarte', 'https://ovacarte.ign.fr'],
-  ['pf-naviforest', 'Naviforest', 'https://naviforest.ign.fr'],
-  ['pf-espace-collaboratif', 'Espace Collaboratif', 'https://espacecollaboratif.ign.fr'],
-  ['pf-remonterletemps-corse', 'Remonter le temps Corse', 'https://geostoria.isula.corsica'],
-  ['pf-remonterletemps-mayotte', 'Remonter le temps Mayotte', 'https://mayotte.ign.fr']
+  ['geoportail-urbanisme', 'Géoportail de l’urbanisme', 'https://www.geoportail-urbanisme.gouv.fr'],
+  ['adresse', 'Base Adresse Nationale', 'https://adresse.data.gouv.fr'],
+  ['mondiagartif', 'Mon Diagnostic Artificialisation', 'https://mondiagartif.beta.gouv.fr'],
+  ['cartesgouv', 'Cartes.gouv.fr', 'https://cartes.gouv.fr'],
+  ['cartosp', 'Cartographie des services publics', 'https://cartographie-services-publics.modernisation.gouv.fr'],
+  ['planification', 'Portail cartographique des énergies renouvelables', 'https://planification.climat-energie.gouv.fr'],
+  ['observatoire-foret', 'Observatoire des forêts françaises', 'https://observatoire.foret.gouv.fr'],
+  ['ign', 'IGN – site institutionnel', 'https://www.ign.fr'],
+  ['geoportail', 'Géoportail', 'https://www.geoportail.gouv.fr'],
+  ['geodesie', 'Géodésie', 'https://geodesie.ign.fr'],
+  ['remonterletemps', 'Remonter le temps', 'https://remonterletemps.ign.fr'],
+  ['geodata-paris', 'Geodata Paris (ex-ENSG)', 'https://geodata-paris.fr/fr/'],
+  ['boutique', 'Boutique IGN', 'https://boutique.ign.fr'],
+  ['macarte', 'Ma carte', 'https://macarte.ign.fr'],
+  ['validateur-demo', 'Validateurs Démo', 'https://demo-validator.ign.fr'],
+  ['validateur-tri', 'Validateur TRI', 'https://validateur-tri.ign.fr'],
+  ['api-dscr', 'API DSCR', 'https://api-dscr.ign.fr/api/'],
+  ['observatoire-sols', 'Observatoire des sols de France', 'https://osf.gissol.fr'],
+  ['cartofob', 'Cartofob', 'https://cartofob.ign.fr'],
+  ['espace-revendeurs', 'Espace revendeurs', 'https://espace-revendeurs.ign.fr'],
+  ['edugeo', 'Édugéo', 'https://www.edugeo.fr'],
+  ['api-carto', 'API Carto', 'https://apicarto.ign.fr'],
+  ['ovacarte', 'Ovacarte', 'https://ovacarte.ign.fr'],
+  ['naviforest', 'Naviforest', 'https://naviforest.ign.fr'],
+  ['espace-collaboratif', 'Espace Collaboratif', 'https://espacecollaboratif.ign.fr'],
+  ['remonterletemps-corse', 'Remonter le temps Corse', 'https://geostoria.isula.corsica'],
+  ['remonterletemps-mayotte', 'Remonter le temps Mayotte', 'https://mayotte.ign.fr']
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Les captures d'écran sont référencées relativement au rapport de chaque plateforme
+const rebaserCaptures = (html, base) => html.replaceAll('src="captures/', `src="${base}/captures/`);
 
 /** Taux = critères testés sans violation / critères testés automatiquement. */
 function score(d) {
@@ -89,7 +94,8 @@ function seulementIA(d) {
   };
 }
 
-const data = PLATEFORMES.map(([dir, nom, url]) => {
+const data = PLATEFORMES.map(([id, nom, url]) => {
+  const dir = join(PLATEFORMES_DIR, id);
   const d = JSON.parse(readFileSync(`${dir}/rgaa-report.json`, 'utf8'));
   const html = buildHtmlReport(CRITIQUES ? seulementCritiques(d) : IA ? seulementIA(d) : d);
   const iaTous = d.pages.flatMap((p) => p.findings.filter((f) => f.source === 'ia'));
@@ -139,12 +145,13 @@ table.sc td.revue-charge-moyenne{background:#c8d8e8;color:#1f2937}
 table.sc td.revue-charge-forte{background:#a8bfd6;color:#1f2937}
 table.sc .deterministe,table.sc .revue,table.sc [class*="revue-charge-"]{print-color-adjust:exact}</style>`;
 const sections = data.map((x, i) => {
-  const b = x.html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
+  const b = rebaserCaptures(x.html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1], relative(SYNTHESE_DIR, x.dir));
   const kpi = IA ? `Signalements IA retenus : <b>${x.iaRetenus}</b> sur ${x.ia}` : `Taux de conformité (critères testables) : <b>${x.s.taux} %</b>`;
   return `<section id="p${i + 1}"><div class="pf"><h1>${x.nom}</h1><p>${x.url}</p><p style="font-size:1.4em;margin-top:12px">${kpi}</p></div>${b}</section>`;
 }).join('');
 const titre = IA ? 'Rapport d\'accessibilité RGAA 4.1 – signalements IA à fort impact, toutes plateformes' : CRITIQUES ? 'Rapport d\'accessibilité RGAA 4.1 – violations critiques, toutes plateformes' : 'Rapport d\'accessibilité RGAA 4.1 – toutes plateformes';
 const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title>${css}${extra}</head><body><h1>${titre}</h1>${tableau}<ul>${data.map((x, i) => `<li><a href="#p${i + 1}">${x.nom}</a></li>`).join('')}</ul>${sections}</body></html>`;
+mkdirSync(SYNTHESE_DIR, { recursive: true });
 writeFileSync(`${SORTIE}.html`, doc, 'utf8');
 
 // PDF : détails dépliés, nom de la plateforme en en-tête de chaque page
@@ -155,14 +162,14 @@ const imprimer = (nom, contenu) => {
   execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', `--print-to-pdf=${join(tmp, nom)}.pdf`, `file://${join(tmp, nom)}.html`], { stdio: 'ignore' });
   pdfs.push(join(tmp, `${nom}.pdf`));
 };
-imprimer('cover', `<meta charset="utf-8">${extra}<style>@page{size:A4 landscape;margin:10mm}body{font-family:sans-serif;margin:0}table.sc{font-size:9pt}table.sc td,table.sc th{padding:3px;overflow-wrap:anywhere}</style><h1>${titre}</h1><p>Généré le ${new Date().toLocaleDateString('fr-FR')} avec rgaa-ci (${IA ? 'signalements IA « à vérifier » uniquement' : `axe-core + Cypress${CRITIQUES ? '' : ' + signalements IA « à vérifier »'}`}). Détails dépliés ; version interactive : ${SORTIE}.html.</p>${tableau}`);
+imprimer('cover', `<meta charset="utf-8">${extra}<style>@page{size:A4 landscape;margin:10mm}body{font-family:sans-serif;margin:0}table.sc{font-size:9pt}table.sc td,table.sc th{padding:3px;overflow-wrap:anywhere}</style><h1>${titre}</h1><p>Généré le ${new Date().toLocaleDateString('fr-FR')} avec rgaa-ci (${IA ? 'signalements IA « à vérifier » uniquement' : `axe-core + Cypress${CRITIQUES ? '' : ' + signalements IA « à vérifier »'}`}). Détails dépliés ; version interactive : ${basename(SORTIE)}.html.</p>${tableau}`);
 data.forEach((x, i) => {
   const kpi = IA ? `Signalements IA retenus : <b>${x.iaRetenus}</b> / ${x.ia}` : `Taux de conformité (critères testables) : <b style="color:${couleur(x.s.taux)}">${x.s.taux} %</b>`;
   const detail = IA ? `Par critère : ${parCritereTxt(x)}` : CRITIQUES ? `Critères avec violation critique : ${critCritiques(x.d).join(', ') || '—'}` : `Critères en échec : ${x.s.echecs.join(', ') || '—'}`;
   imprimer(`div${i}`, `<meta charset="utf-8"><style>@page{margin:0}body{font-family:sans-serif;margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 60px;background:#000091;color:#fff}h1{font-size:56px;margin:0}h2{font-weight:400}li{font-size:14px}.k{background:#fff;color:#000;padding:12px 20px;display:inline-block;margin-top:16px}</style><h2>Plateforme ${i + 1}/${data.length}</h2><h1>${x.nom}</h1><h2>${x.url}</h2><div class="k" style="font-size:28px">${kpi}</div><p>${detail}</p><h3>Pages auditées (${x.d.totals.pages})</h3><ul>${x.d.pages.map((p) => `<li>${esc(p.url)}</li>`).join('')}${x.d.errors.map((e) => `<li>${esc(e.url)} (analyse impossible)</li>`).join('')}</ul>`);
   const bandeau = IA ? `${x.nom} — ${x.iaRetenus} signalement(s) IA` : `${x.nom} — ${x.s.taux} %`;
   const run = `<style>@page{margin:18mm 10mm 12mm}@page{@top-center{content:'${x.nom} — ${x.url}';font:bold 11pt sans-serif;color:#000091}}body::before{content:'${bandeau}';display:block;background:#000091;color:#fff;font:bold 22pt sans-serif;padding:12px 20px;margin-bottom:12px}</style>`;
-  imprimer(`rep${i}`, x.html.replace('<details>', '<details open>').replaceAll('<details>', '<details open>').replace('</head>', `${run}</head>`));
+  imprimer(`rep${i}`, rebaserCaptures(x.html, pathToFileURL(resolve(x.dir)).href).replace('<details>', '<details open>').replaceAll('<details>', '<details open>').replace('</head>', `${run}</head>`));
 });
 const ordre = ['cover', ...data.flatMap((_, i) => [`div${i}`, `rep${i}`])].map((n) => join(tmp, `${n}.pdf`));
 execFileSync('pdfunite', [...ordre, `${SORTIE}.pdf`]);
