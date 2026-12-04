@@ -152,6 +152,7 @@ function loadConfig(args) {
     interactions: args.interactions ?? fileConf.interactions ?? true,
     captures: args.captures ?? fileConf.captures ?? true,
     maxCaptures: args.maxCaptures ?? fileConf.maxCaptures ?? 25,
+    avantAnalyse: fileConf.avantAnalyse === undefined ? [] : fileConf.avantAnalyse,
     parcours: fileConf.parcours ?? [],
     httpHeaders: fileConf.httpHeaders ?? {},
     basicAuth: fileConf.basicAuth ?? null,
@@ -190,6 +191,16 @@ function loadConfig(args) {
     }
   }
   const ACTIONS = ['cliquer', 'saisir', 'soumettre', 'attendre', 'analyser'];
+  const preparationValide = (etape) => {
+    if (!etape || typeof etape !== 'object' || Object.keys(etape).length !== 1) return false;
+    const selecteur = etape.cliquer ?? etape.attendre;
+    return (typeof selecteur === 'string' && !!selecteur.trim())
+      || (Number.isInteger(etape.attendre) && etape.attendre >= 0);
+  };
+  if (!Array.isArray(conf.avantAnalyse) || !conf.avantAnalyse.every(preparationValide)) {
+    console.error('"avantAnalyse" doit être un tableau d’étapes { cliquer: "sélecteur" } ou { attendre: "sélecteur" | millisecondes }.');
+    process.exit(2);
+  }
   for (const [i, pc] of conf.parcours.entries()) {
     const ok = pc && typeof pc.nom === 'string' && pc.nom && /^https?:\/\//.test(pc.url ?? '') && Array.isArray(pc.etapes) && pc.etapes.length;
     const actionsOk = ok && pc.etapes.every((e) => e && typeof e === 'object' && ACTIONS.some((a) => a in e));

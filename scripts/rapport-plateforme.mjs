@@ -8,7 +8,7 @@
  * google-chrome est disponible, <dossier>/rapport-complet.pdf (annexes dépliées).
  *
  * Usage : node scripts/rapport-plateforme.mjs <dossier-de-sortie-rgaa-ci> [--nom "Cartes.gouv.fr"]
- *         [--connecte <regex des URL de l'espace connecté>] [--seuil-ia 0.7] [--sans-pdf]
+ *         [--connecte <regex des URL de l'espace connecté>] [--seuil-ia 0.7] [--note <texte>] [--sans-pdf]
  */
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -16,13 +16,18 @@ import { join, resolve } from 'node:path';
 import { contrastLabel } from '../src/captures.js';
 
 const args = process.argv.slice(2);
-const AVEC_VALEUR = ['--nom', '--connecte', '--seuil-ia'];
+const AVEC_VALEUR = ['--nom', '--connecte', '--seuil-ia', '--note'];
 const dossier = args.find((a, i) => !a.startsWith('--') && !AVEC_VALEUR.includes(args[i - 1]));
 if (!dossier || !existsSync(join(dossier, 'rgaa-report.json'))) {
-  console.error('Usage : node scripts/rapport-plateforme.mjs <dossier contenant rgaa-report.json> [--nom …] [--connecte <regex>] [--seuil-ia 0.7] [--sans-pdf]');
+  console.error('Usage : node scripts/rapport-plateforme.mjs <dossier contenant rgaa-report.json> [--nom …] [--connecte <regex>] [--seuil-ia 0.7] [--note <texte>] [--sans-pdf]');
   process.exit(2);
 }
 const opt = (n, def) => { const i = args.indexOf(n); return i === -1 ? def : args[i + 1]; };
+const NOTE = opt('--note', '');
+if (args.includes('--note') && (!NOTE?.trim() || NOTE.startsWith('--'))) {
+  console.error('--note nécessite un texte non vide.');
+  process.exit(2);
+}
 const d = JSON.parse(readFileSync(join(dossier, 'rgaa-report.json'), 'utf8'));
 const INTITULES = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
 const origine = new URL(d.pages[0].url).origin;
@@ -324,6 +329,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
 </div></div>
 <main>
 <nav class="sommaire">${sommaire.join('')}</nav>
+${NOTE ? `<p class="note">${esc(NOTE)}</p>` : ''}
 ${corps}
 <footer>Généré par <code>scripts/rapport-plateforme.mjs</code> (rgaa-ci) à partir de <code>${esc(dossier)}/rgaa-report.json</code>.</footer>
 </main></body></html>`;

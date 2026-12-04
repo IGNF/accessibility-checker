@@ -76,6 +76,7 @@ export async function runAudit(conf) {
         waitAfterLoad: conf.waitAfterLoad,
         dismissConsent: conf.dismissConsent,
         interactions: conf.interactions !== false,
+        avantAnalyse: conf.avantAnalyse,
         parcours: conf.parcours ?? [],
         captures: captures ? { max: conf.maxCaptures ?? 25, dir: capturesDir } : null,
         ai: conf.ai?.enabled ? { maxItemsPerPage: conf.ai.maxItemsPerPage } : null,
@@ -150,6 +151,7 @@ export async function runAudit(conf) {
       ignoreRules: conf.ignoreRules,
       interactions: conf.interactions !== false,
       dismissConsent: conf.dismissConsent,
+      ...(conf.avantAnalyse?.length ? { avantAnalyse: conf.avantAnalyse } : {}),
       captures: captures ? conf.maxCaptures ?? 25 : 0,
       ai: !!conf.ai?.enabled
     },

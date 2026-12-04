@@ -153,6 +153,11 @@ occurrences **nouvelles** sont ajoutées au rapport, annotées de l'état qui le
 et 5 modales par page. Désactivable avec `--no-interactions` ou `"interactions": false`
 dans la configuration. Cette option ne désactive pas le refus du consentement.
 
+La passe à 320 px vérifie uniquement le défilement horizontal. Pour rejouer aussi
+axe-core, les vérifications maison et les interactions à une taille mobile, relancez
+l'audit avec `--viewport 390x844 --output rapports/rgaa-report-mobile`. Le navigateur est
+redimensionné ; cela ne remplace pas un test tactile ou sur un lecteur d'écran mobile.
+
 ### Captures d'écran des éléments fautifs
 
 Chaque occurrence de violation est capturée dans l'état qui l'a révélée (page chargée,
@@ -227,6 +232,11 @@ dans la configuration (`login.usernameSelector`, `login.passwordSelector`,
 
 Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
 
+- `avantAnalyse` : étapes de préparation rejouées sur chaque URL et au début de chaque
+  parcours, avant les mesures. Utilisez `{ "cliquer": "sélecteur" }` pour appliquer un
+  réglage et `{ "attendre": "sélecteur" }` pour vérifier qu'il est actif (`attendre`
+  accepte aussi un délai en millisecondes). Si une étape échoue, l'URL ou le parcours
+  est signalé comme non analysé ;
 - `parcours` : tableau de parcours (voir ci-dessus) ;
 - `captures` (booléen, `true` par défaut) et `maxCaptures` (entier, `25` par défaut) : captures d'écran des éléments fautifs ;
 - `ignoreRules` : liste de règles axe à désactiver (ex. `["color-contrast"]`) ;
@@ -282,6 +292,7 @@ Deux rapports sont générés dans le dossier de sortie :
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
+L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
 Le PDF contient toutes les captures ; le HTML en affiche six par critère et replie les suivantes.
 
 Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels

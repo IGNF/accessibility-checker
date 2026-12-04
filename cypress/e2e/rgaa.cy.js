@@ -304,6 +304,34 @@ function restoreLoginSession() {
   });
 }
 
+function jouerAction(etape, num) {
+  const timeout = 15000;
+  if (etape.cliquer) {
+    cy.get(etape.cliquer, { timeout }).first().click();
+    return `cliquer « ${etape.cliquer} »`;
+  }
+  if (etape.saisir) {
+    cy.get(etape.saisir, { timeout }).first().clear().type(String(etape.valeur ?? ''), { parseSpecialCharSequences: false });
+    return `saisir dans « ${etape.saisir} »`;
+  }
+  if (etape.soumettre) {
+    cy.get(etape.soumettre, { timeout }).first().then(($f) => {
+      const form = $f[0].tagName === 'FORM' ? $f[0] : $f[0].closest('form') ?? $f[0].querySelector('form');
+      const bouton = form?.querySelector('button[type="submit"], input[type="submit"], button:not([type])');
+      if (bouton) cy.wrap(bouton, { log: false }).click();
+      else if (form) form.requestSubmit ? form.requestSubmit() : form.submit();
+      else throw new Error(`étape ${num} : aucun formulaire trouvé pour « ${etape.soumettre} »`);
+    });
+    return `soumettre « ${etape.soumettre} »`;
+  }
+  if (etape.attendre !== undefined) {
+    if (typeof etape.attendre === 'number') cy.wait(etape.attendre);
+    else cy.get(etape.attendre, { timeout: 30000 });
+    return `attendre ${typeof etape.attendre === 'number' ? `${etape.attendre} ms` : `« ${etape.attendre} »`}`;
+  }
+  return null;
+}
+
 /**
  * Ouvre une page prête à être analysée : neutralisation de la CSP, restauration de la
  * session SSO, visite, attente du rendu (SPA) et injection d'axe-core.
@@ -367,6 +395,12 @@ function openPage(url, page) {
     });
   }
 
+  for (const [i, etape] of (conf.avantAnalyse ?? []).entries()) {
+    const action = jouerAction(etape, i + 1);
+    if (!action) throw new Error(`Préparation de la page : action inconnue à l’étape ${i + 1}.`);
+    cy.log(`Préparation ${i + 1} : ${action}`);
+  }
+
   cy.injectAxe();
   cy.configureAxe({ locale: frLocale });
 }
@@ -415,28 +449,11 @@ function runParcours(pc) {
     for (const v of runCustomChecks(win).map(toViolation)) violationKeys(v).forEach((k) => seen.add(k));
   });
 
-  const timeout = 15000;
   for (const [i, etape] of (pc.etapes ?? []).entries()) {
     const num = i + 1;
-    if (etape.cliquer) {
-      page.etapes.push(`${num}. cliquer « ${etape.cliquer} »`);
-      cy.get(etape.cliquer, { timeout }).first().click();
-    } else if (etape.saisir) {
-      page.etapes.push(`${num}. saisir dans « ${etape.saisir} »`);
-      cy.get(etape.saisir, { timeout }).first().clear().type(String(etape.valeur ?? ''), { parseSpecialCharSequences: false });
-    } else if (etape.soumettre) {
-      page.etapes.push(`${num}. soumettre « ${etape.soumettre} »`);
-      cy.get(etape.soumettre, { timeout }).first().then(($f) => {
-        const form = $f[0].tagName === 'FORM' ? $f[0] : $f[0].closest('form') ?? $f[0].querySelector('form');
-        const bouton = form?.querySelector('button[type="submit"], input[type="submit"], button:not([type])');
-        if (bouton) cy.wrap(bouton, { log: false }).click();
-        else if (form) form.requestSubmit ? form.requestSubmit() : form.submit();
-        else throw new Error(`étape ${num} : aucun formulaire trouvé pour « ${etape.soumettre} »`);
-      });
-    } else if (etape.attendre !== undefined) {
-      page.etapes.push(`${num}. attendre ${typeof etape.attendre === 'number' ? `${etape.attendre} ms` : `« ${etape.attendre} »`}`);
-      if (typeof etape.attendre === 'number') cy.wait(etape.attendre);
-      else cy.get(etape.attendre, { timeout: 30000 });
+    const action = jouerAction(etape, num);
+    if (action) {
+      page.etapes.push(`${num}. ${action}`);
     } else if (etape.analyser) {
       const state = String(etape.analyser);
       page.etapes.push(`${num}. analyser (${state})`);

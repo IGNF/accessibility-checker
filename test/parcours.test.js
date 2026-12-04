@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURES_DIR = join(ROOT, 'test', 'fixtures');
 const TMP_DIR = join(ROOT, 'test', '.tmp-parcours');
 
-test('mode parcours : défauts révélés par la soumission d’un formulaire', { timeout: 300_000 }, async (t) => {
+test('préparation de l’audit et défauts révélés par la soumission d’un formulaire', { timeout: 300_000 }, async (t) => {
   const server = http.createServer((req, res) => {
     const fichier = join(FIXTURES_DIR, basename(new URL(req.url, 'http://localhost').pathname));
     if (!existsSync(fichier)) { res.writeHead(404); res.end(); return; }
@@ -36,6 +36,10 @@ test('mode parcours : défauts révélés par la soumission d’un formulaire', 
     const confPath = join(TMP_DIR, 'config.json');
     writeFileSync(confPath, JSON.stringify({
       urls: [url],
+      avantAnalyse: [
+        { cliquer: '#renforcer' },
+        { attendre: 'html[data-contraste="renforce"]' }
+      ],
       parcours: [{
         nom: 'Contact — soumission vide',
         url,
@@ -67,8 +71,14 @@ test('mode parcours : défauts révélés par la soumission d’un formulaire', 
       assert.ok(initial && parcours, 'page initiale ou parcours absent du rapport');
       assert.equal(rapport.totals.parcours, 1);
     });
-    await t.test('l’état initial ne présente aucune violation', () => {
+    await t.test('le contraste de l’introduction est mesuré dans l’état préparé', () => {
       assert.equal(initial.violations.length, 0, initial.violations.map((v) => v.rule).join(', '));
+      assert.ok(!parcours.violations.some((v) => v.nodes.some((n) => n.target === '#introduction')));
+    });
+    await t.test('un contraste insuffisant dans l’état préparé reste signalé', () => {
+      const v = parcours.violations.find((x) => x.rule === 'color-contrast');
+      assert.ok(v?.nodes.some((n) => n.target === '#email-erreur'));
+      assert.equal(v.state, 'après soumission du formulaire vide');
     });
     await t.test('la violation 7.1 n’apparaît qu’après soumission, avec son état', () => {
       const v = parcours.violations.find((x) => x.rgaaCriteria.includes('7.1'));

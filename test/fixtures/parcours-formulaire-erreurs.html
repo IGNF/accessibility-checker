@@ -3,13 +3,19 @@
 <head>
   <meta charset="utf-8">
   <title>Fixture parcours — formulaire avec erreurs mal gérées</title>
-  <style>[hidden] { display: none !important; }</style>
+  <style>
+    [hidden] { display: none !important; }
+    body { background: white; }
+    #introduction, #email-erreur { color: #aaa; }
+    html[data-contraste="renforce"] #introduction { color: #111; }
+  </style>
 </head>
 <body>
   <header><p>Démonstrateur rgaa-ci</p></header>
   <main>
     <h1>Nous écrire</h1>
-    <p>À la soumission vide, des erreurs apparaissent : messages non reliés aux champs (11.10),
+    <button id="renforcer" type="button">Renforcer le contraste</button>
+    <p id="introduction">À la soumission vide, des erreurs apparaissent : messages non reliés aux champs (11.10),
       focus laissé sur le bouton (12.8), titre inchangé (8.6), et une zone d'erreur contenant un
       bouton sans nom (7.1) — tout cela n'existe qu'après soumission.</p>
     <form id="contact" novalidate action="#">
@@ -28,6 +34,9 @@
   </main>
   <footer><p>Pied de page</p></footer>
   <script>
+    document.getElementById('renforcer').addEventListener('click', () => {
+      document.documentElement.dataset.contraste = 'renforce';
+    });
     document.getElementById('contact').addEventListener('submit', (e) => {
       e.preventDefault();
       for (const id of ['email', 'message']) {
