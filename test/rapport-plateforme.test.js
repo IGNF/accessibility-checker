@@ -1,0 +1,169 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const script = fileURLToPath(new URL('../scripts/rapport-plateforme.mjs', import.meta.url));
+const intitule = 'Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois';
+const noeud = (target) => ({ target, html: `<h3 id="${target.slice(1)}">Titre</h3>`, failureSummary: 'Hiérarchie entre les titres invalide' });
+const violation = (nodes, options = {}) => ({
+  rule: 'heading-order', impact: 'moderate', help: intitule,
+  rgaaCriteria: ['9.1'], nodeCount: nodes.length, nodes, ...options
+});
+const page = (chemin, violations, resolvedUrl) => ({
+  url: `https://exemple.fr/${chemin}`, resolvedUrl, violations, findings: []
+});
+const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }) => {
+  const dossier = mkdtempSync(join(tmpdir(), 'rgaa-synthese-'));
+  t.after(() => rmSync(dossier, { recursive: true, force: true }));
+  const rapport = {
+    date: '2026-12-07T12:00:00Z', pages, config: {},
+    coverage,
+    totals: {
+      violationsBySeverity: { critical: 0, serious: 0, moderate: 0, minor: 0 },
+      findings: 0
+    }
+  };
+  for (const p of pages) {
+    for (const v of p.violations) rapport.totals.violationsBySeverity[v.impact] += v.nodeCount;
+  }
+  const source = JSON.stringify(rapport);
+  const cheminJson = join(dossier, 'rgaa-report.json');
+  writeFileSync(cheminJson, source);
+  execFileSync(process.execPath, [script, dossier, '--sans-pdf']);
+  assert.equal(readFileSync(cheminJson, 'utf8'), source);
+  const html = readFileSync(join(dossier, 'rapport-complet.html'), 'utf8');
+  const csv = readFileSync(join(dossier, 'plan-actions.csv'), 'utf8');
+  const section = html.slice(html.indexOf('>Autres anomalies</h2>'), html.indexOf('>Résultats par destination</h2>'));
+  assert.ok(section);
+  return { html, section, csv };
+};
+
+test('regroupe les intitulés compacts sans perdre les cibles ni compter deux fois une destination', (t) => {
+  const violations = [
+    violation([noeud('#premier'), noeud('#second')]),
+    violation([noeud('#modale')], { state: 'après ouverture de la modale' })
+  ];
+  const { html, section } = generer(t, [
+    page('a', violations),
+    page('ancienne-a', violations, 'https://exemple.fr/a'),
+    page('b', [violation([noeud('#autre')])])
+  ]);
+  assert.equal(section.split(intitule).length - 1, 1);
+  assert.match(section, /4 occurrence\(s\), 2 destination\(s\)/);
+  assert.match(section, /<b>7<\/b> occurrence\(s\)/);
+  for (const cible of ['#premier', '#second', '#modale', '#autre']) assert.ok(section.includes(cible));
+  assert.ok(section.includes('après ouverture de la modale'));
+  for (const chemin of ['/a', '/ancienne-a', '/b']) assert.ok(section.includes(`<code>${chemin}</code>`));
+  const ids = [...section.matchAll(/id="(constat-[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 4);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const lien of html.matchAll(/href="#(constat-[^"]+)"/g)) assert.ok(ids.includes(lien[1]));
+});
+
+test('ne fusionne pas des règles ou sévérités différentes de même intitulé', (t) => {
+  const { section } = generer(t, [
+    page('a', [
+      violation([noeud('#premier')]),
+      violation([noeud('#second')], { rule: 'autre-regle' }),
+      violation([noeud('#troisieme')], { impact: 'minor' })
+    ])
+  ]);
+  assert.equal(section.split(intitule).length - 1, 3);
+  assert.equal(section.split('1 occurrence(s), 1 destination(s)').length - 1, 3);
+});
+
+test('conserve les défauts différents relevés sur deux URL de même destination', (t) => {
+  const { section } = generer(t, [
+    page('a', [violation([noeud('#commun'), noeud('#premier')])]),
+    page('ancienne-a', [violation([noeud('#commun'), noeud('#second')])], 'https://exemple.fr/a')
+  ]);
+  assert.equal(section.split(intitule).length - 1, 1);
+  assert.match(section, /3 occurrence\(s\), 1 destination\(s\)/);
+});
+
+test('regroupe les débordements de mesures différentes et les balises obsolètes en conservant leur détail', (t) => {
+  const debordement = 'Défilement horizontal à 320 px';
+  const obsolete = 'Balises ou attributs de présentation obsolètes détectés';
+  const { section } = generer(t, [
+    page('a', [
+      violation([noeud('#large-a')], {
+        rule: 'rgaa-reflow-320',
+        help: `${debordement} (largeur de contenu 344px pour un viewport de 305px)`
+      }),
+      violation([noeud('#style-a')], { rule: 'rgaa-presentation-markup', help: obsolete })
+    ]),
+    page('b', [
+      violation([noeud('#large-b'), noeud('#large-c')], {
+        rule: 'rgaa-reflow-320',
+        help: `${debordement} (largeur de contenu 433px pour un viewport de 320px)`
+      }),
+      violation([noeud('#style-b')], { rule: 'rgaa-presentation-markup', help: obsolete })
+    ])
+  ]);
+  assert.equal(section.split(debordement).length - 1, 1);
+  assert.equal(section.split(obsolete).length - 1, 1);
+  assert.match(section, /3 occurrence\(s\), 2 destination\(s\)/);
+  assert.match(section, /2 occurrence\(s\), 2 destination\(s\)/);
+  for (const mesure of ['344px pour un viewport de 305px', '433px pour un viewport de 320px']) {
+    assert.ok(section.includes(mesure));
+  }
+  for (const cible of ['#large-a', '#large-b', '#large-c', '#style-a', '#style-b']) {
+    assert.ok(section.includes(cible));
+  }
+  assert.match(section, /<th>Mesure du débordement<\/th>/);
+});
+
+test('fiche prioritaire : un intitulé par règle, chaque élément conservé', (t) => {
+  const aideDefilement = 'Vérifier que les régions défilantes sont accessibles au clavier';
+  const region = (target) => ({ target, html: `<div id="${target.slice(1)}"></div>`, failureSummary: 'L’élément devrait être focalisable' });
+  const { html } = generer(t, [
+    page('a', [violation([region('#r1'), region('#r2')], { rule: 'scrollable-region-focusable', impact: 'serious', help: aideDefilement, rgaaCriteria: ['7.3'] })]),
+    page('b', [violation([region('#r3')], { rule: 'scrollable-region-focusable', impact: 'serious', help: aideDefilement, rgaaCriteria: ['7.3'] })])
+  ]);
+  const section = html.slice(html.indexOf('>Anomalies à corriger en priorité</h2>'), html.indexOf('>Autres anomalies</h2>'));
+  assert.equal(section.split(aideDefilement).length - 1, 1);
+  assert.equal(section.split('L’élément devrait être focalisable').length - 1, 1);
+  for (const cible of ['#r1', '#r2', '#r3']) assert.ok(section.includes(cible));
+  const annexe = html.slice(html.indexOf('>Annexe — détail par destination</h2>'));
+  assert.ok(!annexe.includes(aideDefilement));
+});
+
+test('regroupe les constats transverses et exporte un plan d’actions CSV distinct', (t) => {
+  const { html, csv } = generer(t, [
+    page('a', [violation([noeud('#commun')])]),
+    page('b', [violation([noeud('#commun')])])
+  ]);
+  const section = html.slice(html.indexOf('>Éléments communs à plusieurs destinations</h2>'), html.indexOf('>Anomalies à corriger en priorité</h2>'));
+  assert.match(section, /2 occurrence\(s\) sur 2 destinations/);
+  assert.match(section, /ne garantit pas qu’ils proviennent du même composant de code/);
+  assert.match(section, /href="#constat-9-1-1"/);
+  assert.match(csv, /"Critère RGAA";"Intitulé du critère";"Règle axe"/);
+  assert.match(csv, /"https:\/\/exemple\.fr\/a \| https:\/\/exemple\.fr\/b"/);
+  assert.match(csv, /"Impact utilisateur estimé";"Effet potentiel";"Effort estimé";"Recommandation"/);
+});
+
+test('la couverture distingue échec, absence de détection, revue manuelle et critère non couvert', (t) => {
+  const { html } = generer(t, [
+    page('a', [violation([noeud('#titre')])])
+  ], { auto: ['9.1', '9.2'], review: ['9.3'] });
+  assert.match(html, /Non-conformité établie/);
+  assert.match(html, /Aucune erreur automatique détectée/);
+  assert.match(html, /À vérifier manuellement/);
+  assert.match(html, /Non couvert par ces contrôles/);
+  assert.match(html, /ne signifie pas « conforme »/);
+
+  const horsCouverture = generer(t, [
+    page('a', [violation([noeud('#titre')])])
+  ], { auto: ['9.2'], review: [] });
+  assert.match(horsCouverture.html, /aria-label="9\.1[^"]+: Non-conformité établie"/);
+});
+
+test('protège les cellules CSV contre l’interprétation comme formule de tableur', (t) => {
+  const cible = '=HYPERLINK("https://exemple.fr","ouvrir")';
+  const { csv } = generer(t, [page('a', [violation([noeud(cible)])])]);
+  assert.ok(csv.includes(`"'${cible.replaceAll('"', '""')}"`));
+});

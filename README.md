@@ -290,12 +290,15 @@ Deux rapports sont générés dans le dossier de sortie :
   conserver avec eux, par exemple dans le même artefact CI).
 
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
-prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF :
+prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF,
+avec un plan d’actions CSV :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
-Le PDF contient toutes les captures retenues pour la synthèse ; le HTML en affiche six par critère et replie les suivantes.
-Pour une même violation de contraste, une seule capture illustre les éléments ayant la même mesure et le même seuil.
-Les compteurs d’occurrences et le détail par page ne changent pas.
+Dans les fiches prioritaires, chaque règle n’affiche son intitulé qu’une fois, suivi des éléments fautifs (trois visibles, les suivants repliés dans le HTML, dépliés dans le PDF). L’annexe résume chaque destination par critère et règle, avec un lien vers la fiche, sans répéter les intitulés.
+Chaque constat est illustré par une capture représentative au plus ; pour le contraste, les éléments de même mesure et de même seuil partagent une illustration.
+Dans « Autres anomalies », les constats de même règle, sévérité et intitulé partagent une ligne de synthèse avec les totaux ; les éléments, états et pages restent détaillés dans un tableau repliable (déplié dans le PDF). Les débordements horizontaux sont regroupés sous un seul intitulé, leurs différentes mesures étant conservées dans ce tableau.
+Une section « Éléments communs » regroupe les constats automatiques identiques relevés sur plusieurs destinations et renvoie vers leur fiche. La mosaïque des 106 critères distingue les non-conformités établies, les critères à vérifier manuellement, ceux sans erreur automatique détectée et ceux non couverts ; « sans erreur détectée » ne signifie pas « conforme ». Les fiches affichent aussi un impact et un effort estimés par règle, à confirmer selon le contexte.
+Le fichier `plan-actions.csv` contient une ligne par constat distinct (critère, sélecteurs, destinations, sévérité axe, impact utilisateur estimé, effort estimé et recommandation), pour préparer le suivi des corrections. Les compteurs bruts restent des sommes par URL demandée. Les URL redirigées vers une même destination sont regroupées dans les résultats par destination ; les constats identiques sont présentés une seule fois avec leur nombre d’occurrences et les destinations concernées. Le JSON source reste inchangé.
 
 Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels
 livrés, archives) sont regroupés dans `rapports/` : voir [rapports/README.md](rapports/README.md).
