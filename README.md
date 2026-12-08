@@ -293,7 +293,9 @@ Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critèr
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
-Le PDF contient toutes les captures ; le HTML en affiche six par critère et replie les suivantes.
+Le PDF contient toutes les captures retenues pour la synthèse ; le HTML en affiche six par critère et replie les suivantes.
+Pour une même violation de contraste, une seule capture illustre les éléments ayant la même mesure et le même seuil.
+Les compteurs d’occurrences et le détail par page ne changent pas.
 
 Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels
 livrés, archives) sont regroupés dans `rapports/` : voir [rapports/README.md](rapports/README.md).

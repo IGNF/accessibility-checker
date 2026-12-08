@@ -89,13 +89,32 @@ const occRevelees = d.pages.reduce((s, p) => s + p.violations.filter((v) => v.st
 const parCritere = {};
 const parTheme = {};
 const parPage = [];
-/** Ajoute à `map` les captures des occurrences de `v` (une entrée par fichier, avec les pages où elle apparaît). */
-const ajouterCaptures = (map, v, p) => {
+/** Empreinte d'une occurrence : un même défaut répété sur plusieurs pages (en-tête, pied de page…) a la même. */
+const cleOccurrence = (v, nd) => JSON.stringify([v.rule, nd.target, nd.html, nd.failureSummary]);
+const mesureContraste = ({ contrast: c }) => c ? [c.ratio, c.expected, c.fg, c.bg] : null;
+const groupesCapturables = (v) => {
+  const groupes = new Map();
   for (const nd of v.nodes) {
-    if (!nd.capture?.file) continue;
-    const cap = map.get(nd.capture.file) ?? { ...nd.capture, target: nd.target, contrast: nd.contrast, state: v.state, impact: v.impact, pages: new Set() };
+    const mesure = mesureContraste(nd);
+    const cle = mesure ? JSON.stringify(mesure) : cleOccurrence(v, nd);
+    const groupe = groupes.get(cle) ?? { mesure, cibles: new Set(), occurrences: new Set() };
+    groupe.cibles.add(nd.target);
+    if (mesure) groupe.occurrences.add(cleOccurrence(v, nd));
+    if (nd.capture?.file) groupe.capture ??= nd;
+    groupes.set(cle, groupe);
+  }
+  return [...groupes.entries()].map(([cle, groupe]) => ({
+    ...groupe,
+    cle: groupe.mesure ? JSON.stringify([v.rule, v.state, cle, [...groupe.occurrences].sort()]) : cle
+  }));
+};
+/** Ajoute les illustrations de `v`, avec les pages où les occurrences sont relevées. */
+const ajouterCaptures = (map, v, p) => {
+  for (const { cle, capture: nd, cibles } of groupesCapturables(v)) {
+    if (!nd) continue;
+    const cap = map.get(cle) ?? { ...nd.capture, target: nd.target, contrast: nd.contrast, nbCibles: cibles.size, state: v.state, impact: v.impact, pages: new Set() };
     cap.pages.add(label(p));
-    map.set(nd.capture.file, cap);
+    map.set(cle, cap);
   }
 };
 for (const p of d.pages) {
@@ -103,13 +122,19 @@ for (const p of d.pages) {
   for (const v of p.violations) {
     b[v.impact] = (b[v.impact] ?? 0) + v.nodeCount;
     for (const c of v.rgaaCriteria?.length ? v.rgaaCriteria : ['—']) {
-      const e = (parCritere[c] ??= { occ: 0, pages: new Set(), regles: {}, sev: 'minor', revele: 0, exemples: [], captures: new Map() });
+      const e = (parCritere[c] ??= { occ: 0, repetees: 0, vues: new Set(), pages: new Set(), regles: {}, sev: 'minor', revele: 0, exemples: [], captures: new Map() });
       e.occ += v.nodeCount;
+      const exempleDejaVu = !!v.nodes[0] && e.vues.has(cleOccurrence(v, v.nodes[0]));
+      for (const nd of v.nodes) {
+        const cle = cleOccurrence(v, nd);
+        if (e.vues.has(cle)) e.repetees += 1;
+        else e.vues.add(cle);
+      }
       e.pages.add(label(p));
       e.regles[v.rule] = (e.regles[v.rule] ?? 0) + v.nodeCount;
       if (SEV_ORDER.indexOf(v.impact) < SEV_ORDER.indexOf(e.sev)) e.sev = v.impact;
       if (v.state) e.revele += v.nodeCount;
-      if (e.exemples.length < 4) e.exemples.push({ page: label(p), help: v.help, node: v.nodes[0], state: v.state, impact: v.impact });
+      if (e.exemples.length < 4 && !exempleDejaVu) e.exemples.push({ page: label(p), help: v.help, node: v.nodes[0], state: v.state, impact: v.impact });
       ajouterCaptures(e.captures, v, p);
       const t = theme(c) || 'Hors RGAA';
       parTheme[t] = (parTheme[t] ?? 0) + v.nodeCount;
@@ -145,7 +170,7 @@ const figureCapture = (x) => {
   const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}"` : '';
   const contraste = contrastLabel(x.contrast);
   const pagesCap = [...x.pages];
-  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="Capture d’écran : l’élément fautif est encadré en rouge"><figcaption>${chip(x.impact)}${contraste ? ` <b>${esc(contraste.charAt(0).toUpperCase() + contraste.slice(1))}</b>` : ''}<code class="sel">${esc(x.target)}</code>${pagesCap.slice(0, 3).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pagesCap.length > 3 ? ` <small>+${pagesCap.length - 3} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''}</figcaption></figure>`;
+  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="Capture d’écran : l’élément fautif est encadré en rouge"><figcaption>${chip(x.impact)}${contraste ? ` <b>${esc(contraste.charAt(0).toUpperCase() + contraste.slice(1))}</b>` : ''}${x.nbCibles > 1 ? ` <small>Exemple pour ${x.nbCibles} éléments ayant la même mesure</small>` : ''}<code class="sel">${esc(x.target)}</code>${pagesCap.slice(0, 3).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pagesCap.length > 3 ? ` <small>+${pagesCap.length - 3} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''}</figcaption></figure>`;
 };
 const galerie = (captures) => {
   const liste = [...captures.values()].sort((a, b) => SEV_ORDER.indexOf(a.impact) - SEV_ORDER.indexOf(b.impact));
@@ -155,13 +180,13 @@ const galerie = (captures) => {
   <div class="captures">${liste.slice(0, CAPTURES_VISIBLES).map(figureCapture).join('')}</div>
   ${reste.length ? `<details><summary>${reste.length} autre(s) capture(s)</summary><div class="captures">${reste.map(figureCapture).join('')}</div></details>` : ''}</div>`;
 };
-const nbCaptures = new Set(d.pages.flatMap((p) => p.violations.flatMap((v) => v.nodes.map((nd) => nd.capture?.file))).filter(Boolean)).size;
+const nbCaptures = new Set(Object.values(parCritere).flatMap((e) => [...e.captures.values()].map((c) => c.file))).size;
 
 const ficheCritere = (c, compact = false) => {
   const e = parCritere[c];
   const [impact, fix] = GUIDE[c] ?? [];
   return `<article class="fiche fiche-${e.sev}">
-  <header><span class="num">${esc(c)}</span><div><h3>${esc(INTITULES[c] ?? 'Hors RGAA (bonne pratique)')}</h3><p class="meta">${esc(theme(c) || 'Hors RGAA')} · ${chip(e.sev)} · <b>${e.occ}</b> occurrence(s) sur <b>${e.pages.size}</b> page(s)/parcours${e.revele ? ` · <span class="state">${e.revele} révélée(s) par interaction</span>` : ''}</p></div></header>
+  <header><span class="num">${esc(c)}</span><div><h3>${esc(INTITULES[c] ?? 'Hors RGAA (bonne pratique)')}</h3><p class="meta">${esc(theme(c) || 'Hors RGAA')} · ${chip(e.sev)} · <b>${e.occ}</b> occurrence(s) sur <b>${e.pages.size}</b> page(s)/parcours${e.repetees ? `, soit <b>${e.occ - e.repetees}</b> défaut(s) distinct(s)` : ''}${e.revele ? ` · <span class="state">${e.revele} révélée(s) par interaction</span>` : ''}</p></div></header>
   ${impact ? `<div class="guide"><p><b>Impact :</b> ${impact}</p><p><b>Correction :</b> ${fix}</p></div>` : ''}
   <p class="ou"><b>Où :</b> ${[...e.pages].slice(0, 10).map((p) => `<code>${esc(p)}</code>`).join(' ')}${e.pages.size > 10 ? ` <small>… +${e.pages.size - 10}</small>` : ''}</p>
   ${galerie(e.captures)}
@@ -214,7 +239,7 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> Le taux porte sur les ${testes.length} critères RGAA qu’un test automatique peut trancher objectivement (sur 106) ; il n’est pas le taux officiel d’un audit, qui exige l’évaluation manuelle de tous les critères applicables. Les <b>violations</b> prouvent un échec ; les <b>signalements « à vérifier »</b> (heuristiques, IA, parcours) demandent une confirmation humaine et ne bloquent pas l’intégration continue. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après ouverture d’un menu, d’un panneau ou d’une modale, ou après une action d’un parcours.${nbCaptures ? ` Les ${nbCaptures} <b>captures d’écran</b> montrent chaque élément fautif visible encadré en rouge, dans l’état où il a été détecté ; le cadre est tracé autour de l’élément sans modifier ses couleurs.` : ''}</div>
+<div class="note"><b>Comment lire ce rapport.</b> Le taux porte sur les ${testes.length} critères RGAA qu’un test automatique peut trancher objectivement (sur 106) ; il n’est pas le taux officiel d’un audit, qui exige l’évaluation manuelle de tous les critères applicables. Les <b>violations</b> prouvent un échec ; les <b>signalements « à vérifier »</b> (heuristiques, IA, parcours) demandent une confirmation humaine et ne bloquent pas l’intégration continue. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après ouverture d’un menu, d’un panneau ou d’une modale, ou après une action d’un parcours.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques. Les défauts identiques répétés sur plusieurs pages sont illustrés ensemble.` : ''}</div>
 ${S('Vue d’ensemble')}
 <div class="grid2">
   <div>
