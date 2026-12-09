@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" data-contrast="high-contrast">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture RGAA 3.3 — mode de contraste renforcé</title>
+  <style>
+    #surface { background-color: #fff; padding: 1rem; }
+    button { background-color: transparent; border: 0; padding: 1rem; }
+    .masque {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background-color: #969696;
+      mask-image: linear-gradient(#000, #000);
+    }
+    html[data-contrast="high-contrast"] .masque { background-color: #091625; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Composant en mode de contraste renforcé</h1>
+    <div id="surface">
+      <button aria-label="Ouvrir les paramètres">
+        <span class="masque" aria-hidden="true"></span>
+      </button>
+    </div>
+  </main>
+</body>
+</html>

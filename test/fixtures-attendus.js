@@ -7,7 +7,7 @@
  * (test d'inclusion : des violations annexes peuvent s'y ajouter, par exemple
  * 12.6 « region » sur la fixture 9.2 qui supprime la zone main).
  * `signalements` : critères attendus dans les signalements « à vérifier » de la
- * page (règles axe « reviewOnFail » ou résultats `incomplete`).
+ * page (règles axe « reviewOnFail », heuristiques ou résultats `incomplete`).
  * Une liste vide = page témoin : aucune violation attendue.
  *
  * 4.3 (multimédia) n'a pas encore de fixture. 4.10 est un signalement « à vérifier » :
@@ -25,6 +25,8 @@ export const FIXTURES = {
   '2.2-cadres-titres-identiques.html': { criteres: [], signalements: ['2.2'] },
   '3.1-lien-couleur-seule.html': { criteres: ['3.1'] },
   '3.2-contraste-insuffisant.html': { criteres: ['3.2'] },
+  '3.3-contraste-composant-faible.html': { criteres: [], signalements: ['3.3'] },
+  '3.3-composant-mode-renforce.html': { criteres: [] },
   '5.7-entetes-tableau.html': { criteres: ['5.7'] },
   '6.2-lien-sans-intitule.html': { criteres: ['6.2'] },
   '7.1-bouton-sans-nom.html': { criteres: ['7.1'] },

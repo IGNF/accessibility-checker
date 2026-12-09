@@ -59,6 +59,12 @@ test('le critère 4.10 est signalé à vérifier et non compté comme automatiqu
   assert.ok(review.includes('4.10'));
 });
 
+test('le contraste des composants 3.3 reste un signalement à vérifier', () => {
+  const { auto, review } = coveredCriteria();
+  assert.ok(!auto.includes('3.3'));
+  assert.ok(review.includes('3.3'));
+});
+
 test('les correspondances du corpus ACT ciblent des règles axe actives et mappées', () => {
   for (const [actId, { axe: ids }] of Object.entries(ACT_TO_AXE)) {
     assert.match(actId, /^[a-z0-9]{6}$/);

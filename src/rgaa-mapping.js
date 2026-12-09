@@ -22,7 +22,7 @@ export const AXE_TO_RGAA = {
   // Thématique 2 — Cadres (2.2 : via AXE_REVIEW_RULES, axe ne produit jamais de violation)
   'frame-title':          { rgaa: ['2.1'], theme: 'Cadres' },
 
-  // Thématique 3 — Couleurs (3.3 exclu : axe ne teste que le contraste du texte, pas des composants)
+  // Thématique 3 — Couleurs (3.3 : boutons à icône seule, signalement heuristique)
   'color-contrast':       { rgaa: ['3.2'], theme: 'Couleurs' },
   'link-in-text-block':   { rgaa: ['3.1'], theme: 'Couleurs' },
 
@@ -164,9 +164,10 @@ export const AXE_EXPERIMENTAL_RULES = {
 
 /**
  * Critères couverts par des signalements heuristiques « à vérifier » (jamais bloquants).
+ * 3.3 : contraste des boutons à icône seule, si la couleur et le fond sont mesurables.
  * 7.5 et 8.6 : uniquement via le mode parcours (état d'un formulaire après soumission).
  */
-export const HEURISTIC_CRITERIA = ['1.9', '4.1', '7.5', '8.6', '10.5', '10.6', '10.7', '11.10', '12.1', '12.2', '12.8', '12.9', '13.3'];
+export const HEURISTIC_CRITERIA = ['1.9', '3.3', '4.1', '7.5', '8.6', '10.5', '10.6', '10.7', '11.10', '12.1', '12.2', '12.8', '12.9', '13.3'];
 
 /** Critères couverts par les signalements IA « à vérifier » (option --ai). */
 export const AI_CRITERIA = ['1.2', '1.3', '1.6', '1.8', '6.1', '8.6', '8.7', '9.1', '11.2', '11.5', '11.9'];

@@ -252,7 +252,7 @@ export function checkFormState(win, { titleBefore } = {}) {
   return out;
 }
 
-/** Signalements heuristiques « à vérifier » : 1.9, 4.1, 10.5, 10.6, 10.7, 11.10, 12.7, 12.8, 12.9 et 13.3. */
+/** Signalements heuristiques « à vérifier » : 1.9, 3.3, 4.1, 10.5–10.7, 11.10, 12.1–12.2, 12.7–12.9 et 13.3. */
 export function collectFindings(win) {
   return [
     ...scanCaptionedImages(win),
@@ -264,7 +264,8 @@ export function collectFindings(win) {
     ...scanPositiveTabindex(win),
     ...scanOfficeDocuments(win),
     ...scanMultimedia(win),
-    ...scanDefaultBackground(win)
+    ...scanDefaultBackground(win),
+    ...scanNonTextContrast(win)
   ];
 }
 
@@ -365,6 +366,108 @@ function scanDefaultBackground(win) {
     target: 'html, body',
     message: 'Aucune couleur de fond n\u2019est définie sur html/body : la page repose sur le fond par défaut du navigateur. Vérifier que chaque couleur de police s\u2019accompagne d\u2019une couleur de fond définie (RGAA 10.5).'
   }];
+}
+
+// RGAA 3.3.1 (https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#3.3.1) :
+// le mode courant ne suffit pas à conclure quand un mécanisme de contraste existe.
+function scanNonTextContrast(win) {
+  const doc = win.document;
+  const color = (value) => {
+    const match = /^rgba?\(([^)]+)\)$/i.exec(value?.trim() ?? '');
+    if (!match) return null;
+    const parts = match[1].replace('/', ' ').split(/[\s,]+/).filter(Boolean);
+    if (parts.length < 3 || parts.length > 4) return null;
+    const channels = parts.slice(0, 3).map((part) => {
+      const n = Number.parseFloat(part);
+      return Number.isFinite(n) ? Math.min(255, Math.max(0, part.endsWith('%') ? n * 2.55 : n)) : null;
+    });
+    const alphaPart = parts.length === 4 ? parts[3] : '1';
+    const parsedAlpha = Number.parseFloat(alphaPart);
+    const alpha = alphaPart.endsWith('%') ? parsedAlpha / 100 : parsedAlpha;
+    if (channels.includes(null) || !Number.isFinite(alpha)) return null;
+    return { rgb: channels, alpha: Math.min(1, Math.max(0, alpha)) };
+  };
+  const solidBackground = (el) => {
+    const overlays = [];
+    for (let cur = el; cur?.nodeType === 1; cur = cur.parentElement) {
+      const style = win.getComputedStyle(cur);
+      if (style.backgroundImage !== 'none' || style.opacity !== '1') return null;
+      const background = color(style.backgroundColor);
+      if (!background || background.alpha === 0) continue;
+      if (background.alpha === 1) {
+        let rgb = background.rgb;
+        for (const overlay of overlays.reverse()) {
+          rgb = rgb.map((channel, i) => channel * overlay.alpha + overlay.rgb[i] * (1 - overlay.alpha));
+        }
+        return rgb;
+      }
+      overlays.push(background);
+    }
+    return null;
+  };
+  const iconColors = (control) => {
+    const colors = new Map();
+    const add = (value) => {
+      const parsed = color(value);
+      if (!parsed) return false;
+      if (parsed.alpha === 0) return true;
+      if (parsed.alpha !== 1) return false;
+      colors.set(parsed.rgb.join(','), parsed.rgb);
+      return true;
+    };
+    const visibleOpaqueIcon = (el) => {
+      for (let cur = el; cur && cur !== control; cur = cur.parentElement) {
+        const style = win.getComputedStyle(cur);
+        if (style.opacity !== '1' || style.filter !== 'none' ||
+          style.display === 'none' || style.visibility === 'hidden') return false;
+      }
+      return true;
+    };
+    const graphics = Array.from(control.querySelectorAll('svg')).flatMap((svg) => (
+      Array.from(svg.querySelectorAll('path, circle, ellipse, line, polygon, polyline, rect, use'))
+    ));
+    for (const graphic of graphics) {
+      if (!visibleOpaqueIcon(graphic)) return null;
+      const style = win.getComputedStyle(graphic);
+      for (const paint of [style.fill, style.stroke]) {
+        if (paint !== 'none' && !add(paint)) return null;
+      }
+    }
+    for (const el of control.querySelectorAll('*')) {
+      const style = win.getComputedStyle(el);
+      const mask = style.maskImage || style.getPropertyValue('-webkit-mask-image');
+      if (mask && mask !== 'none') {
+        if (!visibleOpaqueIcon(el) || !add(style.backgroundColor)) return null;
+      }
+    }
+    return colors.size === 1 ? [...colors.values()][0] : null;
+  };
+  const luminance = ([r, g, b]) => [r, g, b].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+  const hex = (rgb) => `#${rgb.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
+  const candidates = Array.from(doc.querySelectorAll('button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])'))
+    .filter((el) => isVisible(el) && !el.innerText?.trim());
+  const findings = [];
+  for (const control of candidates) {
+    const foreground = iconColors(control);
+    const background = solidBackground(control);
+    if (!foreground || !background) continue;
+    const l1 = luminance(foreground);
+    const l2 = luminance(background);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    if (ratio >= 3) continue;
+    findings.push({
+      criterion: '3.3',
+      theme: 'Couleurs',
+      source: 'heuristique',
+      target: cssPath(control),
+      message: `Bouton à icône seule : contraste non textuel de ${ratio.toFixed(2)}:1 (${hex(foreground)} sur ${hex(background)}), inférieur à 3:1 dans cet état. Vérifier les autres états et la présence d’un mécanisme de contraste conforme au test RGAA 3.3.1.`
+    });
+    if (findings.length >= 20) break;
+  }
+  return findings;
 }
 
 // RGAA 10.7 : règles CSS qui suppriment l'indicateur de focus sans alternative dans la même règle

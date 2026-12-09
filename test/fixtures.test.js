@@ -107,6 +107,16 @@ test('détection des critères RGAA sur les fixtures', { timeout: 900_000 }, asy
           assert.ok((page.findings ?? []).some((f) => f.criterion === c),
             `signalement ${c} absent — signalements : ${(page.findings ?? []).map((f) => f.criterion).join(', ') || 'aucun'}`);
         }
+        if (fichier === '3.3-contraste-composant-faible.html') {
+          const contrast = page.findings.filter((f) => f.criterion === '3.3');
+          assert.equal(contrast.length, 1, 'seul le bouton à icône monochrome sous 3:1 doit être signalé');
+          assert.match(contrast[0].message, /2\.96:1 \(#969696 sur #ffffff\)/);
+          assert.match(contrast[0].target, /button/);
+        }
+        if (fichier === '3.3-composant-mode-renforce.html') {
+          assert.ok(!page.findings.some((f) => f.criterion === '3.3'),
+            'le composant corrigé en mode renforcé ne doit pas être signalé');
+        }
         if (fichier === '8.2-aria-labelledby-casse.html') {
           assert.ok(page.findings.some((f) => f.source === 'axe' && f.criterion === '8.2'));
           assert.ok(!page.violations.some((v) => v.rule === 'aria-valid-attr-value'));

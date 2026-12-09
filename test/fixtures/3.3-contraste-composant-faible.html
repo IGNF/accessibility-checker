@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture RGAA 3.3 — contraste d’un composant</title>
+  <style>
+    #surface { background-color: #fff; padding: 1rem; }
+    button { background-color: transparent; border: 0; padding: 1rem; }
+    .masque {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background-color: #969696;
+      mask-image: linear-gradient(#000, #000);
+    }
+    .seuil path { stroke: #949494; }
+    .bon path, .libelle path, .desactive path, .degrade path, .sans-fond path {
+      stroke: #091625;
+    }
+    .multicolore path:first-child { stroke: #f00; }
+    .multicolore path:last-child { stroke: #00f; }
+    .degrade { background-image: linear-gradient(#fff, #eee); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Contraste des composants graphiques</h1>
+    <div id="surface">
+      <button class="faible" aria-label="Ouvrir les paramètres">
+        <span class="masque" aria-hidden="true"></span>
+      </button>
+      <button class="seuil" aria-label="Commande au seuil de 3:1">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+      </button>
+      <button class="bon" aria-label="Commande suffisamment contrastée">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+      </button>
+      <button class="libelle">
+        Rechercher
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+      </button>
+      <button class="multicolore" aria-label="Icône multicolore">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 8h18" fill="none" stroke-width="2"/>
+          <path d="M3 16h18" fill="none" stroke-width="2"/>
+        </svg>
+      </button>
+      <button class="degrade" aria-label="Fond dégradé">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+      </button>
+      <button class="desactive" aria-label="Commande désactivée" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <button class="sans-fond" aria-label="Fond indéterminé">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18" fill="none" stroke-width="2"/></svg>
+    </button>
+  </main>
+</body>
+</html>
