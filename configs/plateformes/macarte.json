@@ -1,0 +1,20 @@
+{
+  "urls": [
+    "https://macarte.ign.fr/",
+    "https://macarte.ign.fr/atlas/",
+    "https://macarte.ign.fr/aide/tuto",
+    "https://macarte.ign.fr/edition/carte/",
+    "https://macarte.ign.fr/edition/narration",
+    "https://macarte.ign.fr/edition/statistique",
+    "https://macarte.ign.fr/edition/adresses",
+    "https://macarte.ign.fr/minecraft/",
+    "https://macarte.ign.fr/cgu",
+    "https://macarte.ign.fr/mentions-legales",
+    "https://macarte.ign.fr/cookies-et-statistiques"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

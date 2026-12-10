@@ -1,0 +1,20 @@
+{
+  "urls": [
+    "https://cartes.gouv.fr/",
+    "https://cartes.gouv.fr/decouvrir/",
+    "https://cartes.gouv.fr/explorer-les-cartes",
+    "https://cartes.gouv.fr/rechercher-une-donnee/search",
+    "https://cartes.gouv.fr/publier-une-donnee",
+    "https://cartes.gouv.fr/catalogue",
+    "https://cartes.gouv.fr/documentation",
+    "https://cartes.gouv.fr/actualites",
+    "https://cartes.gouv.fr/a-propos",
+    "https://cartes.gouv.fr/accessibilite",
+    "https://cartes.gouv.fr/plan-du-site"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

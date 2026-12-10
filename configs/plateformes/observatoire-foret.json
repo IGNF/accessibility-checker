@@ -1,0 +1,20 @@
+{
+  "urls": [
+    "https://observatoire.foret.gouv.fr/",
+    "https://observatoire.foret.gouv.fr/carte",
+    "https://observatoire.foret.gouv.fr/catalogue",
+    "https://observatoire.foret.gouv.fr/mon-territoire",
+    "https://observatoire.foret.gouv.fr/indicateurs-gestion-durable",
+    "https://observatoire.foret.gouv.fr/themes/climat",
+    "https://observatoire.foret.gouv.fr/actualites",
+    "https://observatoire.foret.gouv.fr/glossaire",
+    "https://observatoire.foret.gouv.fr/contact",
+    "https://observatoire.foret.gouv.fr/accessibilite",
+    "https://observatoire.foret.gouv.fr/plan-du-site"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

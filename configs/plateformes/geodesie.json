@@ -1,0 +1,19 @@
+{
+  "urls": [
+    "https://geodesie.ign.fr/",
+    "https://geodesie.ign.fr/quest-ce-que-la-geodesie",
+    "https://geodesie.ign.fr/les-systemes-geodesiques",
+    "https://geodesie.ign.fr/le-reseau-geodesique-francais-1993-rgf93",
+    "https://geodesie.ign.fr/calculs-geodesiques",
+    "https://geodesie.ign.fr/grilles-de-conversion",
+    "https://geodesie.ign.fr/le-nivellement",
+    "https://geodesie.ign.fr/metropole-et-corse",
+    "https://geodesie.ign.fr/fiches/index.php",
+    "https://geodesie.ign.fr/textes-et-decrets"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

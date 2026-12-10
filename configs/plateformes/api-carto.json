@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://apicarto.ign.fr"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

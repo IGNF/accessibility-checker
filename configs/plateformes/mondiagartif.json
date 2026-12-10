@@ -1,0 +1,16 @@
+{
+  "urls": [
+    "https://mondiagartif.beta.gouv.fr/",
+    "https://mondiagartif.beta.gouv.fr/accessibilite",
+    "https://mondiagartif.beta.gouv.fr/mentions-legales",
+    "https://mondiagartif.beta.gouv.fr/confidentialit%C3%A9",
+    "https://mondiagartif.beta.gouv.fr/contact",
+    "https://mondiagartif.beta.gouv.fr/users/signin/",
+    "https://mondiagartif.beta.gouv.fr/users/signup/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

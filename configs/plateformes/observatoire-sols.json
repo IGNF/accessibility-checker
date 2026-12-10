@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://osf.gissol.fr/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

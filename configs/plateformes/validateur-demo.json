@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://demo-validator.ign.fr/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

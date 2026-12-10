@@ -1,0 +1,21 @@
+{
+  "urls": [
+    "https://geodata-paris.fr/fr/",
+    "https://geodata-paris.fr/fr/qui-sommes-nous",
+    "https://geodata-paris.fr/fr/formations/formation-initiale",
+    "https://geodata-paris.fr/fr/formation-initiale/cycle-ingenieur",
+    "https://geodata-paris.fr/fr/nos-masters",
+    "https://geodata-paris.fr/fr/formations/formation-professionnelle",
+    "https://geodata-paris.fr/fr/comment-candidater-geodata-paris",
+    "https://geodata-paris.fr/fr/la-recherche-geodata-paris",
+    "https://geodata-paris.fr/fr/actualites",
+    "https://geodata-paris.fr/fr/contacts",
+    "https://geodata-paris.fr/fr/declaration-daccessibilite-rgaa",
+    "https://geodata-paris.fr/fr/plan-du-site"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

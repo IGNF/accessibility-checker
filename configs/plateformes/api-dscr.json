@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://api-dscr.ign.fr/api/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

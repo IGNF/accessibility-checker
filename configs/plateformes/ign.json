@@ -1,0 +1,19 @@
+{
+  "urls": [
+    "https://www.ign.fr/",
+    "https://www.ign.fr/institut/lign-cartographe-du-service-public",
+    "https://www.ign.fr/institut/nos-activites",
+    "https://www.ign.fr/institut/notre-recherche",
+    "https://www.ign.fr/institut/kiosque",
+    "https://www.ign.fr/institut/nos-domaines-dintervention/foret",
+    "https://www.ign.fr/institut/ressources-pedagogiques",
+    "https://www.ign.fr/espace-presse",
+    "https://www.ign.fr/institut/informations-legales-et-administratives",
+    "https://www.ign.fr/institut/kiosque/le-processus-de-fabrication-dune-carte"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

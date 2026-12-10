@@ -1,0 +1,19 @@
+{
+  "urls": [
+    "https://boutique.ign.fr/",
+    "https://boutique.ign.fr/cartes/cartes-randonnee-france/top25-seriebleue.html",
+    "https://boutique.ign.fr/cartes-de-tourisme-france-top100d29-finistere-9782758553236-1.html",
+    "https://boutique.ign.fr/customer/account/login/",
+    "https://boutique.ign.fr/customer/account/create/",
+    "https://boutique.ign.fr/checkout/cart/",
+    "https://boutique.ign.fr/commander-une-carte",
+    "https://boutique.ign.fr/aide",
+    "https://boutique.ign.fr/accessibilite",
+    "https://boutique.ign.fr/effectuer-un-retour"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

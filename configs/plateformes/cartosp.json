@@ -1,0 +1,19 @@
+{
+  "urls": [
+    "https://cartographie-services-publics.modernisation.gouv.fr/",
+    "https://cartographie-services-publics.modernisation.gouv.fr/carte",
+    "https://cartographie-services-publics.modernisation.gouv.fr/guide-d-utilisation",
+    "https://cartographie-services-publics.modernisation.gouv.fr/foire-aux-questions",
+    "https://cartographie-services-publics.modernisation.gouv.fr/a-propos",
+    "https://cartographie-services-publics.modernisation.gouv.fr/nous-contacter",
+    "https://cartographie-services-publics.modernisation.gouv.fr/accessibilite",
+    "https://cartographie-services-publics.modernisation.gouv.fr/mentions-legales",
+    "https://cartographie-services-publics.modernisation.gouv.fr/donnees-personnelles",
+    "https://cartographie-services-publics.modernisation.gouv.fr/plan-du-site"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://geostoria.isula.corsica/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

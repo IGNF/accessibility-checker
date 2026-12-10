@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://ovacarte.ign.fr/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

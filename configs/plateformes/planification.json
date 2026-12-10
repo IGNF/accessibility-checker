@@ -1,0 +1,20 @@
+{
+  "urls": [
+    "https://planification.climat-energie.gouv.fr/",
+    "https://planification.climat-energie.gouv.fr/documentation/",
+    "https://planification.climat-energie.gouv.fr/dreal-ddt/",
+    "https://planification.climat-energie.gouv.fr/liens-outils/",
+    "https://planification.climat-energie.gouv.fr/newsletter/",
+    "https://planification.climat-energie.gouv.fr/note-versions/",
+    "https://planification.climat-energie.gouv.fr/nous-contacter/",
+    "https://planification.climat-energie.gouv.fr/se-connecter/",
+    "https://planification.climat-energie.gouv.fr/accessibilite/",
+    "https://planification.climat-energie.gouv.fr/mentions-legales/",
+    "https://planification.climat-energie.gouv.fr/plan/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

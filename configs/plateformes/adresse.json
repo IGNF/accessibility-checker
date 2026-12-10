@@ -1,0 +1,21 @@
+{
+  "urls": [
+    "https://adresse.data.gouv.fr/",
+    "https://adresse.data.gouv.fr/decouvrir-la-BAN",
+    "https://adresse.data.gouv.fr/carte-base-adresse-nationale",
+    "https://adresse.data.gouv.fr/programme-bal",
+    "https://adresse.data.gouv.fr/outils",
+    "https://adresse.data.gouv.fr/outils/telechargements",
+    "https://adresse.data.gouv.fr/outils/api-doc/adresse",
+    "https://adresse.data.gouv.fr/communaute/communes-partenaires",
+    "https://adresse.data.gouv.fr/blog",
+    "https://adresse.data.gouv.fr/nous-contacter",
+    "https://adresse.data.gouv.fr/stats",
+    "https://adresse.data.gouv.fr/accessibilite"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

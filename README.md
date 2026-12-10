@@ -248,6 +248,26 @@ Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
   `ANTHROPIC_API_KEY` reste accepté pour Anthropic, et `OPENAI_API_KEY` pour
   `openai-compatible`. Une clé est facultative pour un endpoint compatible local sans authentification.
 
+### Configurations par plateforme
+
+Le script `scripts/audits-plateformes.sh` charge une configuration dédiée dans
+`configs/plateformes/<nom>.json` pour chacune des plateformes. Chaque fichier contient
+les URL auditées et les réglages de lancement communs (`failOn: "any"`, `quiet: true`,
+`ai.enabled: true`). Complétez le fichier concerné avec les options adaptées au site :
+par exemple `viewport`, `waitAfterLoad`, `avantAnalyse`, `parcours`, `login`,
+`httpHeaders` ou `interactions`. Les clés et leur format sont ceux décrits dans cette
+section ; les secrets restent dans les variables d'environnement, jamais dans ces JSON.
+
+Pour auditer une seule plateforme, passez son nom au script :
+
+```bash
+scripts/audits-plateformes.sh cartesgouv
+```
+
+Le chemin de sortie reste imposé par le script (`rapports/plateformes/<nom>/`).
+Les options passées par le script à la CLI, notamment `--output`, restent prioritaires
+sur les valeurs du fichier.
+
 Exemple avec un endpoint compatible OpenAI :
 
 ```bash

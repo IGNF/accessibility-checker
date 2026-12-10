@@ -1,0 +1,13 @@
+{
+  "urls": [
+    "https://www.geoportail.gouv.fr/",
+    "https://www.geoportail.gouv.fr/carte",
+    "https://www.geoportail.gouv.fr/accessibilite",
+    "https://www.geoportail.gouv.fr/explorer-les-cartes/login"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

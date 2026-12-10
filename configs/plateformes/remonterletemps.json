@@ -1,0 +1,16 @@
+{
+  "urls": [
+    "https://remonterletemps.ign.fr/",
+    "https://remonterletemps.ign.fr/comparer/basic",
+    "https://remonterletemps.ign.fr/telecharger",
+    "https://remonterletemps.ign.fr/faq",
+    "https://remonterletemps.ign.fr/actualites",
+    "https://remonterletemps.ign.fr/accessibilite",
+    "https://remonterletemps.ign.fr/cgu"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "urls": [
+    "https://espace-revendeurs.ign.fr/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}

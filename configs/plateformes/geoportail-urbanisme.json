@@ -1,0 +1,21 @@
+{
+  "urls": [
+    "https://www.geoportail-urbanisme.gouv.fr/",
+    "https://www.geoportail-urbanisme.gouv.fr/info-general/",
+    "https://www.geoportail-urbanisme.gouv.fr/map/",
+    "https://www.geoportail-urbanisme.gouv.fr/search/",
+    "https://www.geoportail-urbanisme.gouv.fr/services/",
+    "https://www.geoportail-urbanisme.gouv.fr/statistics/france/",
+    "https://www.geoportail-urbanisme.gouv.fr/login",
+    "https://www.geoportail-urbanisme.gouv.fr/faq/",
+    "https://www.geoportail-urbanisme.gouv.fr/manuals/",
+    "https://www.geoportail-urbanisme.gouv.fr/contact/",
+    "https://www.geoportail-urbanisme.gouv.fr/accessibilite/",
+    "https://www.geoportail-urbanisme.gouv.fr/plan-site/"
+  ],
+  "failOn": "any",
+  "quiet": true,
+  "ai": {
+    "enabled": true
+  }
+}
