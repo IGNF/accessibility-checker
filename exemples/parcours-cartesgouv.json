@@ -5,7 +5,7 @@
       "url": "https://cartes.gouv.fr/aide/fr/nous-ecrire/",
       "etapes": [
         { "cliquer": "button[title='Envoyer la demande de contact']" },
-        { "attendre": 800 },
+        { "attendre": "[role='alert'], .fr-error-text, .fr-message--error" },
         { "analyser": "après soumission du formulaire de contact vide", "formulaire": true }
       ]
     },
@@ -13,12 +13,9 @@
       "nom": "Contact — adresse courriel invalide",
       "url": "https://cartes.gouv.fr/aide/fr/nous-ecrire/",
       "etapes": [
-        {
-          "saisir": "#input-mail",
-          "valeur": "adresse-invalide"
-        },
+        { "saisir": "#input-mail", "valeur": "adresse-invalide" },
         { "cliquer": "button[title='Envoyer la demande de contact']" },
-        { "attendre": 800 },
+        { "attendre": "[role='alert'], .fr-error-text, .fr-message--error" },
         { "analyser": "après saisie d'une adresse invalide", "formulaire": true }
       ]
     },
@@ -26,11 +23,8 @@
       "nom": "Recherche de données — résultats filtrés",
       "url": "https://cartes.gouv.fr/rechercher-une-donnee/search",
       "etapes": [
-        {
-          "saisir": "input[type='search'], input[type='text']",
-          "valeur": "cadastre"
-        },
-        { "attendre": 2500 },
+        { "saisir": "input[type='search'], input[type='text']", "valeur": "cadastre" },
+        { "attendre": ".record-card__title" },
         { "analyser": "après recherche « cadastre »" }
       ]
     },
@@ -38,7 +32,7 @@
       "nom": "Explorer les cartes — orthophotos et parcellaire (permalien)",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=6.175488950612303,49.12323644172895&l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&permalink=yes&z=17",
       "etapes": [
-        { "attendre": 4000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "analyser": "carte chargée avec orthophotos et parcellaire (zoom 17)" }
       ]
     },
@@ -46,7 +40,7 @@
       "nom": "1 · Permalien — restrictions drones",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&l=TRANSPORTS.DRONES.RESTRICTIONS$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=9",
       "etapes": [
-        { "attendre": 4000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "analyser": "carte chargée avec les restrictions drones" }
       ]
     },
@@ -54,7 +48,7 @@
       "nom": "1 · Permalien — SCAN25 touristique",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&l=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=12",
       "etapes": [
-        { "attendre": 4000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "analyser": "carte chargée avec le SCAN25 touristique" }
       ]
     },
@@ -62,10 +56,10 @@
       "nom": "2 · Explorer — outil de mesure de distance",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "cliquer": "button[title='Fermer la fenêtre modale']" },
         { "cliquer": "button[id^='GPshowMeasureLengthPicto']" },
-        { "attendre": 800 },
+        { "attendre": "button[id^='GPshowMeasureLengthPicto'][aria-pressed='true']" },
         { "analyser": "après ouverture de l'outil « Mesurer une distance »" }
       ]
     },
@@ -73,13 +67,13 @@
       "nom": "2 · Explorer — catalogue de cartes",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "cliquer": "button[title='Fermer la fenêtre modale']" },
         { "cliquer": "button[id^='GPshowCatalogPicto']" },
-        { "attendre": 1500 },
+        { "attendre": "button[id^='GPshowCatalogPicto'][aria-pressed='true']" },
         { "analyser": "après ouverture du catalogue de cartes" },
         { "cliquer": "button[id^='tabbutton-1_data']" },
-        { "attendre": 1500 },
+        { "attendre": "#tabbutton-1_data.GPtabButtonActive" },
         { "analyser": "onglet « Toutes les cartes » du catalogue" }
       ]
     },
@@ -87,13 +81,10 @@
       "nom": "2 · Explorer — recherche d'une adresse",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "cliquer": "button[title='Fermer la fenêtre modale']" },
-        {
-          "saisir": "input[id^='GPsearchInputText']:visible",
-          "valeur": "Metz"
-        },
-        { "attendre": 2000 },
+        { "saisir": "input[id^='GPsearchInputText']:visible", "valeur": "Metz" },
+        { "attendre": "button[aria-label='Effacer la saisie'], button[title='Effacer la saisie']" },
         { "analyser": "après saisie « Metz » dans la recherche d'adresse" }
       ]
     },
@@ -119,7 +110,7 @@
       "nom": "5 · Carte intégrée (embed) — orthophotos et parcellaire",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/embed?c=6.175488950612303,49.12323644172895&l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&permalinkShare=yes&z=17",
       "etapes": [
-        { "attendre": 4000 },
+        { "attendre": ".ol-layers-fully-loaded" },
         { "analyser": "carte intégrée chargée" }
       ]
     }

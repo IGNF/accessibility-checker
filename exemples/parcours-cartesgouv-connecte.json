@@ -4,7 +4,7 @@
       "nom": "4 · Connecté — tableau de bord",
       "url": "https://cartes.gouv.fr/tableau-de-bord/",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": "main" },
         { "analyser": "tableau de bord connecté" }
       ]
     },
@@ -12,7 +12,7 @@
       "nom": "4 · Connecté — retour du visualiseur après connexion",
       "url": "https://cartes.gouv.fr/explorer-les-cartes/?from=login&success=1",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": "main" },
         { "analyser": "visualiseur après connexion réussie" }
       ]
     }
