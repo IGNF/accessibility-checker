@@ -101,7 +101,8 @@
       "nom": "3 · Données — fiche BD ORTHO",
       "url": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": "canvas" },
+        { "attendre": 1000 },
         { "analyser": "fiche de la BD ORTHO" }
       ]
     },
@@ -109,7 +110,8 @@
       "nom": "3 · Données — fiche BD TOPO",
       "url": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO",
       "etapes": [
-        { "attendre": 3000 },
+        { "attendre": "canvas" },
+        { "attendre": 1000 },
         { "analyser": "fiche de la BD TOPO" }
       ]
     },
