@@ -49,6 +49,7 @@ export const FIXTURES = {
   '10.11-defilement-horizontal.html': { criteres: ['10.11'] },
   '10.11-menu-ouvert-320.html': { criteres: ['10.11'] },
   '10.12-espacement-impose.html': { criteres: ['10.12'] },
+  '10.12-espacement-texte-tronque.html': { criteres: ['10.12'] },
   '11.1-champ-sans-etiquette.html': { criteres: ['11.1'] },
   '11.1-champ-sans-etiquette-dans-panneau.html': { criteres: ['11.1'] },
   '11.1-placeholder-seul.html': { criteres: ['11.1'] },

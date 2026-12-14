@@ -13,6 +13,8 @@ import { mapRule, BEST_PRACTICE_RULES, AXE_REVIEW_RULES, AXE_INCOMPLETE_RULES, A
 import {
   runCustomChecks,
   checkReflow,
+  checkTextSpacing,
+  restoreTextSpacing,
   collectFindings,
   collectPageFeatures,
   collectInternalLinks,
@@ -525,6 +527,14 @@ describe('Audit RGAA (critères automatisables)', () => {
         if (conf.ai) page.aiExtracts = collectAiExtracts(win, conf.ai.maxItemsPerPage);
       });
       captureNew(page);
+
+      // RGAA 10.12 : l'augmentation des espacements de texte ne doit rien tronquer
+      cy.window({ log: false }).then((win) => {
+        const v = checkTextSpacing(win);
+        if (v) page.violations.push({ ...toViolation(v), state: 'espacements de texte augmentés' });
+      });
+      captureNew(page); // texte tronqué, capturé avec les espacements encore appliqués
+      cy.window({ log: false }).then((win) => restoreTextSpacing(win));
 
       // RGAA 10.11 : absence de défilement horizontal à 320 px de large
       cy.viewport(320, 660);

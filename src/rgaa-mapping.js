@@ -112,7 +112,10 @@ export const AXE_TO_RGAA = {
   'rgaa-presentation-markup': { rgaa: ['8.9'], theme: 'Éléments obligatoires' }, // 8.9.1 : balises/attributs de présentation
   'rgaa-placeholder-only-label': { rgaa: ['11.1'], theme: 'Formulaires' }, // 11.1.1 : le placeholder seul n'est pas une étiquette
   'rgaa-fieldset-legend': { rgaa: ['11.6'], theme: 'Formulaires' },    // 11.6.1 : regroupement de champs sans légende
-  'rgaa-reflow-320':      { rgaa: ['10.11'], theme: 'Présentation' }   // 10.11.1 : défilement horizontal à 320 px
+  'rgaa-reflow-320':      { rgaa: ['10.11'], theme: 'Présentation' },  // 10.11.1 : défilement horizontal à 320 px
+  // 10.12.1 : texte tronqué (donc perte de contenu avérée) après application des valeurs
+  // d'espacement du test — échec objectif, la pertinence n'entre pas en jeu
+  'rgaa-text-spacing':    { rgaa: ['10.12'], theme: 'Présentation' }
 };
 
 /** Règles axe hors tags WCAG à activer explicitement (normatives en RGAA). */

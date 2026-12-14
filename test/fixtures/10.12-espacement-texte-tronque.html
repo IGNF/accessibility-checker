@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture RGAA 10.12 — texte tronqué quand les espacements augmentent</title>
+</head>
+<body>
+  <header><p>Démonstrateur rgaa-ci</p></header>
+  <main>
+    <h1>Encart à hauteur fixe qui rogne son texte quand l'interligne passe à 1,5</h1>
+    <!-- À l'interligne 1,2 les trois lignes tiennent (57,6 px pour 60 px) ; à 1,5 (test
+         10.12.1) elles demandent 72 px et la troisième ligne est tronquée. -->
+    <div style="height: 60px; overflow: hidden; font-size: 16px; line-height: 1.2; background: #eef;">
+      Première ligne de l'encart<br>
+      Deuxième ligne de l'encart<br>
+      Troisième ligne, perdue si l'espacement augmente
+    </div>
+  </main>
+  <footer><p>Pied de page</p></footer>
+</body>
+</html>

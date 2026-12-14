@@ -190,6 +190,70 @@ export function checkReflow(win) {
   };
 }
 
+const TEXT_SPACING_STYLE_ID = 'rgaa-ci-espacement-texte';
+// Valeurs du test RGAA 10.12.1 (WCAG 1.4.12) : interligne à 1,5 fois la taille de police,
+// espacement des lettres à 0,12 em, des mots à 0,16 em, espacement après paragraphe à 2 em.
+const TEXT_SPACING_CSS =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }\n' +
+  'p { margin-bottom: 2em !important; }';
+
+/**
+ * Éléments visibles dont le texte déborde de leur propre boîte alors qu'elle le rogne
+ * (overflow hidden/clip) : texte tronqué, donc perte de contenu. Les champs de formulaire
+ * sont ignorés (rendu des widgets natifs non mesurable de façon fiable).
+ */
+function clippedTextElements(win) {
+  const out = [];
+  for (const el of win.document.body.querySelectorAll('*')) {
+    if (el.closest('svg, select, input, textarea')) continue;
+    if (!el.textContent?.trim() || !isVisible(el)) continue;
+    const cs = win.getComputedStyle(el);
+    // Tolérances : l'espacement résiduel après la dernière lettre et l'arrondi de la boîte
+    // de ligne ne tronquent pas de contenu ; seuls les vrais débordements sont retenus.
+    const cutX = /hidden|clip/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4;
+    const cutY = /hidden|clip/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 8;
+    if (cutX || cutY) out.push(el);
+  }
+  return out;
+}
+
+/**
+ * RGAA 10.12 (test 10.12.1) : l'augmentation des espacements de texte ne doit provoquer
+ * aucune perte de contenu. Applique les valeurs du test via une feuille de style puis
+ * relève les éléments dont le texte devient tronqué (rognage apparu avec les espacements,
+ * en ignorant ceux qui débordaient déjà). Retourne une violation ou null. La feuille de
+ * test reste appliquée pour permettre la capture des éléments fautifs dans l'état qui les
+ * a révélés : appeler ensuite restoreTextSpacing().
+ */
+export function checkTextSpacing(win) {
+  const doc = win.document;
+  restoreTextSpacing(win);
+  const before = new Set(clippedTextElements(win));
+  const style = doc.createElement('style');
+  style.id = TEXT_SPACING_STYLE_ID;
+  style.textContent = TEXT_SPACING_CSS;
+  doc.head.appendChild(style);
+  void doc.body.offsetHeight; // force le relayout avant les mesures
+  const apparus = clippedTextElements(win).filter((el) => !before.has(el));
+  // Un conteneur fautif suffit : ses descendants eux-mêmes rognés sont redondants
+  const offenders = apparus.filter((el) => !apparus.some((a) => a !== el && a.contains(el)));
+  if (!offenders.length) return null;
+  return {
+    id: 'rgaa-text-spacing',
+    impact: 'serious',
+    description: 'La présentation doit rester lisible quand l’utilisateur augmente les espacements de texte, sans perte de contenu (RGAA 10.12)',
+    help: 'Texte tronqué après augmentation des espacements de texte (interligne 1,5 ; lettres 0,12 em ; mots 0,16 em ; paragraphes 2 em)',
+    helpUrl: RGAA_URL('10.12'),
+    nodes: offenders.slice(0, 10).map((el) => nodeOf(el,
+      'Laisser la boîte s’adapter à son contenu (éviter les hauteurs ou largeurs fixes avec débordement masqué) pour que le texte reste entièrement visible avec des espacements augmentés.'))
+  };
+}
+
+/** Retire la feuille de style de test des espacements appliquée par checkTextSpacing(). */
+export function restoreTextSpacing(win) {
+  win.document.getElementById(TEXT_SPACING_STYLE_ID)?.remove();
+}
+
 /**
  * État d'un formulaire après soumission (mode parcours) : signalements « à vérifier »
  * sur le contrôle de saisie (11.10), la gestion du focus (12.8), le titre de page (8.6)

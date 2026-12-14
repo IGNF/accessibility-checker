@@ -384,7 +384,8 @@ Deux niveaux de résultats, pour concilier couverture et fiabilité :
 1. **Violations (bloquantes selon `--fail-on`)** — politique « tests solides » : règles axe
    taguées WCAG A/AA, règles « best practice » rendues normatives par le RGAA (hiérarchie de
    titres, landmarks…) et vérifications maison (doctype, id dupliqués, placeholder seul comme
-   étiquette, balises de présentation, fieldset sans légende, reflow à 320 px), dont une
+   étiquette, balises de présentation, fieldset sans légende, reflow à 320 px, texte tronqué
+   quand les espacements de texte augmentent), dont une
    violation prouve objectivement l'échec du critère.
    Critères concernés : 1.1, 2.1, 2.2, 3.1, 3.2, 4.3, 5.7, 6.2, 7.1, 7.3, 8.1–8.5,
    8.8, 8.9, 9.1–9.3, 10.4, 10.11, 10.12, 11.1, 11.6, 11.13, 12.6, 12.7, 13.1, 13.8.
