@@ -27,6 +27,7 @@ const FIXTURES_IA = {
   '6.1-liens-non-explicites.html': '6.1',
   '8.6-titre-non-pertinent.html': '8.6',
   '8.7-langue-non-balisee.html': '8.7',
+  '8.7-intitule-bouton-anglais.html': '8.7',
   '9.1-titre-trompeur.html': '9.1',
   '11.2-etiquette-non-pertinente.html': '11.2',
   '11.9-bouton-non-pertinent.html': '11.9',
