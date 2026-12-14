@@ -1,20 +1,34 @@
 {
   "urls": [
-    "https://cartes.gouv.fr/",
+    "https://cartes.gouv.fr/tableau-de-bord/entrepots/122b878c-aad8-4507-87b2-465e664467d3/donnees",
+    "https://cartes.gouv.fr/accessibilite/",
+    "https://cartes.gouv.fr/mentions-legales/",
+    "https://cartes.gouv.fr/plan-du-site/",
+    "https://cartes.gouv.fr/aide/fr/partenaires/",
+    "https://cartes.gouv.fr/aide/fr/",
+    "https://cartes.gouv.fr/aide/fr/nous-ecrire/",
+    "https://cartes.gouv.fr/lettre-d-information/",
+    "https://cartes.gouv.fr/actualites/",
     "https://cartes.gouv.fr/decouvrir/",
-    "https://cartes.gouv.fr/explorer-les-cartes",
+    "https://cartes.gouv.fr/actualites/ma-carte-un-guichet-cartographe-du-service-public",
+    "https://cartes.gouv.fr/aide/fr/guides-utilisateur/",
+    "https://cartes.gouv.fr/aide/fr/guides-utilisateur/visualiseur-cartographique/choisir-un-fond-de-carte/",
     "https://cartes.gouv.fr/rechercher-une-donnee/search",
+    "https://cartes.gouv.fr/aide/fr/niveau-de-service/",
+    "https://cartes.gouv.fr/explorer-les-cartes/",
+    "https://cartes.gouv.fr/",
     "https://cartes.gouv.fr/publier-une-donnee",
     "https://cartes.gouv.fr/catalogue",
     "https://cartes.gouv.fr/documentation",
-    "https://cartes.gouv.fr/actualites",
-    "https://cartes.gouv.fr/a-propos",
-    "https://cartes.gouv.fr/accessibilite",
-    "https://cartes.gouv.fr/plan-du-site"
+    "https://cartes.gouv.fr/a-propos"
   ],
   "failOn": "any",
   "quiet": true,
   "ai": {
     "enabled": true
+  },
+  "login": {
+    "origin": "https://sso.geopf.fr",
+    "url": "https://cartes.gouv.fr/tableau-de-bord/entrepots/122b878c-aad8-4507-87b2-465e664467d3/donnees"
   }
 }
