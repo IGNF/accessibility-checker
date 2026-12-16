@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport d'accessibilité RGAA — 2026-12-11T15:50:37.361Z</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; color: #1a1a1a; }
+  h1 { border-bottom: 3px solid #000091; padding-bottom: .5rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  caption { text-align: left; font-weight: bold; margin-bottom: .5rem; }
+  th, td { border: 1px solid #666; padding: .5rem; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f5f5f5; padding: .5rem; font-size: .8rem; }
+  .impact { padding: .15rem .5rem; border-radius: .25rem; font-weight: bold; white-space: nowrap; }
+  .impact-critical { background: #ce0500; color: #fff; }
+  .impact-serious { background: #b34000; color: #fff; }
+  .impact-moderate { background: #716043; color: #fff; }
+  .impact-minor { background: #eee; color: #1a1a1a; }
+  .source { padding: .15rem .5rem; border-radius: .25rem; font-weight: bold; white-space: nowrap; }
+  .source-heuristique { background: #e8edff; color: #000091; }
+  .source-ia { background: #feebcb; color: #6e445a; }
+  .source-axe { background: #e3f3e3; color: #18753c; }
+  .confidence { display: inline-block; padding: .15rem .5rem; border: 1px solid currentColor; border-radius: .25rem; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .confidence-faible { background: #eee; color: #333; }
+  .confidence-moyenne { background: #dcecff; color: #003a70; }
+  .confidence-elevee { background: #eee5ff; color: #4a2473; }
+  .confidence-inconnue { background: #fff; color: #333; }
+  .state { display: inline-block; margin-left: .25rem; padding: .1rem .4rem; border-radius: .25rem; background: #fef3e0; color: #7a4d00; font-size: .85em; }
+  .interactions { color: #444; font-size: .9em; }
+  .captures { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .capture { margin: .5rem 0; max-width: 100%; }
+  .capture img { display: block; max-width: 100%; height: auto; border: 1px solid #666; }
+  .capture figcaption { font-size: .85em; margin-top: .25rem; overflow-wrap: anywhere; }
+  .kpi { display: inline-block; margin-right: 2rem; }
+  .kpi strong { font-size: 1.5rem; display: block; }
+</style>
+</head>
+<body>
+<h1>Rapport d'accessibilité RGAA</h1>
+<p>Référentiel : RGAA 4.1 (critères automatisables via axe-core/Cypress) — Généré le 11/12/2026 16:50:37</p>
+
+<p><em>Couverture : <strong>28</strong> critère(s) RGAA testé(s) automatiquement et <strong>20</strong> couvert(s) par des signalements « à vérifier », sur 106 (45 %).
+Les signalements (heuristiques) demandent une confirmation humaine et ne font pas échouer la CI.
+Un audit manuel reste indispensable pour une déclaration de conformité.</em></p>
+
+
+<section aria-labelledby="titre-synthese">
+  <h2 id="titre-synthese">Synthèse</h2>
+  <p>
+    <span class="kpi"><strong>0</strong> pages analysées</span>
+    <span class="kpi"><strong>12</strong> parcours rejoués</span>
+    <span class="kpi"><strong>98</strong> critiques</span>
+    <span class="kpi"><strong>31</strong> sérieuses</span>
+    <span class="kpi"><strong>20</strong> modérées</span>
+    <span class="kpi"><strong>1</strong> mineures</span>
+    <span class="kpi"><strong>8</strong> signalements à vérifier</span>
+  </p>
+  <p>Seuil d'échec CI : <code>serious</code> — Occurrences au-dessus du seuil : <strong>129</strong> (tolérance : 0)</p>
+</section>
+
+
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Faide%2Ffr%2Fnous-ecrire%2F%23parcours%3AContact%20%E2%80%94%20soumission%20du%20formulaire%20vide">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Faide%2Ffr%2Fnous-ecrire%2F%23parcours%3AContact%20%E2%80%94%20soumission%20du%20formulaire%20vide">Parcours « Contact — soumission du formulaire vide » — https://cartes.gouv.fr/aide/fr/nous-ecrire/</h2>
+      <p>0 règle(s) en échec — 37 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. cliquer « button[title='Envoyer la demande de contact'] » → 2. attendre « [role='alert'], .fr-error-text, .fr-message--error » → 3. analyser (après soumission du formulaire de contact vide). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Faide%2Ffr%2Fnous-ecrire%2F%23parcours%3AContact%20%E2%80%94%20adresse%20courriel%20invalide">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Faide%2Ffr%2Fnous-ecrire%2F%23parcours%3AContact%20%E2%80%94%20adresse%20courriel%20invalide">Parcours « Contact — adresse courriel invalide » — https://cartes.gouv.fr/aide/fr/nous-ecrire/</h2>
+      <p>0 règle(s) en échec — 37 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. saisir dans « #input-mail » → 2. cliquer « button[title='Envoyer la demande de contact'] » → 3. attendre « [role='alert'], .fr-error-text, .fr-message--error » → 4. analyser (après saisie d'une adresse invalide). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fsearch%23parcours%3ARecherche%20de%20donn%C3%A9es%20%E2%80%94%20r%C3%A9sultats%20filtr%C3%A9s">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fsearch%23parcours%3ARecherche%20de%20donn%C3%A9es%20%E2%80%94%20r%C3%A9sultats%20filtr%C3%A9s">Parcours « Recherche de données — résultats filtrés » — https://cartes.gouv.fr/rechercher-une-donnee/search</h2>
+      <p>3 règle(s) en échec — 37 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. saisir dans « input[type='search'], input[type='text'] » → 2. attendre « .record-card__title » → 3. analyser (après recherche « cadastre »). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/rechercher-une-donnee/search</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>button-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>4</td>
+        <td>
+          Les boutons doivent avoir un texte perceptible <span class="state">après recherche « cadastre »</span>
+          
+          <details>
+            <summary>Détails (4 exemple(s))</summary>
+            <ul>
+              <li><code>.-translate-y-1\/2</code><pre>&lt;button type=&quot;button&quot; class=&quot;-translate-y-1/2 absolute border gn-ui-btn-primary h-8 right-[calc(var(--icon-width)+0.25*var(--icon-width))] rounded-lg top-1/2 w-8&quot;&gt;</pre><figure class="capture"><img src="captures/001-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.-translate-y-1\/2</code></figcaption></figure></li><li><code>.border-0</code><pre>&lt;button type=&quot;button&quot; class=&quot;absolute border-0 border-gray-300 border-l-[1px] focus:text-primary-darkest gn-ui-btn-light hover:border-gray-500 hover:text-primary-darkest inset-y-[--icon-padding] right-[--icon-padding] text-primary&quot;&gt;</pre><figure class="capture"><img src="captures/002-button-name.png" width="200" height="116" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.border-0</code></figcaption></figure></li><li><code>gn-ui-button[title=&quot;Thèmes&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .w-6.h-6[data-test=&quot;dropdown-clear&quot;]</code><pre>&lt;button data-test=&quot;dropdown-clear&quot; class=&quot;h-6 w-6 flex items-center justify-center&quot;&gt;&lt;!----&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/003-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Thèmes&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .w-6.h-6[data-test=&quot;dropdown-clear&quot;]</code></figcaption></figure></li><li><code>gn-ui-button[title=&quot;Producteur&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .w-6.h-6[data-test=&quot;dropdown-clear&quot;]</code><pre>&lt;button data-test=&quot;dropdown-clear&quot; class=&quot;h-6 w-6 flex items-center justify-center&quot;&gt;&lt;!----&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/004-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Producteur&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .w-6.h-6[data-test=&quot;dropdown-clear&quot;]</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>heading-order</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois <span class="state">après recherche « cadastre »</span>
+          
+          <details>
+            <summary>Captures d'écran (1)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/005-heading-order.png" width="837" height="97" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>a[href$=&quot;IGNF_ADMIN-EXPRESS&quot;] &gt; .sm\:w-0.pt-1.grow &gt; .flex-col.gap-2.h-full &gt; h4</code></figcaption></figure></div>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>region</code></td>
+        <td><strong>12.6</strong></td>
+        <td>Navigation</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>13</td>
+        <td>
+          Le contenu doit être localisé dans une région <span class="state">après recherche « cadastre »</span>
+          
+          <details>
+            <summary>Captures d'écran (13)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/006-region.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-0 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/007-region.png" width="268" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-1 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/008-region.png" width="295" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-2 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/009-region.png" width="203" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-3 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/010-region.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-4 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/011-region.png" width="227" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-5 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/012-region.png" width="240" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-6 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/013-region.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-7 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/014-region.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-8 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/015-region.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-9 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/016-region.png" width="542" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-10 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/017-region.png" width="781" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-11 &gt; .mdc-list-item__primary-text</code></figcaption></figure><figure class="capture"><img src="captures/018-region.png" width="213" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-option-12 &gt; .mdc-list-item__primary-text</code></figcaption></figure></div>
+          </details>
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/rechercher-une-donnee/search (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>.text-xl ; gn-ui-button[title=&quot;Thèmes&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .mr-2.overflow-hidden.gap-2 &gt; .text-left.font-medium.truncate ; gn-ui-button[title=&quot;Producteur&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .mr-2.overflow-hidden.gap-2 &gt; .text-left.font-medium.truncate ; .truncate.py-1.mr-2 ; #newsletter-registration</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">après recherche « cadastre »</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D6.175488950612303%2C49.12323644172895%26l%3DORTHOIMAGERY.ORTHOPHOTOS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%2CCADASTRALPARCELS.PARCELLAIRE_EXPRESS%24GEOPORTAIL%3AOGC%3AWMTS(2%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D17%23parcours%3AExplorer%20les%20cartes%20%E2%80%94%20orthophotos%20et%20parcellaire%20(permalien)">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D6.175488950612303%2C49.12323644172895%26l%3DORTHOIMAGERY.ORTHOPHOTOS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%2CCADASTRALPARCELS.PARCELLAIRE_EXPRESS%24GEOPORTAIL%3AOGC%3AWMTS(2%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D17%23parcours%3AExplorer%20les%20cartes%20%E2%80%94%20orthophotos%20et%20parcellaire%20(permalien)">Parcours « Explorer les cartes — orthophotos et parcellaire (permalien) » — https://cartes.gouv.fr/explorer-les-cartes/?c=6.175488950612303,49.12323644172895&amp;l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&amp;permalink=yes&amp;z=17</h2>
+      <p>0 règle(s) en échec — 36 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. analyser (carte chargée avec orthophotos et parcellaire (zoom 17)). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D2.35%2C48.85%26l%3DTRANSPORTS.DRONES.RESTRICTIONS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D9%23parcours%3A1%20%C2%B7%20Permalien%20%E2%80%94%20restrictions%20drones">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D2.35%2C48.85%26l%3DTRANSPORTS.DRONES.RESTRICTIONS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D9%23parcours%3A1%20%C2%B7%20Permalien%20%E2%80%94%20restrictions%20drones">Parcours « 1 · Permalien — restrictions drones » — https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&amp;l=TRANSPORTS.DRONES.RESTRICTIONS$GEOPORTAIL:OGC:WMTS(1;1;1;0)&amp;permalink=yes&amp;z=9</h2>
+      <p>0 règle(s) en échec — 36 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. analyser (carte chargée avec les restrictions drones). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D2.35%2C48.85%26l%3DGEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D12%23parcours%3A1%20%C2%B7%20Permalien%20%E2%80%94%20SCAN25%20touristique">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%3Fc%3D2.35%2C48.85%26l%3DGEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%26permalink%3Dyes%26z%3D12%23parcours%3A1%20%C2%B7%20Permalien%20%E2%80%94%20SCAN25%20touristique">Parcours « 1 · Permalien — SCAN25 touristique » — https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&amp;l=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR$GEOPORTAIL:OGC:WMTS(1;1;1;0)&amp;permalink=yes&amp;z=12</h2>
+      <p>0 règle(s) en échec — 36 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. analyser (carte chargée avec le SCAN25 touristique). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20outil%20de%20mesure%20de%20distance">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20outil%20de%20mesure%20de%20distance">Parcours « 2 · Explorer — outil de mesure de distance » — https://cartes.gouv.fr/explorer-les-cartes/</h2>
+      <p>2 règle(s) en échec — 36 règle(s) conformes — 2 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. cliquer « button[title='Fermer la fenêtre modale'] » → 3. cliquer « button[id^='GPshowMeasureLengthPicto'] » → 4. attendre « button[id^='GPshowMeasureLengthPicto'][aria-pressed='true'] » → 5. analyser (après ouverture de l'outil « Mesurer une distance »). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/explorer-les-cartes/</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>page-has-heading-one</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          La page doit contenir un titre de niveau 1 <span class="state">après ouverture de l'outil « Mesurer une distance »</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>rgaa-duplicate-id</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>2</td>
+        <td>
+          Valeur d’attribut id utilisée plusieurs fois <span class="state">après ouverture de l'outil « Mesurer une distance »</span>
+          
+        </td>
+      </tr></tbody>
+      </table>
+      
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20catalogue%20de%20cartes">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20catalogue%20de%20cartes">Parcours « 2 · Explorer — catalogue de cartes » — https://cartes.gouv.fr/explorer-les-cartes/</h2>
+      <p>6 règle(s) en échec — 36 règle(s) conformes — 2 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. cliquer « button[title='Fermer la fenêtre modale'] » → 3. cliquer « button[id^='GPshowCatalogPicto'] » → 4. attendre « button[id^='GPshowCatalogPicto'][aria-pressed='true'] » → 5. analyser (après ouverture du catalogue de cartes) → 6. cliquer « button[id^='tabbutton-1_data'] » → 7. attendre « #tabbutton-1_data.GPtabButtonActive » → 8. analyser (onglet « Toutes les cartes » du catalogue). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/explorer-les-cartes/</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>aria-allowed-attr</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>2</td>
+        <td>
+          Les éléments doivent seulement utiliser les attributs ARIA autorisés <span class="state">après ouverture du catalogue de cartes</span>
+          
+          <details>
+            <summary>Détails (2 exemple(s))</summary>
+            <ul>
+              <li><code>#tabbutton-0_base</code><pre>&lt;button id=&quot;tabbutton-0_base&quot; class=&quot;GPtabButton GPtabButtonActive fr-tabs__tab&quot; data-category=&quot;base&quot; tabindex=&quot;0&quot; role=&quot;tabbutton&quot; aria-selected=&quot;true&quot; aria-controls=&quot;tabpanel-0-panel_base&quot;&gt;
+                    Cartes de référence
+                &lt;/button&gt;</pre><figure class="capture"><img src="captures/019-aria-allowed-attr.png" width="234" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#tabbutton-0_base</code></figcaption></figure></li><li><code>#tabbutton-1_data</code><pre>&lt;button id=&quot;tabbutton-1_data&quot; class=&quot;GPtabButton fr-tabs__tab&quot; data-category=&quot;data&quot; tabindex=&quot;-1&quot; role=&quot;tabbutton&quot; aria-selected=&quot;false&quot; aria-controls=&quot;tabpanel-1-panel_data&quot;&gt;
+                    Toutes les cartes
+                &lt;/button&gt;</pre><figure class="capture"><img src="captures/020-aria-allowed-attr.png" width="210" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#tabbutton-1_data</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>aria-required-children</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>1</td>
+        <td>
+          Certains rôles ARIA doivent comporter des descendants directs spécifiques <span class="state">après ouverture du catalogue de cartes</span>
+          
+          <details>
+            <summary>Détails (1 exemple(s))</summary>
+            <ul>
+              <li><code>.GPtabsList</code><pre>&lt;ul class=&quot;GPtabsList fr-tabs__list&quot; role=&quot;tablist&quot; aria-label=&quot;presentation&quot;&gt;</pre><figure class="capture"><img src="captures/021-aria-required-children.png" width="500" height="97" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.GPtabsList</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>aria-roles</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>20</td>
+        <td>
+          Les rôles ARIA doivent se conformer aux valeurs valides <span class="state">après ouverture du catalogue de cartes</span>
+          
+          <details>
+            <summary>Détails (20 exemple(s))</summary>
+            <ul>
+              <li><code>#tabbutton-0_base</code><pre>&lt;button id=&quot;tabbutton-0_base&quot; class=&quot;GPtabButton GPtabButtonActive fr-tabs__tab&quot; data-category=&quot;base&quot; tabindex=&quot;0&quot; role=&quot;tabbutton&quot; aria-selected=&quot;true&quot; aria-controls=&quot;tabpanel-0-panel_base&quot;&gt;
+                    Cartes de référence
+                &lt;/button&gt;</pre><figure class="capture"><img src="captures/022-aria-roles.png" width="234" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#tabbutton-0_base</code></figcaption></figure></li><li><code>#tabbutton-1_data</code><pre>&lt;button id=&quot;tabbutton-1_data&quot; class=&quot;GPtabButton fr-tabs__tab&quot; data-category=&quot;data&quot; tabindex=&quot;-1&quot; role=&quot;tabbutton&quot; aria-selected=&quot;false&quot; aria-controls=&quot;tabpanel-1-panel_data&quot;&gt;
+                    Toutes les cartes
+                &lt;/button&gt;</pre><figure class="capture"><img src="captures/023-aria-roles.png" width="210" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#tabbutton-1_data</code></figcaption></figure></li><li><code>label[title=&quot;Plan IGN&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-WMTS&quot; title=&quot;Plan IGN&quot;&gt;
+                            Plan IGN
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/024-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Plan IGN&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-0-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-0-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/025-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-0-base</code></figcaption></figure></li><li><code>label[title=&quot;Photographies aériennes&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-1_ORTHOIMAGERY.ORTHOPHOTOS-WMTS&quot; title=&quot;Photographies aériennes&quot;&gt;
+                            Photographies aériennes
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/026-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Photographies aériennes&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-1-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-1-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/027-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-1-base</code></figcaption></figure></li><li><code>label[title=&quot;Carte TOPO 25 (SCAN 25®)&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR-WMTS&quot; title=&quot;Carte TOPO 25 (SCAN 25®)&quot;&gt;
+                            Carte TOPO 25 (SCAN 25®)
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/028-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Carte TOPO 25 (SCAN 25®)&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-2-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-2-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/029-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-2-base</code></figcaption></figure></li><li><code>label[title=&quot;Cartes IGN&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS.MAPS-WMTS&quot; title=&quot;Cartes IGN&quot;&gt;
+                            Cartes IGN
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/030-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Cartes IGN&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-3-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-3-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/031-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-3-base</code></figcaption></figure></li><li><code>label[title=&quot;Limites administratives&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS.LATEST-WMTS&quot; title=&quot;Limites administratives&quot;&gt;
+                            Limites administratives
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/032-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Limites administratives&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-4-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-4-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/033-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-4-base</code></figcaption></figure></li><li><code>label[title=&quot;Parcelles cadastrales&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-5_CADASTRALPARCELS.PARCELLAIRE_EXPRESS-WMTS&quot; title=&quot;Parcelles cadastrales&quot;&gt;
+                            Parcelles cadastrales
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/034-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>label[title=&quot;Parcelles cadastrales&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-5-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-5-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/035-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-5-base</code></figcaption></figure></li><li><code>#fieldset-base_CADASTRALPARCELS\.PARCELS-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-6_CADASTRALPARCELS.PARCELS-WMTS&quot; title=&quot;Parcelles cadastrales 2013-2018&quot;&gt;
+                            Parcelles cadastrales 2013-2018
+                        &lt;/label&gt;</pre><figure class="capture"><img src="captures/036-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#fieldset-base_CADASTRALPARCELS\.PARCELS-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-6-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-6-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/037-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-6-base</code></figcaption></figure></li><li><code>#fieldset-base_CADASTRALPARCELS\.HISTO\.2008-2013\.PARCELS-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-7_CADASTRALPARCELS.HISTO.2008-2013.PARCELS-WMTS&quot; title=&quot;Parcelles cadastrales 2008-2013&quot;&gt;</pre><figure class="capture"><img src="captures/038-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#fieldset-base_CADASTRALPARCELS\.HISTO\.2008-2013\.PARCELS-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-7-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-7-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/039-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-7-base</code></figcaption></figure></li><li><code>#fieldset-base_ORTHOIMAGERY\.ORTHOPHOTOS\.1965-1980-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code><pre>&lt;label class=&quot;GPlabelActive catalog-layer-title fr-label&quot; role=&quot;label-collapse-more-base&quot; aria-controls=&quot;checkboxes-base-8_ORTHOIMAGERY.ORTHOPHOTOS.1965-1980-WMTS&quot; title=&quot;Photographies aériennes 1965-1980&quot;&gt;</pre><figure class="capture"><img src="captures/040-aria-roles.png" width="361" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#fieldset-base_ORTHOIMAGERY\.ORTHOPHOTOS\.1965-1980-WMTS &gt; .fr-checkbox-group.gpf-flex &gt; .catalog-layer-title-producer &gt; .GPlabelActive.catalog-layer-title[role=&quot;label-collapse-more-base&quot;]</code></figcaption></figure></li><li><code>#catalog-collapse-more-8-base</code><pre>&lt;button id=&quot;catalog-collapse-mor...&quot; role=&quot;button-collapse-more...&quot; class=&quot;catalog-collapse-sho...&quot; type=&quot;button&quot; title=&quot;En savoir plus sur l...&quot; tabindex=&quot;0&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;catalog-info-more-8-...&quot; style=&quot;position: relative;&quot;&gt;</pre><figure class="capture"><img src="captures/041-aria-roles.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#catalog-collapse-more-8-base</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>empty-heading</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-minor">Mineure</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre ne doivent pas être vides <span class="state">après ouverture du catalogue de cartes</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>label</code></td>
+        <td><strong>11.1</strong></td>
+        <td>Formulaires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>7</td>
+        <td>
+          Chaque élément de formulaire doit avoir une étiquette <span class="state">après ouverture du catalogue de cartes</span>
+          
+          <details>
+            <summary>Détails (7 exemple(s))</summary>
+            <ul>
+              <li><code>#checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS\.PLANIGNV2-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-1_ORTHOIMAGERY\.ORTHOPHOTOS-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-1_ORTHOIMAGERY.ORTHOPHOTOS-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;ORTHOIMAGERY.ORTHOPHOTOS:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS\.MAPS\.SCAN25TOUR-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS\.MAPS-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS.MAPS-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;GEOGRAPHICALGRIDSYSTEMS.MAPS:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS\.LATEST-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS.LATEST-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-5_CADASTRALPARCELS\.PARCELLAIRE_EXPRESS-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-5_CADASTRALPARCELS.PARCELLAIRE_EXPRESS-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;CADASTRALPARCELS.PARCELLAIRE_EXPRESS:WMTS&quot;&gt;</pre></li><li><code>#checkboxes-base-6_CADASTRALPARCELS\.PARCELS-WMTS</code><pre>&lt;input class=&quot;fr-input&quot; name=&quot;checkboxes-base&quot; id=&quot;checkboxes-base-6_CADASTRALPARCELS.PARCELS-WMTS&quot; type=&quot;checkbox&quot; data-layer=&quot;CADASTRALPARCELS.PARCELS:WMTS&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>aria-roles</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>18</td>
+        <td>
+          Les rôles ARIA doivent se conformer aux valeurs valides <span class="state">onglet « Toutes les cartes » du catalogue</span>
+          
+          <details>
+            <summary>Détails (18 exemple(s))</summary>
+            <ul>
+              <li><code>#radio-inline_80900460</code><pre>&lt;input type=&quot;radio&quot; checked=&quot;&quot; id=&quot;radio-inline_80900460&quot; data-category=&quot;80900460&quot; name=&quot;radio-inline-data&quot; role=&quot;radio-inline-section&quot; aria-controls=&quot;tabcontent-80900460&quot;&gt;</pre></li><li><code>#radio-inline_548487533</code><pre>&lt;input type=&quot;radio&quot; id=&quot;radio-inline_548487533&quot; data-category=&quot;548487533&quot; name=&quot;radio-inline-data&quot; role=&quot;radio-inline-section&quot; aria-controls=&quot;tabcontent-548487533&quot;&gt;</pre></li><li><code>#tabcontent-80900460</code><pre>&lt;div class=&quot;tabcontent &quot; data-category=&quot;data&quot; role=&quot;tabpanel-section&quot; id=&quot;tabcontent-80900460&quot;&gt;</pre><figure class="capture"><img src="captures/042-aria-roles.png" width="500" height="719" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#tabcontent-80900460</code></figcaption></figure></li><li><code>#section-80900460-62189039 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code><pre>&lt;button class=&quot;GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn&quot; role=&quot;section-collapse-80900460&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;section-accordion-80900460-62189039&quot;&gt;</pre><figure class="capture"><img src="captures/043-aria-roles.png" width="500" height="97" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#section-80900460-62189039 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code></figcaption></figure></li><li><code>.fr-icon-seedling-fill</code><pre>&lt;span class=&quot;catalog-section-icon fr-icon-seedling-fill&quot; role=&quot;section-icon-collapse-80900460&quot; style=&quot;width: calc(100% - 2rem);&quot;&gt;Agriculture&lt;/span&gt;</pre></li><li><code>#section-count-80900460-62189039</code><pre>&lt;span class=&quot;catalog-section-count&quot; role=&quot;section-count-collapse-80900460&quot; id=&quot;section-count-80900460-62189039&quot; style=&quot;position: absolute; right: 1.25rem;&quot;&gt;58&lt;/span&gt;</pre></li><li><code>#section-80900460-520438838 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code><pre>&lt;button class=&quot;GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn&quot; role=&quot;section-collapse-80900460&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;section-accordion-80900460-520438838&quot;&gt;</pre></li><li><code>.fr-icon-line-chart-fill</code><pre>&lt;span class=&quot;catalog-section-icon fr-icon-line-chart-fill&quot; role=&quot;section-icon-collapse-80900460&quot; style=&quot;width: calc(100% - 2rem);&quot;&gt;Altimétrie&lt;/span&gt;</pre></li><li><code>#section-count-80900460-520438838</code><pre>&lt;span class=&quot;catalog-section-count&quot; role=&quot;section-count-collapse-80900460&quot; id=&quot;section-count-80900460-520438838&quot; style=&quot;position: absolute; right: 1.25rem;&quot;&gt;55&lt;/span&gt;</pre></li><li><code>#section-80900460-1544901498 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code><pre>&lt;button class=&quot;GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn&quot; role=&quot;section-collapse-80900460&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;section-accordion-80900460-1544901498&quot;&gt;</pre></li><li><code>.fr-icon-plant-fill</code><pre>&lt;span class=&quot;catalog-section-icon fr-icon-plant-fill&quot; role=&quot;section-icon-collapse-80900460&quot; style=&quot;width: calc(100% - 2rem);&quot;&gt;Biologie, faune et flore&lt;/span&gt;</pre></li><li><code>#section-count-80900460-1544901498</code><pre>&lt;span class=&quot;catalog-section-count&quot; role=&quot;section-count-collapse-80900460&quot; id=&quot;section-count-80900460-1544901498&quot; style=&quot;position: absolute; right: 1.25rem;&quot;&gt;23&lt;/span&gt;</pre></li><li><code>#section-80900460-759131657 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code><pre>&lt;button class=&quot;GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn&quot; role=&quot;section-collapse-80900460&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;section-accordion-80900460-759131657&quot;&gt;</pre></li><li><code>.fr-icon-layout-grid-fill</code><pre>&lt;span class=&quot;catalog-section-icon fr-icon-layout-grid-fill&quot; role=&quot;section-icon-collapse-80900460&quot; style=&quot;width: calc(100% - 2rem);&quot;&gt;Cadastre, aménagement&lt;/span&gt;</pre></li><li><code>#section-count-80900460-759131657</code><pre>&lt;span class=&quot;catalog-section-count&quot; role=&quot;section-count-collapse-80900460&quot; id=&quot;section-count-80900460-759131657&quot; style=&quot;position: absolute; right: 1.25rem;&quot;&gt;21&lt;/span&gt;</pre></li><li><code>#section-80900460-1390678749 &gt; .fr-accordion__title &gt; .GPcatalogButtonSection.gpf-accordion__btn[role=&quot;section-collapse-80900460&quot;]</code><pre>&lt;button class=&quot;GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn&quot; role=&quot;section-collapse-80900460&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;section-accordion-80900460-1390678749&quot;&gt;</pre></li><li><code>.fr-icon-global-fill</code><pre>&lt;span class=&quot;catalog-section-icon fr-icon-global-fill&quot; role=&quot;section-icon-collapse-80900460&quot; style=&quot;width: calc(100% - 2rem);&quot;&gt;Carte de référence de la couverture terrestre&lt;/span&gt;</pre></li><li><code>#section-count-80900460-1390678749</code><pre>&lt;span class=&quot;catalog-section-count&quot; role=&quot;section-count-collapse-80900460&quot; id=&quot;section-count-80900460-1390678749&quot; style=&quot;position: absolute; right: 1.25rem;&quot;&gt;455&lt;/span&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/explorer-les-cartes/ (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#checkboxes-base</code></td>
+        <td>Les attributs ARIA doivent comporter des valeurs valides (règle axe « aria-valid-attr-value », à confirmer manuellement). <span class="state">après ouverture du catalogue de cartes</span></td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#tabbutton-0_base ; #tabbutton-1_data ; #GPlayerCounter-2 ; .ol-scale-line-inner ; .fr-footer__bottom-item:nth-child(1) &gt; .fr-footer__bottom-link[data-v-c992f399=&quot;&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">après ouverture du catalogue de cartes</span></td>
+      </tr>
+      <tr>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#checkboxes-80900460</code></td>
+        <td>Les attributs ARIA doivent comporter des valeurs valides (règle axe « aria-valid-attr-value », à confirmer manuellement). <span class="state">onglet « Toutes les cartes » du catalogue</span></td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#tabbutton-0_base ; #tabbutton-1_data ; label[for=&quot;radio-inline_80900460&quot;] ; label[for=&quot;radio-inline_548487533&quot;] ; #section-count-80900460-62189039</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">onglet « Toutes les cartes » du catalogue</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20recherche%20d'une%20adresse">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F%23parcours%3A2%20%C2%B7%20Explorer%20%E2%80%94%20recherche%20d'une%20adresse">Parcours « 2 · Explorer — recherche d'une adresse » — https://cartes.gouv.fr/explorer-les-cartes/</h2>
+      <p>1 règle(s) en échec — 36 règle(s) conformes — 2 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. cliquer « button[title='Fermer la fenêtre modale'] » → 3. saisir dans « input[id^='GPsearchInputText']:visible » → 4. attendre « button[aria-label='Effacer la saisie'], button[title='Effacer la saisie'] » → 5. analyser (après saisie « Metz » dans la recherche d'adresse). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/explorer-les-cartes/</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>page-has-heading-one</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          La page doit contenir un titre de niveau 1 <span class="state">après saisie « Metz » dans la recherche d'adresse</span>
+          
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/explorer-les-cartes/ (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>11.2</strong></td>
+        <td>Formulaires</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#GPshowLayersListPicto-2</code></td>
+        <td>Le contenu textuel des éléments doit aussi se retrouver dans leur intitulé accessible (règle axe expérimentale « label-content-name-mismatch », à confirmer manuellement). <span class="state">après saisie « Metz » dans la recherche d'adresse</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-ORTHO%23parcours%3A3%20%C2%B7%20Donn%C3%A9es%20%E2%80%94%20fiche%20BD%20ORTHO">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-ORTHO%23parcours%3A3%20%C2%B7%20Donn%C3%A9es%20%E2%80%94%20fiche%20BD%20ORTHO">Parcours « 3 · Données — fiche BD ORTHO » — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO</h2>
+      <p>6 règle(s) en échec — 34 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « canvas » → 2. attendre 1000 ms → 3. analyser (fiche de la BD ORTHO). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>aria-tab-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          ARIA tab nodes must have an accessible name <span class="state">fiche de la BD ORTHO</span>
+          
+          <details>
+            <summary>Captures d'écran (1)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/065-aria-tab-name.png" width="200" height="97" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-tab-group-0-label-0</code></figcaption></figure></div>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>aria-valid-attr-value</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>2</td>
+        <td>
+          Les attributs ARIA doivent comporter des valeurs valides <span class="state">fiche de la BD ORTHO</span>
+          
+          <details>
+            <summary>Détails (2 exemple(s))</summary>
+            <ul>
+              <li><code>gn-ui-button[title=&quot;Source de données&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; cdkoverlayorigin=&quot;&quot; class=&quot;grow min-w-0&quot; title=&quot;Source de données&quot; aria-owns=&quot;source-de-donn-es&quot; style=&quot;--gn-ui-button-padding: 8px 8px 8px 16px;&quot;&gt;</pre><figure class="capture"><img src="captures/044-aria-valid-attr-value.png" width="477" height="90" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Source de données&quot;]</code></figcaption></figure></li><li><code>gn-ui-button[title=&quot;Style&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; cdkoverlayorigin=&quot;&quot; class=&quot;grow min-w-0&quot; title=&quot;Style&quot; aria-owns=&quot;style&quot; style=&quot;--gn-ui-button-padding: 8px 8px 8px 16px;&quot;&gt;</pre><figure class="capture"><img src="captures/045-aria-valid-attr-value.png" width="477" height="90" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Style&quot;]</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>button-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>20</td>
+        <td>
+          Les boutons doivent avoir un texte perceptible <span class="state">fiche de la BD ORTHO</span>
+          
+          <details>
+            <summary>Détails (20 exemple(s))</summary>
+            <ul>
+              <li><code>.nav-hub-top &gt; .bg-nav-bar-blured.z-\[1002\].text-slate-700 &gt; .divide-slate-200.divide-x-2.mx-auto &gt; .min-w-\[60px\].lg\:pr-4.lg\:justify-end &gt; .z-50[data-cy=&quot;backButton&quot;][type=&quot;outline&quot;] &gt; .gn-ui-btn-outline[type=&quot;button&quot;]</code><pre>&lt;button type=&quot;button&quot; class=&quot;gn-ui-btn-outline&quot;&gt;</pre></li><li><code>.\!px-0</code><pre>&lt;button type=&quot;button&quot; class=&quot;!px-0 !py-2 gn-ui-btn-outline&quot;&gt;</pre></li><li><code>.\!rounded-lg</code><pre>&lt;button type=&quot;button&quot; class=&quot;!rounded-lg gn-ui-btn-primary h-[44px]bg-primary ms-2 w-[44px]&quot;&gt;</pre><figure class="capture"><img src="captures/046-button-name.png" width="200" height="89" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.\!rounded-lg</code></figcaption></figure></li><li><code>gn-ui-button[extraclass=&quot;ml-[8px] mr-[10px]&quot;] &gt; .ml-\[8px\].mr-\[10px\].gn-ui-btn-light</code><pre>&lt;button type=&quot;button&quot; class=&quot;gn-ui-btn-light ml-[8px] mr-[10px]&quot;&gt;</pre><figure class="capture"><img src="captures/047-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[extraclass=&quot;ml-[8px] mr-[10px]&quot;] &gt; .ml-\[8px\].mr-\[10px\].gn-ui-btn-light</code></figcaption></figure></li><li><code>button[aria-describedby=&quot;cdk-describedby-message-ng-1-5&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-5&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/048-button-name.png" width="200" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>button[aria-describedby=&quot;cdk-describedby-message-ng-1-5&quot;]</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; .md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-100 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-gray-300 w-auto&quot; disabled=&quot;&quot;&gt;</pre><figure class="capture"><img src="captures/049-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; .md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; .md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-main.h-8.min-w-10</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-300 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-main w-auto&quot;&gt;</pre><figure class="capture"><img src="captures/050-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; .md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-main.h-8.min-w-10</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .bg-primary.pagination-dot[_ngcontent-ng-c530050350=&quot;&quot;]</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-primary ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/051-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .bg-primary.pagination-dot[_ngcontent-ng-c530050350=&quot;&quot;]</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(2)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/052-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(2)</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(3)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/053-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(3)</code></figcaption></figure></li><li><code>.md\:justify-start.gap-x-4[_ngcontent-ng-c1397475829=&quot;&quot;] &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-100 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-gray-300 w-auto&quot; disabled=&quot;&quot;&gt;</pre><figure class="capture"><img src="captures/054-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.md\:justify-start.gap-x-4[_ngcontent-ng-c1397475829=&quot;&quot;] &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code></figcaption></figure></li><li><code>.md\:justify-start.gap-x-4[_ngcontent-ng-c1397475829=&quot;&quot;] &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-main.h-8.min-w-10</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-300 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-main w-auto&quot;&gt;</pre><figure class="capture"><img src="captures/055-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.md\:justify-start.gap-x-4[_ngcontent-ng-c1397475829=&quot;&quot;] &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.items-center[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-main.h-8.min-w-10</code></figcaption></figure></li><li><code>gn-ui-api-card[title=&quot;BD ORTHO®&quot;] &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/056-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card[title=&quot;BD ORTHO®&quot;] &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card[title=&quot;BD ORTHO®&quot;] &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .gn-ui-card-icon[aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger gn-ui-card-icon ng-star-inserted&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/057-button-name.png" width="200" height="82" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card[title=&quot;BD ORTHO®&quot;] &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .gn-ui-card-icon[aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card[title=&quot;ORTHOIMAGERY.ORTHOPHOTOS&quot;]:nth-child(2) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/058-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card[title=&quot;ORTHOIMAGERY.ORTHOPHOTOS&quot;]:nth-child(2) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card[title=&quot;HR.ORTHOIMAGERY.ORTHOPHOTOS&quot;]:nth-child(3) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/059-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card[title=&quot;HR.ORTHOIMAGERY.ORTHOPHOTOS&quot;]:nth-child(3) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card:nth-child(4) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/060-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card:nth-child(4) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card[title=&quot;ORTHOIMAGERY.ORTHOPHOTOS.IRC&quot;]:nth-child(5) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/061-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card[title=&quot;ORTHOIMAGERY.ORTHOPHOTOS.IRC&quot;]:nth-child(5) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card:nth-child(6) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/062-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card:nth-child(6) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li><li><code>gn-ui-api-card:nth-child(7) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/063-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-api-card:nth-child(7) &gt; .filter.gn-ui-card-xs.px-5 &gt; .min-w-\[32px\].items-center.flex &gt; .gap-2.flex-row.flex &gt; .h-\[34px\] &gt; .flex &gt; .mat-mdc-tooltip-trigger[aria-describedby=&quot;cdk-describedby-message-ng-1-4&quot;][cdk-describedby-host=&quot;ng-1&quot;]</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>color-contrast</code></td>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>20</td>
+        <td>
+          Les éléments doivent avoir un contraste de couleurs suffisant <span class="state">fiche de la BD ORTHO</span>
+          
+          <details>
+            <summary>Captures d'écran (3)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/066-color-contrast.png" width="985" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>textarea</code> — contraste 2,93:1 (attendu 4,5:1) · #8d8c91 sur #f1f0f2</figcaption></figure><figure class="capture"><img src="captures/067-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(1) &gt; .gn-ui-card-s.p-4[target=&quot;_blank&quot;] &gt; .flex-col.flex-1.min-w-0 &gt; .pt-1 &gt; .opacity-70.transition-opacity[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/068-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(2) &gt; .gn-ui-card-s.p-4[target=&quot;_blank&quot;] &gt; .flex-col.flex-1.min-w-0 &gt; .pt-1 &gt; .opacity-70.transition-opacity[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure></div>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>heading-order</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois <span class="state">fiche de la BD ORTHO</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>label</code></td>
+        <td><strong>11.1</strong></td>
+        <td>Formulaires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>5</td>
+        <td>
+          Chaque élément de formulaire doit avoir une étiquette <span class="state">fiche de la BD ORTHO</span>
+          
+          <details>
+            <summary>Détails (5 exemple(s))</summary>
+            <ul>
+              <li><code>textarea</code><pre>&lt;textarea readonly=&quot;&quot; class=&quot;grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted&quot; rows=&quot;3&quot;&gt;</pre><figure class="capture"><img src="captures/064-label.png" width="985" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>textarea</code></figcaption></figure></li><li><code>.gap-2.items-center[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-text-input &gt; .gn-ui-text-input.ng-untouched.ng-pristine</code><pre>&lt;input class=&quot;gn-ui-text-input ng-untouched ng-pristine ng-valid&quot; type=&quot;text&quot; placeholder=&quot;&quot; aria-label=&quot;&quot;&gt;</pre></li><li><code>.items-center.flex[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; input[type=&quot;checkbox&quot;]</code><pre>&lt;input _ngcontent-ng-c2910779964=&quot;&quot; type=&quot;checkbox&quot; class=&quot;mr-2 cursor-pointer&quot;&gt;</pre></li><li><code>.gap-3.relative[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; .items-center.flex[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-text-input &gt; .gn-ui-text-input.ng-untouched.ng-pristine</code><pre>&lt;input class=&quot;gn-ui-text-input ng-untouched ng-pristine ng-valid&quot; type=&quot;text&quot; placeholder=&quot;&quot; aria-label=&quot;&quot;&gt;</pre></li><li><code>gn-ui-copy-text-button[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; .flex &gt; .bg-gray-200.rounded-l-md[readonly=&quot;&quot;]</code><pre>&lt;input type=&quot;text&quot; readonly=&quot;&quot; class=&quot;grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 truncate ng-star-inserted&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>.markdown-body &gt; p:nth-child(2) ; .pt-2\.5 ; .mt-6.mb-3.text-black ; .break-all ; .transform</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">fiche de la BD ORTHO</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-TOPO%23parcours%3A3%20%C2%B7%20Donn%C3%A9es%20%E2%80%94%20fiche%20BD%20TOPO">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-TOPO%23parcours%3A3%20%C2%B7%20Donn%C3%A9es%20%E2%80%94%20fiche%20BD%20TOPO">Parcours « 3 · Données — fiche BD TOPO » — https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO</h2>
+      <p>6 règle(s) en échec — 34 règle(s) conformes — 1 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « canvas » → 2. attendre 1000 ms → 3. analyser (fiche de la BD TOPO). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>aria-tab-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          ARIA tab nodes must have an accessible name <span class="state">fiche de la BD TOPO</span>
+          
+          <details>
+            <summary>Captures d'écran (1)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/065-aria-tab-name.png" width="200" height="97" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>#mat-tab-group-0-label-0</code></figcaption></figure></div>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>aria-valid-attr-value</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>2</td>
+        <td>
+          Les attributs ARIA doivent comporter des valeurs valides <span class="state">fiche de la BD TOPO</span>
+          
+          <details>
+            <summary>Détails (2 exemple(s))</summary>
+            <ul>
+              <li><code>gn-ui-button[title=&quot;Source de données&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; cdkoverlayorigin=&quot;&quot; class=&quot;grow min-w-0&quot; title=&quot;Source de données&quot; aria-owns=&quot;source-de-donn-es&quot; style=&quot;--gn-ui-button-padding: 8px 8px 8px 16px;&quot;&gt;</pre><figure class="capture"><img src="captures/044-aria-valid-attr-value.png" width="477" height="90" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Source de données&quot;]</code></figcaption></figure></li><li><code>gn-ui-button[title=&quot;Style&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; cdkoverlayorigin=&quot;&quot; class=&quot;grow min-w-0&quot; title=&quot;Style&quot; aria-owns=&quot;style&quot; style=&quot;--gn-ui-button-padding: 8px 8px 8px 16px;&quot;&gt;</pre><figure class="capture"><img src="captures/045-aria-valid-attr-value.png" width="477" height="90" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Style&quot;]</code></figcaption></figure></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>button-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>12</td>
+        <td>
+          Les boutons doivent avoir un texte perceptible <span class="state">fiche de la BD TOPO</span>
+          
+          <details>
+            <summary>Détails (12 exemple(s))</summary>
+            <ul>
+              <li><code>.nav-hub-top &gt; .bg-nav-bar-blured.z-\[1002\].text-slate-700 &gt; .divide-slate-200.divide-x-2.mx-auto &gt; .min-w-\[60px\].lg\:pr-4.lg\:justify-end &gt; .z-50[data-cy=&quot;backButton&quot;][type=&quot;outline&quot;] &gt; .gn-ui-btn-outline[type=&quot;button&quot;]</code><pre>&lt;button type=&quot;button&quot; class=&quot;gn-ui-btn-outline&quot;&gt;</pre><figure class="capture"><img src="captures/069-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.nav-hub-top &gt; .bg-nav-bar-blured.z-\[1002\].text-slate-700 &gt; .divide-slate-200.divide-x-2.mx-auto &gt; .min-w-\[60px\].lg\:pr-4.lg\:justify-end &gt; .z-50[data-cy=&quot;backButton&quot;][type=&quot;outline&quot;] &gt; .gn-ui-btn-outline[type=&quot;button&quot;]</code></figcaption></figure></li><li><code>.\!px-0</code><pre>&lt;button type=&quot;button&quot; class=&quot;!px-0 !py-2 gn-ui-btn-outline&quot;&gt;</pre><figure class="capture"><img src="captures/070-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.\!px-0</code></figcaption></figure></li><li><code>gn-ui-button[title=&quot;Style&quot;] &gt; .bg-background.font-sans.font-bold</code><pre>&lt;button type=&quot;button&quot; class=&quot;bg-background flex flex-row font-bold font-sans gn-ui-btn-outline w-full&quot; disabled=&quot;&quot;&gt;</pre><figure class="capture"><img src="captures/071-button-name.png" width="477" height="90" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-button[title=&quot;Style&quot;] &gt; .bg-background.font-sans.font-bold</code></figcaption></figure></li><li><code>button[aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot;]</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white&quot; aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot; cdk-describedby-host=&quot;ng-1&quot;&gt;</pre><figure class="capture"><img src="captures/072-button-name.png" width="200" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>button[aria-describedby=&quot;cdk-describedby-message-ng-1-3&quot;]</code></figcaption></figure></li><li><code>.md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.flex-row[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-100 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-gray-300 w-auto&quot; disabled=&quot;&quot;&gt;</pre><figure class="capture"><img src="captures/073-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.flex-row[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;previousButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .text-gray-300.h-8.min-w-10</code></figcaption></figure></li><li><code>.md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.flex-row[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .h-8.min-w-10.w-auto</code><pre>&lt;button type=&quot;button&quot; class=&quot;border border-gray-300 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-main w-auto&quot;&gt;</pre><figure class="capture"><img src="captures/074-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>.md\:justify-start.gap-x-4.justify-center &gt; gn-ui-previous-next-buttons &gt; .gap-x-1.flex-row[_ngcontent-ng-c1696052041=&quot;&quot;] &gt; gn-ui-button[data-test=&quot;nextButton&quot;][type=&quot;light&quot;][_ngcontent-ng-c1696052041=&quot;&quot;] &gt; .h-8.min-w-10.w-auto</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .bg-primary.pagination-dot[_ngcontent-ng-c530050350=&quot;&quot;]</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-primary ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/075-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .bg-primary.pagination-dot[_ngcontent-ng-c530050350=&quot;&quot;]</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(2)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/076-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(2)</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(3)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/077-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(3)</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(4)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/078-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(4)</code></figcaption></figure></li><li><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(5)</code><pre>&lt;button _ngcontent-ng-c530050350=&quot;&quot; type=&quot;button&quot; class=&quot;pagination-dot bg-gray-400 ng-star-inserted&quot;&gt;&lt;/button&gt;</pre><figure class="capture"><img src="captures/079-button-name.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>datahub-record-otherlinks &gt; gn-ui-block-list[containerclass=&quot;gap-4 pt-5 pb-7&quot;] &gt; gn-ui-pagination-dots &gt; .gap-\[14px\].p-1.top-auto &gt; .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=&quot;&quot;]:nth-child(5)</code></figcaption></figure></li><li><code>.rounded-lg.bg-white[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-copy-text-button &gt; .flex &gt; .mat-mdc-tooltip-trigger.rounded-r-md.hover\:bg-gray-600</code><pre>&lt;button type=&quot;button&quot; mattooltipposition=&quot;above&quot; class=&quot;mat-mdc-tooltip-trigger py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>color-contrast</code></td>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>9</td>
+        <td>
+          Les éléments doivent avoir un contraste de couleurs suffisant <span class="state">fiche de la BD TOPO</span>
+          
+          <details>
+            <summary>Captures d'écran (9)</summary>
+            <div class="captures"><figure class="capture"><img src="captures/066-color-contrast.png" width="985" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>textarea</code> — contraste 2,93:1 (attendu 4,5:1) · #8d8c91 sur #f1f0f2</figcaption></figure><figure class="capture"><img src="captures/080-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>a[title=&quot;BD TOPO® - Contrôle qualité&quot;] &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 1,5:1 (attendu 4,5:1) · #ffffff sur #c8db86</figcaption></figure><figure class="capture"><img src="captures/081-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>a[href$=&quot;bdtopoexplorer.ign.fr/&quot;] &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 2,18:1 (attendu 4,5:1) · #ffffff sur #afafb1</figcaption></figure><figure class="capture"><img src="captures/082-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(3) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/083-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(4) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/084-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(5) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/085-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(6) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/086-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(7) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure><figure class="capture"><img src="captures/087-color-contrast.png" width="200" height="81" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>gn-ui-external-link-card:nth-child(8) &gt; .card-shadow.gn-ui-card-xs.py-2 &gt; .flex-1.flex-col.min-w-0 &gt; .pt-1 &gt; .opacity-70.inline-flex[data-cy=&quot;download-format&quot;]</code> — contraste 3,37:1 (attendu 4,5:1) · #ffffff sur #8089bb</figcaption></figure></div>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>heading-order</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois <span class="state">fiche de la BD TOPO</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>label</code></td>
+        <td><strong>11.1</strong></td>
+        <td>Formulaires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>5</td>
+        <td>
+          Chaque élément de formulaire doit avoir une étiquette <span class="state">fiche de la BD TOPO</span>
+          
+          <details>
+            <summary>Détails (5 exemple(s))</summary>
+            <ul>
+              <li><code>textarea</code><pre>&lt;textarea readonly=&quot;&quot; class=&quot;grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted&quot; rows=&quot;3&quot;&gt;</pre><figure class="capture"><img src="captures/064-label.png" width="985" height="137" alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>textarea</code></figcaption></figure></li><li><code>.gap-2.flex-row[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-text-input &gt; .gn-ui-text-input.ng-untouched.ng-pristine</code><pre>&lt;input class=&quot;gn-ui-text-input ng-untouched ng-pristine ng-valid&quot; type=&quot;text&quot; placeholder=&quot;&quot; aria-label=&quot;&quot;&gt;</pre></li><li><code>.items-center.flex[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; input[type=&quot;checkbox&quot;]</code><pre>&lt;input _ngcontent-ng-c2910779964=&quot;&quot; type=&quot;checkbox&quot; class=&quot;mr-2 cursor-pointer&quot;&gt;</pre></li><li><code>.gap-3.relative[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; .items-center.flex[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-text-input &gt; .gn-ui-text-input.ng-untouched.ng-pristine</code><pre>&lt;input class=&quot;gn-ui-text-input ng-untouched ng-pristine ng-valid&quot; type=&quot;text&quot; placeholder=&quot;&quot; aria-label=&quot;&quot;&gt;</pre></li><li><code>.rounded-lg.bg-white[_ngcontent-ng-c2910779964=&quot;&quot;] &gt; gn-ui-copy-text-button &gt; .flex &gt; .bg-gray-200.rounded-l-md[readonly=&quot;&quot;]</code><pre>&lt;input type=&quot;text&quot; readonly=&quot;&quot; class=&quot;grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 truncate ng-star-inserted&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>.markdown-body &gt; ul &gt; li:nth-child(1) ; gn-ui-max-lines[data-test=&quot;metadata-info-abstract&quot;] &gt; .pt-2\.5.text-primary[data-cy=&quot;readMoreButton&quot;] ; .mt-6.mb-3.text-black ; gn-ui-keyword-badge:nth-child(21) &gt; gn-ui-badge &gt; .gn-ui-badge-clickable[type=&quot;button&quot;] &gt; span ; gn-ui-keyword-badge:nth-child(22) &gt; gn-ui-badge &gt; .gn-ui-badge-clickable[type=&quot;button&quot;] &gt; span</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">fiche de la BD TOPO</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2Fembed%3Fc%3D6.175488950612303%2C49.12323644172895%26l%3DORTHOIMAGERY.ORTHOPHOTOS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%2CCADASTRALPARCELS.PARCELLAIRE_EXPRESS%24GEOPORTAIL%3AOGC%3AWMTS(2%3B1%3B1%3B0)%26permalinkShare%3Dyes%26z%3D17%23parcours%3A5%20%C2%B7%20Carte%20int%C3%A9gr%C3%A9e%20(embed)%20%E2%80%94%20orthophotos%20et%20parcellaire">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2Fembed%3Fc%3D6.175488950612303%2C49.12323644172895%26l%3DORTHOIMAGERY.ORTHOPHOTOS%24GEOPORTAIL%3AOGC%3AWMTS(1%3B1%3B1%3B0)%2CCADASTRALPARCELS.PARCELLAIRE_EXPRESS%24GEOPORTAIL%3AOGC%3AWMTS(2%3B1%3B1%3B0)%26permalinkShare%3Dyes%26z%3D17%23parcours%3A5%20%C2%B7%20Carte%20int%C3%A9gr%C3%A9e%20(embed)%20%E2%80%94%20orthophotos%20et%20parcellaire">Parcours « 5 · Carte intégrée (embed) — orthophotos et parcellaire » — https://cartes.gouv.fr/explorer-les-cartes/embed?c=6.175488950612303,49.12323644172895&amp;l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&amp;permalinkShare=yes&amp;z=17</h2>
+      <p>0 règle(s) en échec — 26 règle(s) conformes — 2 à vérifier manuellement.</p>
+      <p class="interactions">Étapes : 1. attendre « .ol-layers-fully-loaded » → 2. analyser (carte intégrée chargée). Seuls les défauts absents de l'état initial de la page sont rapportés ici.</p>
+      <p class="interactions">Scénarios d'interaction : 0 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés.</p>
+      <p><strong>Aucune violation détectée.</strong></p>
+      
+    </section>
+
+</body>
+</html>

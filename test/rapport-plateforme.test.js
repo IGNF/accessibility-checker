@@ -16,7 +16,7 @@ const violation = (nodes, options = {}) => ({
 const page = (chemin, violations, resolvedUrl) => ({
   url: `https://exemple.fr/${chemin}`, resolvedUrl, violations, findings: []
 });
-const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }) => {
+const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }, options = {}) => {
   const dossier = mkdtempSync(join(tmpdir(), 'rgaa-synthese-'));
   t.after(() => rmSync(dossier, { recursive: true, force: true }));
   const rapport = {
@@ -25,7 +25,8 @@ const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }) => {
     totals: {
       violationsBySeverity: { critical: 0, serious: 0, moderate: 0, minor: 0 },
       findings: 0
-    }
+    },
+    ...options
   };
   for (const p of pages) {
     for (const v of p.violations) rapport.totals.violationsBySeverity[v.impact] += v.nodeCount;
@@ -160,6 +161,38 @@ test('la couverture distingue échec, absence de détection, revue manuelle et c
     page('a', [violation([noeud('#titre')])])
   ], { auto: ['9.2'], review: [] });
   assert.match(horsCouverture.html, /aria-label="9\.1[^"]+: Non-conformité établie"/);
+});
+
+test('la revue en tête associe chaque cible à sa destination et sépare les analyses à reprendre', (t) => {
+  const signalement = (target) => ({
+    criterion: '3.2', source: 'axe', message: 'Contraste à confirmer', target, state: 'après ouverture du panneau'
+  });
+  const { html } = generer(t, [
+    { ...page('a', [violation([noeud('#titre-a-corriger')])]), findings: [signalement('#premiere-cible')] },
+    { ...page('b', []), findings: [signalement('#deuxieme-cible')], interactions: { aborted: 'navigation imprévue' } }
+  ], undefined, { errors: [{ url: 'https://exemple.fr/espace', parcours: 'Connexion', error: 'parcours interrompu' }] });
+  const review = html.slice(html.indexOf('<h2 id="s1">'), html.indexOf('<h2 id="s2">'));
+  assert.match(review, /À vérifier manuellement/);
+  assert.match(review, /2 contextes à vérifier/);
+  assert.match(review, /https:\/\/exemple\.fr\/a<\/code> · après ouverture du panneau<br><code class="sel">#premiere-cible/);
+  assert.match(review, /https:\/\/exemple\.fr\/b<\/code> · après ouverture du panneau<br><code class="sel">#deuxieme-cible/);
+  assert.match(review, /parcours « Connexion » — parcours interrompu/);
+  assert.match(review, /interactions interrompues : navigation imprévue/);
+  assert.match(review, /Contrôles à compléter même sans signalement/);
+  assert.doesNotMatch(review, /#titre-a-corriger/);
+  assert.match(html, /de critères sans violation automatique détectée/);
+});
+
+test('la revue IA conserve les messages distincts pour une même cible', (t) => {
+  const { html } = generer(t, [{
+    ...page('a', []),
+    findings: ['Titre générique', 'Titre portant un nom de produit erroné'].map((message) => ({
+      source: 'ia', criterion: '8.6', target: 'title', confidence: 0.9, message
+    }))
+  }], undefined, { config: { ai: true } });
+  assert.match(html, /2 constats distincts parmi 2 observations retenues/);
+  assert.match(html, /Titre générique/);
+  assert.match(html, /Titre portant un nom de produit erroné/);
 });
 
 test('protège les cellules CSV contre l’interprétation comme formule de tableur', (t) => {

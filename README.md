@@ -314,6 +314,7 @@ prioritaires avec captures d'écran, pages, parcours, signalements, couverture, 
 avec un plan d’actions CSV :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
+La première rubrique, « À vérifier manuellement », sépare les analyses interrompues à reprendre, les signalements à confirmer (destination, cible et état ou parcours) et les contrôles à compléter même sans signalement. Les anomalies automatiques documentées restent dans les rubriques de correction ; le score en tête mesure l’absence de violation détectée, pas la conformité RGAA.
 Dans les fiches prioritaires, chaque règle n’affiche son intitulé qu’une fois, suivi des éléments fautifs (trois visibles, les suivants repliés dans le HTML, dépliés dans le PDF). L’annexe résume chaque destination par critère et règle, avec un lien vers la fiche, sans répéter les intitulés.
 Chaque constat est illustré par une capture représentative au plus ; pour le contraste, les éléments de même mesure et de même seuil partagent une illustration.
 Dans « Autres anomalies », les constats de même règle, sévérité et intitulé partagent une ligne de synthèse avec les totaux ; les éléments, états et pages restent détaillés dans un tableau repliable (déplié dans le PDF). Les débordements horizontaux sont regroupés sous un seul intitulé, leurs différentes mesures étant conservées dans ce tableau.

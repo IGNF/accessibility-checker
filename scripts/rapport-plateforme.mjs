@@ -314,7 +314,7 @@ const topPages = [
 ].sort((a, b) => b.total - a.total).slice(0, 8).filter((x) => x.total);
 const maxPage = Math.max(1, ...topPages.map((x) => x.total));
 
-const findings = d.pages.flatMap((p) => p.findings.map((f) => ({ ...f, page: label(p), url: p.url, destination: destination(p) })));
+const findings = d.pages.flatMap((p) => p.findings.map((f) => ({ ...f, parcours: p.parcours, destination: destination(p) })));
 const heur = findings.filter((f) => f.source !== 'ia');
 const ia = findings.filter((f) => f.source === 'ia');
 const iaRetenus = ia.filter((f) => typeof f.confidence === 'number' && f.confidence >= SEUIL_IA);
@@ -325,12 +325,9 @@ const construireGroupesFindings = (liste, cle) => {
   const groupes = new Map();
   for (const finding of liste) {
     const key = JSON.stringify(cle(finding));
-    const groupe = groupes.get(key) ?? { observations: 0, sources: new Map(), cibles: new Set(), messages: new Map(), confiance: 0 };
-    groupe.observations += 1;
-    groupe.cibles.add(finding.target);
-    const source = groupe.sources.get(finding.url) ?? { page: finding.page, url: finding.url, destination: finding.destination, count: 0 };
-    source.count += 1;
-    groupe.sources.set(finding.url, source);
+    const groupe = groupes.get(key) ?? { contextes: new Map(), messages: new Map(), confiance: 0 };
+    const contexte = [finding.destination, finding.parcours, finding.state, finding.target];
+    groupe.contextes.set(JSON.stringify(contexte), contexte);
     const message = groupe.messages.get(finding.message) ?? { message: finding.message, count: 0, confiance: finding.confidence ?? 0 };
     message.count += 1;
     message.confiance = Math.max(message.confiance, finding.confidence ?? 0);
@@ -345,7 +342,7 @@ const groupesHeuristiques = construireGroupesFindings(heur, (f) => [
   f.source, f.criterion, f.state ?? '', normaliserMessage(f.message)
 ]);
 const groupesIA = construireGroupesFindings(iaRetenus, (f) => [
-  f.source, f.criterion, normaliserId(f.target)
+  f.source, f.criterion, normaliserId(f.target), normaliserMessage(f.message)
 ]);
 const groupeParCritere = (list) => {
   const groupes = new Map();
@@ -543,13 +540,6 @@ const htmlParcours = parcours.map((pc) => {
 </article>`;
 }).join('');
 
-const groupesHeurParCritere = new Map(heurParCritere);
-const groupesIaParCritere = new Map(iaParCritere);
-const repartitionHtml = (sources) => {
-  const { parDestination } = statsSources(sources);
-  const lignes = [...parDestination].map(([url, stats]) => `<li><code>${esc(short(url))}</code> (${stats.count})</li>`).join('');
-  return parDestination.size > 1 ? `<details><summary>Répartition sur ${parDestination.size} destinations</summary><ul class="liste">${lignes}</ul></details>` : '';
-};
 const constatsPourCritere = (c) => [...parCritere[c].constats.values()];
 const constatsTries = criteresTries;
 const constatsCommuns = constatsTries.flatMap((c) => constatsPourCritere(c))
@@ -572,22 +562,32 @@ const htmlCommuns = constatsCommuns.length
   }).join('')}</ul>`
   : '<p class="ok">Aucun constat automatique identique n’a été relevé sur plusieurs destinations.</p>';
 
-const htmlHeur = heurParCritere.map(([c, groupes]) => `<tr><td><b>${esc(c)}</b><br><small>${esc(theme(c))}</small></td><td>${esc(INTITULES[c] ?? '')}</td><td class="n">${groupes.length}</td><td>${groupes.map((g) => {
-  const stats = statsSources(g.sources);
-  const messages = [...g.messages.values()];
-  const msg = messages.sort((a, b) => b.count - a.count)[0].message;
-  const cibles = [...g.cibles];
-  return `<article class="finding"><p>${esc(msg)} <b>(${stats.observations} constat(s), ${stats.parDestination.size} destination(s))</b></p>${cibles.length > 1 ? `<details><summary>${cibles.length} cibles concernées</summary><ul class="liste">${cibles.slice(0, 20).map((x) => `<li><code>${esc(x)}</code></li>`).join('')}${cibles.length > 20 ? `<li>… ${cibles.length - 20} autres</li>` : ''}</ul></details>` : cibles.length ? `<code class="sel">${esc(cibles[0])}</code>` : ''}${detailsSources(g.sources)}${repartitionHtml(g.sources)}</article>`;
-}).join('')}</td></tr>`).join('');
-
 const jauge = (c) => `<span class="jauge" title="confiance ${Math.round(c * 100)} %"><i style="width:${Math.round(c * 100)}%"></i></span> ${Math.round(c * 100)} %`;
-const htmlIA = iaParCritere.map(([c, groupes]) => `<tr><td><b>${esc(c)}</b><br><small>${esc(theme(c))}</small></td><td>${esc(INTITULES[c] ?? '')}</td><td class="n">${groupes.length}</td><td>${groupes.sort((a, b) => b.confiance - a.confiance).slice(0, 4).map((g) => {
-  const stats = statsSources(g.sources);
-  const exemple = g.exemple;
-  const messages = [...g.messages.values()];
-  const cible = [...g.cibles][0];
-  return `<article class="finding"><p>${jauge(g.confiance)} <b>${esc(cible)}</b> — ${esc(resume(exemple.message).slice(0, 240))}${exemple.message.length > 240 ? '…' : ''}</p><small>${stats.observations} observation(s) sur ${stats.parDestination.size} destination(s)${messages.length > 1 ? ` · ${messages.length} formulations IA (détails bruts conservés dans le JSON)` : ''}</small>${detailsSources(g.sources)}${repartitionHtml(g.sources)}</article>`;
-}).join('')}${groupes.length > 4 ? `<details><summary>${groupes.length - 4} autre(s) constat(s) distinct(s)</summary>${groupes.slice(4).map((g) => `<p><b>${esc([...g.cibles][0] ?? '')}</b> — ${esc(resume(g.exemple.message).slice(0, 200))} <small>(${statsSources(g.sources).parDestination.size} destination(s))</small></p>`).join('')}</details>` : ''}</td></tr>`).join('');
+const contexteHtml = ([url, parcours, etat, cible]) =>
+  `<code class="url-revue">${esc(url)}</code>${parcours ? ` · parcours « ${esc(parcours)} »` : ''} · ${esc(etat || (parcours ? 'voir les étapes du parcours' : 'état initial'))}${cible ? `<br><code class="sel">${esc(cible)}</code>` : ''}`;
+const signalementHtml = (g, ia) => {
+  const contextes = [...g.contextes.values()];
+  const message = ia ? g.exemple.message : [...g.messages.values()].sort((a, b) => b.count - a.count)[0].message;
+  return `<article class="finding"><p>${ia ? `${jauge(g.confiance)} — ` : ''}${esc(resume(message))}</p>${
+    contextes.length === 1 ? `<p>${contexteHtml(contextes[0])}</p>` :
+      `<details><summary>${contextes.length} contextes à vérifier</summary><ul class="liste">${contextes.map((c) => `<li>${contexteHtml(c)}</li>`).join('')}</ul></details>`
+  }</article>`;
+};
+const lignesRevue = (parCritere, ia = false) => parCritere.map(([c, groupes]) => {
+  const tries = ia ? [...groupes].sort((a, b) => b.confiance - a.confiance) : groupes;
+  const visibles = ia ? tries.slice(0, 4) : tries;
+  const autres = tries.slice(visibles.length);
+  return `<tr><td><b>${esc(c)}</b><br><small>${esc(theme(c))}</small></td><td>${esc(INTITULES[c] ?? '')}</td><td class="n">${groupes.length}</td><td>${visibles.map((g) => signalementHtml(g, ia)).join('')}${autres.length ? `<details><summary>${autres.length} autre(s) constat(s) distinct(s)</summary>${autres.map((g) => signalementHtml(g, ia)).join('')}</details>` : ''}</td></tr>`;
+}).join('');
+const tableauRevue = (groupes, ia) =>
+  `<table><thead><tr><th>Critère</th><th>Intitulé</th><th>Constats distincts</th><th>Quoi vérifier et où</th></tr></thead><tbody>${lignesRevue(groupes, ia) || '<tr><td colspan="4">Aucun signalement</td></tr>'}</tbody></table>`;
+const analysesIncompletes = [
+  ...(d.errors ?? []),
+  ...pages.filter((p) => p.interactions?.aborted).map((p) => ({
+    url: p.url, error: `interactions interrompues : ${p.interactions.aborted}`
+  }))
+];
+const criteresSansTest = Object.keys(INTITULES).filter((c) => !testes.includes(c)).sort(numSort);
 
 const htmlAnnexe = destinationsUniques.map(({ url, sources }, index) => {
   const stats = statsDestination(sources);
@@ -611,7 +611,7 @@ const htmlAnnexe = destinationsUniques.map(({ url, sources }, index) => {
     ${sources.length > 1 ? `<p><b>URL d’origine :</b> ${sourcePages} (une destination commune, résultats dédupliqués)</p>` : ''}
     <p>${uniqueIssues.length} constat(s) de violation distinct(s), résumés par règle ; l’intitulé, les éléments et les captures figurent dans la fiche du critère.</p>
     ${lignes ? `<table><thead><tr><th>Critère</th><th>Sévérité</th><th>Règle</th><th>Occurrences</th><th>Éléments</th><th>Détail</th></tr></thead><tbody>${lignes}</tbody></table>` : '<p class="ok">Aucune violation sur cette destination.</p>'}
-    <p>${stats.findings.length} signalement(s) « à vérifier » distinct(s) ; les constats communs sont regroupés dans la section précédente.</p>
+    <p>${stats.findings.length} signalement(s) « à vérifier » distinct(s) ; voir la rubrique « À vérifier manuellement ».</p>
   </details>`;
 }).join('');
 
@@ -662,7 +662,21 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> Le taux porte sur les ${testes.length} critères RGAA qu’un test automatique peut trancher objectivement (sur 106) ; il n’est pas le taux officiel d’un audit, qui exige l’évaluation manuelle de tous les critères applicables. Les <b>violations</b> prouvent un échec ; les <b>signalements « à vérifier »</b> (heuristiques, IA, parcours) demandent une confirmation humaine et ne bloquent pas l’intégration continue. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après ouverture d’un menu, d’un panneau ou d’une modale, ou après une action d’un parcours. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent un même problème répété et les pages redirigées vers une destination identique.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques. Les défauts identiques répétés sur plusieurs pages sont illustrés ensemble.` : ''}</div>
+<div class="note"><b>Comment lire ce rapport.</b> La rubrique « À vérifier manuellement » est le point de départ de la revue. Les anomalies automatiques documentées sont à transmettre pour correction, sans refaire le même test pour établir le constat, sous réserve qu’il soit dans le périmètre de l’audit. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
+
+${S('À vérifier manuellement')}
+<p>Confirmer ou écarter les signalements ci-dessous dans le contexte indiqué. Un signalement n’est pas une non-conformité établie.</p>
+${analysesIncompletes.length ? `<h3>Analyses à reprendre</h3><ul class="liste">${analysesIncompletes.map((e) => `<li><code class="url-revue">${esc(e.url)}</code>${e.parcours ? ` · parcours « ${esc(e.parcours)} »` : ''} — ${esc(e.error)}</li>`).join('')}</ul>` : ''}
+<h3>Heuristiques et règles axe non concluantes <small>(${groupesHeuristiques.length} constats distincts, ${heur.length} observations)</small></h3>
+${tableauRevue(heurParCritere)}
+${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distincts parmi ${iaRetenus.length} observations retenues sur ${ia.length}, confiance ≥ ${Math.round(SEUIL_IA * 100)} %)</small></h3>
+<p>Modèle : ${esc(u?.model ?? 'IA')}${u ? ` · ${u.calls} appel(s)${u.estimatedCostUsd != null ? `, coût ≈ ${u.estimatedCostUsd.toFixed(2)} $` : ''}` : ''}. La confiance est déclarée par le modèle, pas une probabilité validée. Les signalements non retenus restent dans le <a href="rgaa-report.json">rapport JSON</a> ; leur absence ici ne vaut pas validation.</p>
+${tableauRevue(iaParCritere, true)}` : ''}
+${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}${f.target ? ` <code class="sel">${esc(f.target)}</code>` : ''}</li>`).join('')}</ul>` : ''}
+<h3>Contrôles à compléter même sans signalement</h3>
+<p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
+${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
+
 ${S('Vue d’ensemble')}
 <div class="grid2">
   <div>
@@ -701,14 +715,6 @@ ${parcours.length ? `${S('Parcours')}
 <p>Un parcours rejoue des actions (recherche, soumission d’un formulaire…) puis analyse l’état obtenu ; seuls les défauts absents de l’état initial sont rapportés. Les vérifications d’état portent sur le contrôle de saisie (11.10), le focus (12.8), le titre de page (8.6) et les messages de statut (7.5).</p>
 ${htmlParcours}` : ''}
 
-${S('À vérifier manuellement')}
-<h3>Heuristiques et règles axe non concluantes <small>(${groupesHeuristiques.length} constats distincts, ${heur.length} observations)</small></h3>
-<table><thead><tr><th>Critère</th><th>Intitulé</th><th>Constats distincts</th><th>Constats regroupés</th></tr></thead><tbody>${htmlHeur || '<tr><td colspan="4">Aucun</td></tr>'}</tbody></table>
-${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distincts parmi ${iaRetenus.length} observations retenues sur ${ia.length}, confiance ≥ ${Math.round(SEUIL_IA * 100)} %)</small></h3>
-<p class="legende">Produits par le modèle ${esc(u?.model ?? 'IA')} sur les critères de jugement (pertinence des alternatives, intitulés, titres…). La confiance est auto-déclarée par le modèle : utile pour prioriser, pas une probabilité calibrée.${u ? ` ${u.calls} appel(s)${u.estimatedCostUsd != null ? `, coût ≈ ${u.estimatedCostUsd.toFixed(2)} $` : ''}.` : ''}</p>
-<table><thead><tr><th>Critère</th><th>Intitulé</th><th>Nb</th><th>Signalements les plus sûrs</th></tr></thead><tbody>${htmlIA || '<tr><td colspan="4">Aucun</td></tr>'}</tbody></table>` : ''}
-${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}</li>`).join('')}</ul>` : ''}
-
 ${S('Couverture des 106 critères RGAA')}
 <p>Chaque critère porte un statut lié aux contrôles exécutés. <b>« Aucune erreur automatique détectée » ne signifie pas « conforme »</b> : les contrôles ne couvrent qu’une partie des tests RGAA.</p>
 <p class="legende"><i class="t-echec"></i>Non-conformité établie : ${etatsCriteres.echec ?? 0} <i class="t-review"></i>À vérifier manuellement : ${etatsCriteres.review ?? 0} <i class="t-ok"></i>Aucune erreur automatique détectée : ${etatsCriteres['sans-echec'] ?? 0} <i class="t-hors"></i>Non couvert par ces contrôles : ${etatsCriteres['non-couvert'] ?? 0}</p>
@@ -739,6 +745,7 @@ h3{font-size:1.05rem;margin:1.4rem 0 .5rem} h3 small{color:var(--gris);font-weig
 .state{background:#fef3e0;color:#7a4d00;border-radius:4px;padding:0 .4rem;font-size:.8em;white-space:nowrap}
 .mini{display:inline-block;background:#e8edff;color:var(--bleu);border-radius:4px;padding:0 .35rem;font-size:.8rem;font-weight:600}
 code{background:#f0f0f0;border-radius:3px;padding:0 .25rem;font-size:.85em} code.sel{color:var(--bleu);display:block;margin:.3rem 0 .1rem;word-break:break-all} code.page{background:#eef;color:#333;font-size:.78em}
+.url-revue{overflow-wrap:anywhere}
 pre{white-space:pre-wrap;word-break:break-all;background:#f7f7f7;border:1px solid #e5e5e5;border-radius:4px;padding:.35rem .5rem;font-size:.74rem;margin:.15rem 0 .3rem}
 .fiche{border:1px solid #ddd;border-left:6px solid #929292;border-radius:8px;padding:.8rem 1rem .6rem;margin:.9rem 0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)} .fiche-critical{border-left-color:#ce0500} .fiche-serious{border-left-color:#e4794a} .fiche-moderate{border-left-color:#716043} .fiche-parcours{border-left-color:var(--bleu)}
 .fiche header{display:flex;gap:.9rem;align-items:flex-start} .fiche .num{background:var(--bleu);color:#fff;font-weight:700;border-radius:6px;padding:.25rem .5rem;font-size:1rem;min-width:3.2rem;text-align:center;flex:none} .fiche h3{margin:0;font-size:1rem} .fiche .meta{margin:.15rem 0 0;font-size:.85rem;color:#444}
@@ -784,7 +791,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
     <p>${pages.length} URL demandées · ${destinationsUniques.length} destinations analysées${pagesConnectees.length ? ` · ${pagesConnectees.length} URL de l’espace connecté` : ''}${parcours.length ? ` · ${parcours.length} parcours` : ''} · axe-core, vérifications RGAA, scénarios d’interaction${d.config.ai ? ', tier IA' : ''}${pagesConnectees.length ? ', session SSO' : ''}</p>
     <p><a href="${esc(origine)}">${esc(origine)}</a></p>
   </div>
-  <div class="taux"><b>${taux} %</b><span>de conformité sur les ${testes.length} critères testables automatiquement<br>(${testes.length - critEchec.size} sans violation)</span></div>
+  <div class="taux"><b>${testes.length ? `${taux} %` : '—'}</b><span>de critères sans violation automatique détectée<br>(${testes.length - critEchec.size} sur ${testes.length} couverts automatiquement)</span></div>
 </div></div>
 <main>
 <nav class="sommaire">${sommaire.join('')}</nav>

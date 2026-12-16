@@ -1,0 +1,2490 @@
+{
+  "tool": "rgaa-ci",
+  "referential": "RGAA 4.1 (critères automatisables via axe-core/Cypress)",
+  "date": "2026-12-11T15:52:22.892Z",
+  "config": {
+    "failOn": "serious",
+    "maxViolations": 0,
+    "failOnNew": false,
+    "viewport": "390x844",
+    "ignoreRules": [],
+    "interactions": true,
+    "dismissConsent": true,
+    "captures": 25,
+    "ai": false
+  },
+  "coverage": {
+    "auto": [
+      "1.1",
+      "2.1",
+      "3.1",
+      "3.2",
+      "4.3",
+      "5.7",
+      "6.2",
+      "7.1",
+      "7.3",
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5",
+      "8.8",
+      "8.9",
+      "9.1",
+      "9.2",
+      "9.3",
+      "10.4",
+      "10.11",
+      "10.12",
+      "11.1",
+      "11.6",
+      "11.13",
+      "12.6",
+      "13.1",
+      "13.8"
+    ],
+    "review": [
+      "1.9",
+      "2.2",
+      "3.3",
+      "4.1",
+      "4.10",
+      "5.4",
+      "7.5",
+      "8.6",
+      "10.5",
+      "10.6",
+      "10.7",
+      "11.2",
+      "11.10",
+      "12.1",
+      "12.2",
+      "12.7",
+      "12.8",
+      "12.9",
+      "13.3",
+      "13.9"
+    ],
+    "total": 106
+  },
+  "totals": {
+    "pages": 0,
+    "parcours": 12,
+    "pageErrors": 0,
+    "violationsBySeverity": {
+      "critical": 105,
+      "serious": 46,
+      "moderate": 20,
+      "minor": 1
+    },
+    "violationsAboveThreshold": 151,
+    "findings": 10
+  },
+  "aiUsage": null,
+  "pages": [
+    {
+      "url": "https://cartes.gouv.fr/aide/fr/nous-ecrire/",
+      "parcours": "Contact — soumission du formulaire vide",
+      "etapes": [
+        "1. cliquer « button[title='Envoyer la demande de contact'] »",
+        "2. attendre « [role='alert'], .fr-error-text, .fr-message--error »",
+        "3. analyser (après soumission du formulaire de contact vide)"
+      ],
+      "timestamp": "2026-12-11T15:50:48.245Z",
+      "passesCount": 37,
+      "incompleteCount": 1,
+      "violations": [],
+      "findings": [
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": ".fr-badge ; .fr-notice__link ; .fr-breadcrumb__button ; p:nth-child(1) > a[href$=\"fr/\"] ; label[for=\"input-mail\"]",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "après soumission du formulaire de contact vide"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/aide/fr/nous-ecrire/",
+      "parcours": "Contact — adresse courriel invalide",
+      "etapes": [
+        "1. saisir dans « #input-mail »",
+        "2. cliquer « button[title='Envoyer la demande de contact'] »",
+        "3. attendre « [role='alert'], .fr-error-text, .fr-message--error »",
+        "4. analyser (après saisie d'une adresse invalide)"
+      ],
+      "timestamp": "2026-12-11T15:50:52.729Z",
+      "passesCount": 37,
+      "incompleteCount": 1,
+      "violations": [],
+      "findings": [
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": ".fr-badge ; .fr-notice__link ; .fr-breadcrumb__button ; p:nth-child(1) > a[href$=\"fr/\"] ; label[for=\"input-mail\"]",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "après saisie d'une adresse invalide"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/rechercher-une-donnee/search",
+      "parcours": "Recherche de données — résultats filtrés",
+      "etapes": [
+        "1. saisir dans « input[type='search'], input[type='text'] »",
+        "2. attendre « .record-card__title »",
+        "3. analyser (après recherche « cadastre »)"
+      ],
+      "timestamp": "2026-12-11T15:50:55.924Z",
+      "passesCount": 37,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "rule": "button-name",
+          "impact": "critical",
+          "description": "Vérifier que les boutons ont un texte perceptible",
+          "help": "Les boutons doivent avoir un texte perceptible",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "7.1"
+          ],
+          "rgaaTheme": "Scripts",
+          "nodes": [
+            {
+              "target": ".-translate-y-1\\/2",
+              "html": "<button type=\"button\" class=\"-translate-y-1/2 absolute border gn-ui-btn-primary h-8 right-[calc(var(--icon-width)+0.25*var(--icon-width))] rounded-lg top-1/2 w-8\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/001-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": ".border-gray-300",
+              "html": "<button type=\"button\" class=\"absolute border-0 border-gray-300 border-l-[1px] focus:text-primary-darkest gn-ui-btn-light hover:border-gray-500 hover:text-primary-darkest inset-y-[--icon-padding] right-[--icon-padding] text-primary\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/002-button-name.png",
+                "width": 200,
+                "height": 116
+              }
+            }
+          ],
+          "nodeCount": 2,
+          "state": "après recherche « cadastre »"
+        },
+        {
+          "rule": "heading-order",
+          "impact": "moderate",
+          "description": "Vérifier que la hiérarchie des niveaux de titre est sémantiquement correcte",
+          "help": "Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "a[href$=\"IGNF_ADMIN-EXPRESS\"] > .pt-1.grow[_ngcontent-ng-c4165618154=\"\"] > .h-full.flex-col.gap-2 > h4",
+              "html": "<h4 _ngcontent-ng-c4165618154=\"\" data-cy=\"recordTitle\" class=\"record-card__title\" title=\"ADMIN EXPRESS, ADMIN EXPRESS COG, ADMIN EXPRESS COG CARTO, ADMIN EXPRESS COG CARTO PE, ADMIN EXPRESS COG CARTO PLUS PE\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Hiérarchie entre les titres invalide",
+              "capture": {
+                "file": "captures/003-heading-order.png",
+                "width": 343,
+                "height": 120
+              }
+            }
+          ],
+          "nodeCount": 1,
+          "state": "après recherche « cadastre »"
+        },
+        {
+          "rule": "region",
+          "impact": "moderate",
+          "description": "Vérifier que tout le contenu est localisé dans une région",
+          "help": "Le contenu doit être localisé dans une région",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "12.6"
+          ],
+          "rgaaTheme": "Navigation",
+          "nodes": [
+            {
+              "target": "#mat-option-0 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> cadastre_pncal <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/004-region.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-1 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> Cadastre hybride 2026 Lunel <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/005-region.png",
+                "width": 266,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-2 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> ENR - Cadastres solaires locaux <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/006-region.png",
+                "width": 293,
+                "height": 97
+              }
+            },
+            {
+              "target": "#mat-option-3 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> BD PARCELLAIRE® <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/007-region.png",
+                "width": 204,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-4 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> ERM <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/008-region.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-5 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> Données de projet DEB <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/009-region.png",
+                "width": 227,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-6 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> Parcellaire Express (PCI) <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/010-region.png",
+                "width": 241,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-7 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> MNS Correl <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/011-region.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-8 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> EBM <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/012-region.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-9 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> BAN PLUS <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/013-region.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "#mat-option-10 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> Les sols dominants de France métropolitaine – Carte harmonisée <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/014-region.png",
+                "width": 293,
+                "height": 120
+              }
+            },
+            {
+              "target": "#mat-option-11 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> Beta - Zones à débroussailler autour des infrastructures bâties et selon les zonages d’urbanisme <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/015-region.png",
+                "width": 293,
+                "height": 145
+              }
+            },
+            {
+              "target": "#mat-option-12 > .mdc-list-item__primary-text",
+              "html": "<span class=\"mdc-list-item__primary-text\"><!----> ADRESSE-PREMIUM <!----></span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA",
+              "capture": {
+                "file": "captures/016-region.png",
+                "width": 212,
+                "height": 81
+              }
+            }
+          ],
+          "nodeCount": 13,
+          "state": "après recherche « cadastre »"
+        }
+      ],
+      "findings": [
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": ".mr-4 ; .opacity-80 ; .pt-0\\.5 ; div[title=\"record.kind.all\"] ; .gn-ui-btn-outline.rounded-md.border-gray-400 > .items-center.gap-2[title=\"donnée\"]",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "après recherche « cadastre »"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=6.175488950612303,49.12323644172895&l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&permalink=yes&z=17",
+      "parcours": "Explorer les cartes — orthophotos et parcellaire (permalien)",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. analyser (carte chargée avec orthophotos et parcellaire (zoom 17))"
+      ],
+      "timestamp": "2026-12-11T15:51:07.316Z",
+      "passesCount": 35,
+      "incompleteCount": 2,
+      "violations": [],
+      "findings": [],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&l=TRANSPORTS.DRONES.RESTRICTIONS$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=9",
+      "parcours": "1 · Permalien — restrictions drones",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. analyser (carte chargée avec les restrictions drones)"
+      ],
+      "timestamp": "2026-12-11T15:51:12.322Z",
+      "passesCount": 35,
+      "incompleteCount": 2,
+      "violations": [],
+      "findings": [],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/?c=2.35,48.85&l=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=12",
+      "parcours": "1 · Permalien — SCAN25 touristique",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. analyser (carte chargée avec le SCAN25 touristique)"
+      ],
+      "timestamp": "2026-12-11T15:51:16.295Z",
+      "passesCount": 35,
+      "incompleteCount": 2,
+      "violations": [],
+      "findings": [],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/",
+      "parcours": "2 · Explorer — outil de mesure de distance",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. cliquer « button[title='Fermer la fenêtre modale'] »",
+        "3. cliquer « button[id^='GPshowMeasureLengthPicto'] »",
+        "4. attendre « button[id^='GPshowMeasureLengthPicto'][aria-pressed='true'] »",
+        "5. analyser (après ouverture de l'outil « Mesurer une distance »)"
+      ],
+      "timestamp": "2026-12-11T15:51:19.851Z",
+      "passesCount": 35,
+      "incompleteCount": 3,
+      "violations": [
+        {
+          "rule": "page-has-heading-one",
+          "impact": "moderate",
+          "description": "Vérifier que la page, ou au moins une de ses iframes, contient un titre de niveau 1",
+          "help": "La page doit contenir un titre de niveau 1",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "html",
+              "html": "<html lang=\"fr\" data-fr-theme=\"light\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La page doit avoir un titre de niveau un"
+            }
+          ],
+          "nodeCount": 1,
+          "state": "après ouverture de l'outil « Mesurer une distance »"
+        },
+        {
+          "rule": "rgaa-duplicate-id",
+          "impact": "moderate",
+          "description": "Chaque valeur d’attribut id doit être unique dans la page (RGAA 8.2)",
+          "help": "Valeur d’attribut id utilisée plusieurs fois",
+          "helpUrl": "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#8.2",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "input#GPopacityValueDiv_ID_1-2",
+              "html": "<input id=\"GPopacityValueDiv_ID_1-2\" type=\"range\" aria-label=\"Opacité\">",
+              "failureSummary": "La valeur id=\"GPopacityValueDiv_ID_1-2\" est utilisée 2 fois."
+            },
+            {
+              "target": "div#GPopacityValueDiv_ID_1-2",
+              "html": "<div id=\"GPopacityValueDiv_ID_1-2\" class=\"GPlayerOpacityValue\"><span id=\"GPopacityValue_ID_1-2\" class=\"gpf-range__output fr-range__output gpf-visible\">100%</span></div>",
+              "failureSummary": "La valeur id=\"GPopacityValueDiv_ID_1-2\" est utilisée 2 fois."
+            }
+          ],
+          "nodeCount": 2,
+          "state": "après ouverture de l'outil « Mesurer une distance »"
+        }
+      ],
+      "findings": [],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/",
+      "parcours": "2 · Explorer — catalogue de cartes",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. cliquer « button[title='Fermer la fenêtre modale'] »",
+        "3. cliquer « button[id^='GPshowCatalogPicto'] »",
+        "4. attendre « button[id^='GPshowCatalogPicto'][aria-pressed='true'] »",
+        "5. analyser (après ouverture du catalogue de cartes)",
+        "6. cliquer « button[id^='tabbutton-1_data'] »",
+        "7. attendre « #tabbutton-1_data.GPtabButtonActive »",
+        "8. analyser (onglet « Toutes les cartes » du catalogue)"
+      ],
+      "timestamp": "2026-12-11T15:51:24.198Z",
+      "passesCount": 35,
+      "incompleteCount": 3,
+      "violations": [
+        {
+          "rule": "aria-allowed-attr",
+          "impact": "critical",
+          "description": "Vérifier que les attributs ARIA sont autorisés pour le rôle d’un élément",
+          "help": "Les éléments doivent seulement utiliser les attributs ARIA autorisés",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "#tabbutton-0_base",
+              "html": "<button id=\"tabbutton-0_base\" class=\"GPtabButton GPtabButtonActive fr-tabs__tab\" data-category=\"base\" tabindex=\"0\" role=\"tabbutton\" aria-selected=\"true\" aria-controls=\"tabpanel-0-panel_base\">\n                    Cartes de référence\n                </button>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  L’attribut ARIA n’est pas autorisé : aria-selected=\"true\"",
+              "capture": {
+                "file": "captures/017-aria-allowed-attr.png",
+                "width": 234,
+                "height": 89
+              }
+            },
+            {
+              "target": "#tabbutton-1_data",
+              "html": "<button id=\"tabbutton-1_data\" class=\"GPtabButton fr-tabs__tab\" data-category=\"data\" tabindex=\"-1\" role=\"tabbutton\" aria-selected=\"false\" aria-controls=\"tabpanel-1-panel_data\">\n                    Toutes les cartes\n                </button>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  L’attribut ARIA n’est pas autorisé : aria-selected=\"false\"",
+              "capture": {
+                "file": "captures/018-aria-allowed-attr.png",
+                "width": 209,
+                "height": 89
+              }
+            }
+          ],
+          "nodeCount": 2,
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "rule": "aria-required-children",
+          "impact": "critical",
+          "description": "Vérifier que les éléments avec un rôle ARIA comportent aussi des rôles pour les descendants directs",
+          "help": "Certains rôles ARIA doivent comporter des descendants directs spécifiques",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": ".GPtabsList",
+              "html": "<ul class=\"GPtabsList fr-tabs__list\" role=\"tablist\" aria-label=\"presentation\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  axe n’a pu en déterminer la raison. Il est temps de sortir l’inspecteur d’éléments !",
+              "capture": {
+                "file": "captures/019-aria-required-children.png",
+                "width": 389,
+                "height": 112
+              }
+            }
+          ],
+          "nodeCount": 1,
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "rule": "aria-roles",
+          "impact": "critical",
+          "description": "Vérifier que les éléments avec un attribut role utilisent une valeur valide",
+          "help": "Les rôles ARIA doivent se conformer aux valeurs valides",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "#tabbutton-0_base",
+              "html": "<button id=\"tabbutton-0_base\" class=\"GPtabButton GPtabButtonActive fr-tabs__tab\" data-category=\"base\" tabindex=\"0\" role=\"tabbutton\" aria-selected=\"true\" aria-controls=\"tabpanel-0-panel_base\">\n                    Cartes de référence\n                </button>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : tabbutton",
+              "capture": {
+                "file": "captures/020-aria-roles.png",
+                "width": 234,
+                "height": 89
+              }
+            },
+            {
+              "target": "#tabbutton-1_data",
+              "html": "<button id=\"tabbutton-1_data\" class=\"GPtabButton fr-tabs__tab\" data-category=\"data\" tabindex=\"-1\" role=\"tabbutton\" aria-selected=\"false\" aria-controls=\"tabpanel-1-panel_data\">\n                    Toutes les cartes\n                </button>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : tabbutton",
+              "capture": {
+                "file": "captures/021-aria-roles.png",
+                "width": 209,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Plan IGN\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-WMTS\" title=\"Plan IGN\">\n                            Plan IGN\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/022-aria-roles.png",
+                "width": 251,
+                "height": 81
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-0-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-0-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/023-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Photographies aériennes\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-1_ORTHOIMAGERY.ORTHOPHOTOS-WMTS\" title=\"Photographies aériennes\">\n                            Photographies aériennes\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/024-aria-roles.png",
+                "width": 251,
+                "height": 81
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-1-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-1-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/025-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Carte TOPO 25 (SCAN 25®)\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR-WMTS\" title=\"Carte TOPO 25 (SCAN 25®)\">\n                            Carte TOPO 25 (SCAN 25®)\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/026-aria-roles.png",
+                "width": 251,
+                "height": 97
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-2-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-2-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/027-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Cartes IGN\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS.MAPS-WMTS\" title=\"Cartes IGN\">\n                            Cartes IGN\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/028-aria-roles.png",
+                "width": 251,
+                "height": 81
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-3-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-3-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/029-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Limites administratives\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS.LATEST-WMTS\" title=\"Limites administratives\">\n                            Limites administratives\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/030-aria-roles.png",
+                "width": 251,
+                "height": 81
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-4-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-4-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/031-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "label[title=\"Parcelles cadastrales\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-5_CADASTRALPARCELS.PARCELLAIRE_EXPRESS-WMTS\" title=\"Parcelles cadastrales\">\n                            Parcelles cadastrales\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/032-aria-roles.png",
+                "width": 251,
+                "height": 81
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-5-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-5-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/033-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "#fieldset-base_CADASTRALPARCELS\\.PARCELS-WMTS > .fr-checkbox-group.gpf-flex > .catalog-layer-title-producer > .GPlabelActive.catalog-layer-title[role=\"label-collapse-more-base\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-6_CADASTRALPARCELS.PARCELS-WMTS\" title=\"Parcelles cadastrales 2013-2018\">\n                            Parcelles cadastrales 2013-2018\n                        </label>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/034-aria-roles.png",
+                "width": 251,
+                "height": 97
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-6-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-6-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/035-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "#fieldset-base_CADASTRALPARCELS\\.HISTO\\.2008-2013\\.PARCELS-WMTS > .fr-checkbox-group.gpf-flex > .catalog-layer-title-producer > .GPlabelActive.catalog-layer-title[role=\"label-collapse-more-base\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-7_CADASTRALPARCELS.HISTO.2008-2013.PARCELS-WMTS\" title=\"Parcelles cadastrales 2008-2013\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/036-aria-roles.png",
+                "width": 251,
+                "height": 97
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-7-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-7-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/037-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "#fieldset-base_ORTHOIMAGERY\\.ORTHOPHOTOS\\.1965-1980-WMTS > .fr-checkbox-group.gpf-flex > .catalog-layer-title-producer > .GPlabelActive.catalog-layer-title[role=\"label-collapse-more-base\"]",
+              "html": "<label class=\"GPlabelActive catalog-layer-title fr-label\" role=\"label-collapse-more-base\" aria-controls=\"checkboxes-base-8_ORTHOIMAGERY.ORTHOPHOTOS.1965-1980-WMTS\" title=\"Photographies aériennes 1965-1980\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : label-collapse-more-base",
+              "capture": {
+                "file": "captures/038-aria-roles.png",
+                "width": 251,
+                "height": 97
+              }
+            },
+            {
+              "target": "#catalog-collapse-more-8-base",
+              "html": "<button id=\"catalog-collapse-mor...\" role=\"button-collapse-more...\" class=\"catalog-collapse-sho...\" type=\"button\" title=\"En savoir plus sur l...\" tabindex=\"0\" aria-pressed=\"false\" aria-controls=\"catalog-info-more-8-...\" style=\"position: relative;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : button-collapse-more-base",
+              "capture": {
+                "file": "captures/039-aria-roles.png",
+                "width": 200,
+                "height": 89
+              }
+            }
+          ],
+          "nodeCount": 20,
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "rule": "empty-heading",
+          "impact": "minor",
+          "description": "Vérifier que les niveaux de titre ont un texte perceptible",
+          "help": "Les niveaux de titre ne doivent pas être vides",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-heading?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "h5",
+              "html": "<h5 style=\"margin:unset\"></h5>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title"
+            }
+          ],
+          "nodeCount": 1,
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "rule": "label",
+          "impact": "critical",
+          "description": "Vérifier que chaque élément de formulaire a une étiquette",
+          "help": "Chaque élément de formulaire doit avoir une étiquette",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "11.1"
+          ],
+          "rgaaTheme": "Formulaires",
+          "nodes": [
+            {
+              "target": "#checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS\\.PLANIGNV2-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-0_GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2-WMTS\" type=\"checkbox\" data-layer=\"GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-1_ORTHOIMAGERY\\.ORTHOPHOTOS-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-1_ORTHOIMAGERY.ORTHOPHOTOS-WMTS\" type=\"checkbox\" data-layer=\"ORTHOIMAGERY.ORTHOPHOTOS:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS\\.MAPS\\.SCAN25TOUR-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-2_GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR-WMTS\" type=\"checkbox\" data-layer=\"GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS\\.MAPS-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-3_GEOGRAPHICALGRIDSYSTEMS.MAPS-WMTS\" type=\"checkbox\" data-layer=\"GEOGRAPHICALGRIDSYSTEMS.MAPS:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS\\.LATEST-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-4_LIMITES_ADMINISTRATIVES_EXPRESS.LATEST-WMTS\" type=\"checkbox\" data-layer=\"LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-5_CADASTRALPARCELS\\.PARCELLAIRE_EXPRESS-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-5_CADASTRALPARCELS.PARCELLAIRE_EXPRESS-WMTS\" type=\"checkbox\" data-layer=\"CADASTRALPARCELS.PARCELLAIRE_EXPRESS:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-6_CADASTRALPARCELS\\.PARCELS-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-6_CADASTRALPARCELS.PARCELS-WMTS\" type=\"checkbox\" data-layer=\"CADASTRALPARCELS.PARCELS:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "#checkboxes-base-7_CADASTRALPARCELS\\.HISTO\\.2008-2013\\.PARCELS-WMTS",
+              "html": "<input class=\"fr-input\" name=\"checkboxes-base\" id=\"checkboxes-base-7_CADASTRALPARCELS.HISTO.2008-2013.PARCELS-WMTS\" type=\"checkbox\" data-layer=\"CADASTRALPARCELS.HISTO.2008-2013.PARCELS:WMTS\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            }
+          ],
+          "nodeCount": 8,
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "rule": "aria-roles",
+          "impact": "critical",
+          "description": "Vérifier que les éléments avec un attribut role utilisent une valeur valide",
+          "help": "Les rôles ARIA doivent se conformer aux valeurs valides",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-roles?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "#radio-inline_80900460",
+              "html": "<input type=\"radio\" checked=\"\" id=\"radio-inline_80900460\" data-category=\"80900460\" name=\"radio-inline-data\" role=\"radio-inline-section\" aria-controls=\"tabcontent-80900460\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : radio-inline-section"
+            },
+            {
+              "target": "#radio-inline_548487533",
+              "html": "<input type=\"radio\" id=\"radio-inline_548487533\" data-category=\"548487533\" name=\"radio-inline-data\" role=\"radio-inline-section\" aria-controls=\"tabcontent-548487533\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : radio-inline-section"
+            },
+            {
+              "target": "#tabcontent-80900460",
+              "html": "<div class=\"tabcontent \" data-category=\"data\" role=\"tabpanel-section\" id=\"tabcontent-80900460\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : tabpanel-section",
+              "capture": {
+                "file": "captures/040-aria-roles.png",
+                "width": 389,
+                "height": 843
+              }
+            },
+            {
+              "target": "#section-80900460-62189039 > .fr-accordion__title > .GPcatalogButtonSection.gpf-accordion__btn[role=\"section-collapse-80900460\"]",
+              "html": "<button class=\"GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn\" role=\"section-collapse-80900460\" aria-expanded=\"false\" aria-controls=\"section-accordion-80900460-62189039\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-collapse-80900460",
+              "capture": {
+                "file": "captures/041-aria-roles.png",
+                "width": 389,
+                "height": 97
+              }
+            },
+            {
+              "target": ".fr-icon-seedling-fill",
+              "html": "<span class=\"catalog-section-icon fr-icon-seedling-fill\" role=\"section-icon-collapse-80900460\" style=\"width: calc(100% - 2rem);\">Agriculture</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-icon-collapse-80900460"
+            },
+            {
+              "target": "#section-count-80900460-62189039",
+              "html": "<span class=\"catalog-section-count\" role=\"section-count-collapse-80900460\" id=\"section-count-80900460-62189039\" style=\"position: absolute; right: 1.25rem;\">58</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-count-collapse-80900460"
+            },
+            {
+              "target": "#section-80900460-520438838 > .fr-accordion__title > .GPcatalogButtonSection.gpf-accordion__btn[role=\"section-collapse-80900460\"]",
+              "html": "<button class=\"GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn\" role=\"section-collapse-80900460\" aria-expanded=\"false\" aria-controls=\"section-accordion-80900460-520438838\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-collapse-80900460"
+            },
+            {
+              "target": ".fr-icon-line-chart-fill",
+              "html": "<span class=\"catalog-section-icon fr-icon-line-chart-fill\" role=\"section-icon-collapse-80900460\" style=\"width: calc(100% - 2rem);\">Altimétrie</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-icon-collapse-80900460"
+            },
+            {
+              "target": "#section-count-80900460-520438838",
+              "html": "<span class=\"catalog-section-count\" role=\"section-count-collapse-80900460\" id=\"section-count-80900460-520438838\" style=\"position: absolute; right: 1.25rem;\">55</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-count-collapse-80900460"
+            },
+            {
+              "target": "#section-80900460-1544901498 > .fr-accordion__title > .GPcatalogButtonSection.gpf-accordion__btn[role=\"section-collapse-80900460\"]",
+              "html": "<button class=\"GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn\" role=\"section-collapse-80900460\" aria-expanded=\"false\" aria-controls=\"section-accordion-80900460-1544901498\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-collapse-80900460"
+            },
+            {
+              "target": ".fr-icon-plant-fill",
+              "html": "<span class=\"catalog-section-icon fr-icon-plant-fill\" role=\"section-icon-collapse-80900460\" style=\"width: calc(100% - 2rem);\">Biologie, faune et flore</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-icon-collapse-80900460"
+            },
+            {
+              "target": "#section-count-80900460-1544901498",
+              "html": "<span class=\"catalog-section-count\" role=\"section-count-collapse-80900460\" id=\"section-count-80900460-1544901498\" style=\"position: absolute; right: 1.25rem;\">23</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-count-collapse-80900460"
+            },
+            {
+              "target": "#section-80900460-759131657 > .fr-accordion__title > .GPcatalogButtonSection.gpf-accordion__btn[role=\"section-collapse-80900460\"]",
+              "html": "<button class=\"GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn\" role=\"section-collapse-80900460\" aria-expanded=\"false\" aria-controls=\"section-accordion-80900460-759131657\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-collapse-80900460"
+            },
+            {
+              "target": ".fr-icon-layout-grid-fill",
+              "html": "<span class=\"catalog-section-icon fr-icon-layout-grid-fill\" role=\"section-icon-collapse-80900460\" style=\"width: calc(100% - 2rem);\">Cadastre, aménagement</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-icon-collapse-80900460"
+            },
+            {
+              "target": "#section-count-80900460-759131657",
+              "html": "<span class=\"catalog-section-count\" role=\"section-count-collapse-80900460\" id=\"section-count-80900460-759131657\" style=\"position: absolute; right: 1.25rem;\">21</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-count-collapse-80900460"
+            },
+            {
+              "target": "#section-80900460-1390678749 > .fr-accordion__title > .GPcatalogButtonSection.gpf-accordion__btn[role=\"section-collapse-80900460\"]",
+              "html": "<button class=\"GPcatalogButtonSection fr-accordion__btn gpf-accordion__btn\" role=\"section-collapse-80900460\" aria-expanded=\"false\" aria-controls=\"section-accordion-80900460-1390678749\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-collapse-80900460"
+            },
+            {
+              "target": ".fr-icon-global-fill",
+              "html": "<span class=\"catalog-section-icon fr-icon-global-fill\" role=\"section-icon-collapse-80900460\" style=\"width: calc(100% - 2rem);\">Carte de référence de la couverture terrestre</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-icon-collapse-80900460"
+            },
+            {
+              "target": "#section-count-80900460-1390678749",
+              "html": "<span class=\"catalog-section-count\" role=\"section-count-collapse-80900460\" id=\"section-count-80900460-1390678749\" style=\"position: absolute; right: 1.25rem;\">455</span>",
+              "failureSummary": "Corriger tous les éléments suivants : \n  Le rôle doit être un rôle ARIA valide : section-count-collapse-80900460"
+            }
+          ],
+          "nodeCount": 18,
+          "state": "onglet « Toutes les cartes » du catalogue"
+        }
+      ],
+      "findings": [
+        {
+          "criterion": "8.2",
+          "theme": "Éléments obligatoires",
+          "source": "axe",
+          "target": "#button-menu ; #checkboxes-base",
+          "message": "Les attributs ARIA doivent comporter des valeurs valides (règle axe « aria-valid-attr-value », à confirmer manuellement).",
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": "#tabbutton-0_base ; #tabbutton-1_data ; #GPlayerCounter-2 ; #GPsearchInputText-44 ; #GPSearchEngine-advanced-btn-49",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "après ouverture du catalogue de cartes"
+        },
+        {
+          "criterion": "8.2",
+          "theme": "Éléments obligatoires",
+          "source": "axe",
+          "target": "#button-menu ; #checkboxes-80900460",
+          "message": "Les attributs ARIA doivent comporter des valeurs valides (règle axe « aria-valid-attr-value », à confirmer manuellement).",
+          "state": "onglet « Toutes les cartes » du catalogue"
+        },
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": "#tabbutton-0_base ; #tabbutton-1_data ; label[for=\"radio-inline_80900460\"] ; label[for=\"radio-inline_548487533\"] ; #section-count-80900460-62189039",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "onglet « Toutes les cartes » du catalogue"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/",
+      "parcours": "2 · Explorer — recherche d'une adresse",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. cliquer « button[title='Fermer la fenêtre modale'] »",
+        "3. saisir dans « input[id^='GPsearchInputText']:visible »",
+        "4. attendre « button[aria-label='Effacer la saisie'], button[title='Effacer la saisie'] »",
+        "5. analyser (après saisie « Metz » dans la recherche d'adresse)"
+      ],
+      "timestamp": "2026-12-11T15:51:33.587Z",
+      "passesCount": 35,
+      "incompleteCount": 3,
+      "violations": [
+        {
+          "rule": "page-has-heading-one",
+          "impact": "moderate",
+          "description": "Vérifier que la page, ou au moins une de ses iframes, contient un titre de niveau 1",
+          "help": "La page doit contenir un titre de niveau 1",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "html",
+              "html": "<html lang=\"fr\" data-fr-theme=\"light\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La page doit avoir un titre de niveau un"
+            }
+          ],
+          "nodeCount": 1,
+          "state": "après saisie « Metz » dans la recherche d'adresse"
+        }
+      ],
+      "findings": [
+        {
+          "criterion": "11.2",
+          "theme": "Formulaires",
+          "source": "axe",
+          "target": "#GPshowLayersListPicto-2",
+          "message": "Le contenu textuel des éléments doit aussi se retrouver dans leur intitulé accessible (règle axe expérimentale « label-content-name-mismatch », à confirmer manuellement).",
+          "state": "après saisie « Metz » dans la recherche d'adresse"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO",
+      "parcours": "3 · Données — fiche BD ORTHO",
+      "etapes": [
+        "1. attendre « canvas »",
+        "2. attendre 1000 ms",
+        "3. analyser (fiche de la BD ORTHO)"
+      ],
+      "timestamp": "2026-12-11T15:51:38.692Z",
+      "passesCount": 34,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "rule": "aria-tab-name",
+          "impact": "serious",
+          "description": "Ensure every ARIA tab node has an accessible name",
+          "help": "ARIA tab nodes must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-tab-name?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "7.1"
+          ],
+          "rgaaTheme": "Scripts",
+          "nodes": [
+            {
+              "target": "#mat-tab-group-0-label-0",
+              "html": "<div role=\"tab\" mattablabelwrapper=\"\" cdkmonitorelementfoc...=\"\" class=\"mdc-tab mat-mdc-tab ...\" id=\"mat-tab-group-0-labe...\" tabindex=\"-1\" aria-posinset=\"1\" aria-setsize=\"4\" aria-controls=\"mat-tab-group-0-cont...\" aria-selected=\"false\" aria-disabled=\"true\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title",
+              "capture": {
+                "file": "captures/062-aria-tab-name.png",
+                "width": 200,
+                "height": 97
+              }
+            }
+          ],
+          "nodeCount": 1,
+          "state": "fiche de la BD ORTHO"
+        },
+        {
+          "rule": "aria-valid-attr-value",
+          "impact": "critical",
+          "description": "Vérifier que tous les attributs ARIA comportent des valeurs valides",
+          "help": "Les attributs ARIA doivent comporter des valeurs valides",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "gn-ui-button[title=\"Source de données\"]",
+              "html": "<gn-ui-button type=\"outline\" cdkoverlayorigin=\"\" class=\"grow min-w-0\" title=\"Source de données\" aria-owns=\"source-de-donn-es\" style=\"--gn-ui-button-padding: 8px 8px 8px 16px;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La valeur d’attribut ARIA est invalide : aria-owns=\"source-de-donn-es\"",
+              "capture": {
+                "file": "captures/042-aria-valid-attr-value.png",
+                "width": 349,
+                "height": 91
+              }
+            },
+            {
+              "target": "gn-ui-button[title=\"Style\"]",
+              "html": "<gn-ui-button type=\"outline\" cdkoverlayorigin=\"\" class=\"grow min-w-0\" title=\"Style\" aria-owns=\"style\" style=\"--gn-ui-button-padding: 8px 8px 8px 16px;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La valeur d’attribut ARIA est invalide : aria-owns=\"style\"",
+              "capture": {
+                "file": "captures/043-aria-valid-attr-value.png",
+                "width": 349,
+                "height": 91
+              }
+            }
+          ],
+          "nodeCount": 2,
+          "state": "fiche de la BD ORTHO"
+        },
+        {
+          "rule": "button-name",
+          "impact": "critical",
+          "description": "Vérifier que les boutons ont un texte perceptible",
+          "help": "Les boutons doivent avoir un texte perceptible",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "7.1"
+          ],
+          "rgaaTheme": "Scripts",
+          "nodes": [
+            {
+              "target": ".nav-hub-top > .bg-nav-bar-blured.z-\\[1002\\].text-slate-700 > .divide-slate-200.divide-x-2.mx-auto > .min-w-\\[60px\\].lg\\:pr-4.lg\\:justify-end > .z-50[data-cy=\"backButton\"][type=\"outline\"] > .gn-ui-btn-outline[type=\"button\"]",
+              "html": "<button type=\"button\" class=\"gn-ui-btn-outline\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".nav-hub-top > .bg-nav-bar-blured.z-\\[1002\\].text-slate-700 > .divide-slate-200.divide-x-2.mx-auto > .justify-start.items-start.cursor-pointer > .p-2.z-50.shrink-0",
+              "html": "<button _ngcontent-ng-c1943788070=\"\" type=\"button\" class=\"h-[60px] z-50 inline-flex items-center justify-center p-2 rounded-md shrink-0\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".\\!px-0",
+              "html": "<button type=\"button\" class=\"!px-0 !py-2 gn-ui-btn-outline\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".\\!rounded-lg",
+              "html": "<button type=\"button\" class=\"!rounded-lg gn-ui-btn-primary h-[44px]bg-primary ms-2 w-[44px]\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/044-button-name.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "gn-ui-button[extraclass=\"ml-[8px] mr-[10px]\"] > .ml-\\[8px\\].mr-\\[10px\\].gn-ui-btn-light",
+              "html": "<button type=\"button\" class=\"gn-ui-btn-light ml-[8px] mr-[10px]\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/045-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "button[aria-describedby=\"cdk-describedby-message-ng-1-5\"]",
+              "html": "<button type=\"button\" mattooltipposition=\"above\" class=\"mat-mdc-tooltip-trigger py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white\" aria-describedby=\"cdk-describedby-message-ng-1-5\" cdk-describedby-host=\"ng-1\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/046-button-name.png",
+                "width": 200,
+                "height": 136
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > .md\\:justify-start.gap-x-4.justify-center > gn-ui-previous-next-buttons > .gap-x-1.items-center[_ngcontent-ng-c1696052041=\"\"] > gn-ui-button[data-test=\"previousButton\"][type=\"light\"][_ngcontent-ng-c1696052041=\"\"] > .text-gray-300.h-8.min-w-10",
+              "html": "<button type=\"button\" class=\"border border-gray-100 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-gray-300 w-auto\" disabled=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/047-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > .md\\:justify-start.gap-x-4.justify-center > gn-ui-previous-next-buttons > .gap-x-1.items-center[_ngcontent-ng-c1696052041=\"\"] > gn-ui-button[data-test=\"nextButton\"][type=\"light\"][_ngcontent-ng-c1696052041=\"\"] > .text-main.h-8.min-w-10",
+              "html": "<button type=\"button\" class=\"border border-gray-300 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-main w-auto\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/048-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .bg-primary.pagination-dot[_ngcontent-ng-c530050350=\"\"]",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-primary ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/049-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(2)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/050-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(3)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/051-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(4)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/052-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(5)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/053-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(6)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/054-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(7)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/055-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(8)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/056-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(9)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/057-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(10)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/058-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(11)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/059-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(12)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/060-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            }
+          ],
+          "nodeCount": 20,
+          "state": "fiche de la BD ORTHO"
+        },
+        {
+          "rule": "color-contrast",
+          "impact": "serious",
+          "description": "Vérifier que les contrastes entre le premier plan et l’arrière-plan rencontrent les seuils de contrastes exigés par les WCAG 2 AA",
+          "help": "Les éléments doivent avoir un contraste de couleurs suffisant",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "3.2"
+          ],
+          "rgaaTheme": "Couleurs",
+          "nodes": [
+            {
+              "target": "textarea",
+              "html": "<textarea readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted\" rows=\"3\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.93 (couleur d’avant plan : #8d8c91, couleur d’arrière plan : #f1f0f2, taille de police : 12.0pt (16px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.93,
+                "expected": "4.5:1",
+                "fg": "#8d8c91",
+                "bg": "#f1f0f2"
+              },
+              "capture": {
+                "file": "captures/063-color-contrast.png",
+                "width": 335,
+                "height": 136
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(1) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/064-color-contrast.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(2) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/065-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(3) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/066-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(4) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(5) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(6) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(7) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(8) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(9) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(10) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              }
+            },
+            {
+              "target": "a[title=\"ORTHO EXPRESS\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(12) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              }
+            },
+            {
+              "target": "a[title=\"BD ORTHO® - Millésime\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(14) > a[target=\"_blank\"] > .flex-1.min-w-0.flex-col > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              }
+            },
+            {
+              "target": "gn-ui-api-card[title=\"BD ORTHO®\"] > .filter.gn-ui-card-s.p-4 > .flex-1.min-w-0.ng-star-inserted > .gn-ui-card-detail",
+              "html": "<div class=\"gn-ui-card-detail\"> BD ORTHO® </div>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.08 (couleur d’avant plan : #b4b3b7, couleur d’arrière plan : #ffffff, taille de police : 10.5pt (14px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.08,
+                "expected": "4.5:1",
+                "fg": "#b4b3b7",
+                "bg": "#ffffff"
+              }
+            },
+            {
+              "target": "gn-ui-api-card[title=\"BD ORTHO®\"] > .filter.gn-ui-card-s.p-4 > .justify-between.flex-row.flex > .gap-2\\.5.pt-1.items-center > .group-hover\\:bg-primary.bg-primary\\/50.text-primary-lightest",
+              "html": "<span translate=\"\" class=\"bg-primary/50 uppercase inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded text-primary-lightest group-hover:bg-primary transition-colors ng-star-inserted\"> Téléchargement</span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 3.59 (couleur d’avant plan : #ffffff, couleur d’arrière plan : #8080c8, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 3.59,
+                "expected": "4.5:1",
+                "fg": "#ffffff",
+                "bg": "#8080c8"
+              }
+            },
+            {
+              "target": "gn-ui-api-card[title=\"ORTHOIMAGERY.ORTHOPHOTOS\"]:nth-child(2) > .filter.gn-ui-card-s.p-4 > .flex-1.min-w-0.ng-star-inserted > .gn-ui-card-detail",
+              "html": "<div class=\"gn-ui-card-detail\"> ORTHOIMAGERY.ORTHOPHOTOS </div>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.08 (couleur d’avant plan : #b4b3b7, couleur d’arrière plan : #ffffff, taille de police : 10.5pt (14px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.08,
+                "expected": "4.5:1",
+                "fg": "#b4b3b7",
+                "bg": "#ffffff"
+              }
+            },
+            {
+              "target": "gn-ui-api-card[title=\"ORTHOIMAGERY.ORTHOPHOTOS\"]:nth-child(2) > .filter.gn-ui-card-s.p-4 > .justify-between.flex-row.flex > .gap-2\\.5.pt-1.items-center > .group-hover\\:bg-primary.bg-primary\\/50.text-primary-lightest",
+              "html": "<span translate=\"\" class=\"bg-primary/50 uppercase inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded text-primary-lightest group-hover:bg-primary transition-colors ng-star-inserted\">wmts</span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 3.59 (couleur d’avant plan : #ffffff, couleur d’arrière plan : #8080c8, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 3.59,
+                "expected": "4.5:1",
+                "fg": "#ffffff",
+                "bg": "#8080c8"
+              }
+            },
+            {
+              "target": "gn-ui-api-card[title=\"HR.ORTHOIMAGERY.ORTHOPHOTOS\"]:nth-child(3) > .filter.gn-ui-card-s.p-4 > .flex-1.min-w-0.ng-star-inserted > .gn-ui-card-detail",
+              "html": "<div class=\"gn-ui-card-detail\"> HR.ORTHOIMAGERY.ORTHOPHOTOS </div>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.08 (couleur d’avant plan : #b4b3b7, couleur d’arrière plan : #ffffff, taille de police : 10.5pt (14px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.08,
+                "expected": "4.5:1",
+                "fg": "#b4b3b7",
+                "bg": "#ffffff"
+              }
+            }
+          ],
+          "nodeCount": 20,
+          "state": "fiche de la BD ORTHO"
+        },
+        {
+          "rule": "heading-order",
+          "impact": "moderate",
+          "description": "Vérifier que la hiérarchie des niveaux de titre est sémantiquement correcte",
+          "help": "Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "h4",
+              "html": "<h4 class=\"geosdk--legend-layer-label\">ORTHOIMAGERY.ORTHOPHOTOS</h4>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Hiérarchie entre les titres invalide"
+            }
+          ],
+          "nodeCount": 1,
+          "state": "fiche de la BD ORTHO"
+        },
+        {
+          "rule": "label",
+          "impact": "critical",
+          "description": "Vérifier que chaque élément de formulaire a une étiquette",
+          "help": "Chaque élément de formulaire doit avoir une étiquette",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "11.1"
+          ],
+          "rgaaTheme": "Formulaires",
+          "nodes": [
+            {
+              "target": "textarea",
+              "html": "<textarea readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted\" rows=\"3\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/061-label.png",
+                "width": 335,
+                "height": 136
+              }
+            },
+            {
+              "target": ".gap-2.items-center[_ngcontent-ng-c2910779964=\"\"] > gn-ui-text-input > .gn-ui-text-input.ng-untouched.ng-pristine",
+              "html": "<input class=\"gn-ui-text-input ng-untouched ng-pristine ng-valid\" type=\"text\" placeholder=\"\" aria-label=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément a un attribut placeholder vide\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".items-center.flex[_ngcontent-ng-c2910779964=\"\"] > input[type=\"checkbox\"]",
+              "html": "<input _ngcontent-ng-c2910779964=\"\" type=\"checkbox\" class=\"mr-2 cursor-pointer\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".gap-3.relative[_ngcontent-ng-c2910779964=\"\"] > .items-center.flex[_ngcontent-ng-c2910779964=\"\"] > gn-ui-text-input > .gn-ui-text-input.ng-untouched.ng-pristine",
+              "html": "<input class=\"gn-ui-text-input ng-untouched ng-pristine ng-valid\" type=\"text\" placeholder=\"\" aria-label=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément a un attribut placeholder vide\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "gn-ui-copy-text-button[_ngcontent-ng-c2910779964=\"\"] > .flex > .bg-gray-200.rounded-l-md[readonly=\"\"]",
+              "html": "<input type=\"text\" readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 truncate ng-star-inserted\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            }
+          ],
+          "nodeCount": 5,
+          "state": "fiche de la BD ORTHO"
+        }
+      ],
+      "findings": [
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": ".markdown-body > p:nth-child(2) ; gn-ui-keyword-badge:nth-child(7) > gn-ui-badge > .gn-ui-badge-clickable[type=\"button\"] > span ; gn-ui-content-ghost[ghostclass=\"h-[31px] w-3/4\"] > gn-ui-max-lines > .pt-2\\.5.text-primary[data-cy=\"readMoreButton\"] ; .break-all ; #newsletter-registration",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "fiche de la BD ORTHO"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO",
+      "parcours": "3 · Données — fiche BD TOPO",
+      "etapes": [
+        "1. attendre « canvas »",
+        "2. attendre 1000 ms",
+        "3. analyser (fiche de la BD TOPO)"
+      ],
+      "timestamp": "2026-12-11T15:51:55.427Z",
+      "passesCount": 34,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "rule": "aria-tab-name",
+          "impact": "serious",
+          "description": "Ensure every ARIA tab node has an accessible name",
+          "help": "ARIA tab nodes must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-tab-name?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "7.1"
+          ],
+          "rgaaTheme": "Scripts",
+          "nodes": [
+            {
+              "target": "#mat-tab-group-0-label-0",
+              "html": "<div role=\"tab\" mattablabelwrapper=\"\" cdkmonitorelementfoc...=\"\" class=\"mdc-tab mat-mdc-tab ...\" id=\"mat-tab-group-0-labe...\" tabindex=\"-1\" aria-posinset=\"1\" aria-setsize=\"4\" aria-controls=\"mat-tab-group-0-cont...\" aria-selected=\"false\" aria-disabled=\"true\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title",
+              "capture": {
+                "file": "captures/062-aria-tab-name.png",
+                "width": 200,
+                "height": 97
+              }
+            }
+          ],
+          "nodeCount": 1,
+          "state": "fiche de la BD TOPO"
+        },
+        {
+          "rule": "aria-valid-attr-value",
+          "impact": "critical",
+          "description": "Vérifier que tous les attributs ARIA comportent des valeurs valides",
+          "help": "Les attributs ARIA doivent comporter des valeurs valides",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "8.2"
+          ],
+          "rgaaTheme": "Éléments obligatoires",
+          "nodes": [
+            {
+              "target": "gn-ui-button[title=\"Source de données\"]",
+              "html": "<gn-ui-button type=\"outline\" cdkoverlayorigin=\"\" class=\"grow min-w-0\" title=\"Source de données\" aria-owns=\"source-de-donn-es\" style=\"--gn-ui-button-padding: 8px 8px 8px 16px;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La valeur d’attribut ARIA est invalide : aria-owns=\"source-de-donn-es\"",
+              "capture": {
+                "file": "captures/042-aria-valid-attr-value.png",
+                "width": 349,
+                "height": 91
+              }
+            },
+            {
+              "target": "gn-ui-button[title=\"Style\"]",
+              "html": "<gn-ui-button type=\"outline\" cdkoverlayorigin=\"\" class=\"grow min-w-0\" title=\"Style\" aria-owns=\"style\" style=\"--gn-ui-button-padding: 8px 8px 8px 16px;\">",
+              "failureSummary": "Corriger tous les éléments suivants : \n  La valeur d’attribut ARIA est invalide : aria-owns=\"style\"",
+              "capture": {
+                "file": "captures/043-aria-valid-attr-value.png",
+                "width": 349,
+                "height": 91
+              }
+            }
+          ],
+          "nodeCount": 2,
+          "state": "fiche de la BD TOPO"
+        },
+        {
+          "rule": "button-name",
+          "impact": "critical",
+          "description": "Vérifier que les boutons ont un texte perceptible",
+          "help": "Les boutons doivent avoir un texte perceptible",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "7.1"
+          ],
+          "rgaaTheme": "Scripts",
+          "nodes": [
+            {
+              "target": ".nav-hub-top > .bg-nav-bar-blured.z-\\[1002\\].text-slate-700 > .divide-slate-200.divide-x-2.mx-auto > .min-w-\\[60px\\].lg\\:pr-4.lg\\:justify-end > .z-50[data-cy=\"backButton\"][type=\"outline\"] > .gn-ui-btn-outline[type=\"button\"]",
+              "html": "<button type=\"button\" class=\"gn-ui-btn-outline\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/067-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": ".nav-hub-top > .bg-nav-bar-blured.z-\\[1002\\].text-slate-700 > .divide-slate-200.divide-x-2.mx-auto > .justify-start.items-start[_ngcontent-ng-c1943788070=\"\"] > .p-2.z-50.rounded-md",
+              "html": "<button _ngcontent-ng-c1943788070=\"\" type=\"button\" class=\"h-[60px] z-50 inline-flex items-center justify-center p-2 rounded-md shrink-0\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/068-button-name.png",
+                "width": 200,
+                "height": 109
+              }
+            },
+            {
+              "target": ".\\!px-0",
+              "html": "<button type=\"button\" class=\"!px-0 !py-2 gn-ui-btn-outline\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/069-button-name.png",
+                "width": 200,
+                "height": 80
+              }
+            },
+            {
+              "target": ".\\!rounded-lg",
+              "html": "<button type=\"button\" class=\"!rounded-lg gn-ui-btn-primary h-[44px]bg-primary ms-2 w-[44px]\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/044-button-name.png",
+                "width": 200,
+                "height": 89
+              }
+            },
+            {
+              "target": "button[aria-describedby=\"cdk-describedby-message-ng-1-3\"]",
+              "html": "<button type=\"button\" mattooltipposition=\"above\" class=\"mat-mdc-tooltip-trigger py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white\" aria-describedby=\"cdk-describedby-message-ng-1-3\" cdk-describedby-host=\"ng-1\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/070-button-name.png",
+                "width": 200,
+                "height": 136
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > .md\\:justify-start.gap-x-4.justify-center > gn-ui-previous-next-buttons > .gap-x-1.flex-row[_ngcontent-ng-c1696052041=\"\"] > gn-ui-button[data-test=\"previousButton\"][type=\"light\"][_ngcontent-ng-c1696052041=\"\"] > .text-gray-300.h-8.min-w-10",
+              "html": "<button type=\"button\" class=\"border border-gray-100 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-gray-300 w-auto\" disabled=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/071-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > .md\\:justify-start.gap-x-4.justify-center > gn-ui-previous-next-buttons > .gap-x-1.flex-row[_ngcontent-ng-c1696052041=\"\"] > gn-ui-button[data-test=\"nextButton\"][type=\"light\"][_ngcontent-ng-c1696052041=\"\"] > .h-8.min-w-10.w-auto",
+              "html": "<button type=\"button\" class=\"border border-gray-300 gn-ui-btn-light h-8 min-w-10 px-2 py-1 rounded-lg text-main w-auto\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/072-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .bg-primary.pagination-dot[_ngcontent-ng-c530050350=\"\"]",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-primary ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/049-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(2)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/050-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(3)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/051-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(4)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/052-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(5)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/053-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(6)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/054-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(7)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/055-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(8)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/056-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(9)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/057-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(10)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/058-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(11)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/059-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(12)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/060-button-name.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "datahub-record-otherlinks > gn-ui-carousel > gn-ui-pagination-dots > .gap-\\[14px\\].p-1.top-auto > .pagination-dot.bg-gray-400[_ngcontent-ng-c530050350=\"\"]:nth-child(13)",
+              "html": "<button _ngcontent-ng-c530050350=\"\" type=\"button\" class=\"pagination-dot bg-gray-400 ng-star-inserted\"></button>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/073-button-name.png",
+                "width": 200,
+                "height": 81
+              }
+            }
+          ],
+          "nodeCount": 20,
+          "state": "fiche de la BD TOPO"
+        },
+        {
+          "rule": "color-contrast",
+          "impact": "serious",
+          "description": "Vérifier que les contrastes entre le premier plan et l’arrière-plan rencontrent les seuils de contrastes exigés par les WCAG 2 AA",
+          "help": "Les éléments doivent avoir un contraste de couleurs suffisant",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "3.2"
+          ],
+          "rgaaTheme": "Couleurs",
+          "nodes": [
+            {
+              "target": "gn-ui-button[title=\"Style\"] > .bg-background.font-sans.font-bold > .truncate.mr-2.text-left",
+              "html": "<div class=\"grow truncate py-1 mr-2 text-left\"> BD TOPO® personnalisable - bati_date </div>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.63 (couleur d’avant plan : #c9c9c9, couleur d’arrière plan : #fefdff, taille de police : 12.0pt (16px), graisse : bold). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.63,
+                "expected": "4.5:1",
+                "fg": "#c9c9c9",
+                "bg": "#fefdff"
+              },
+              "capture": {
+                "file": "captures/074-color-contrast.png",
+                "width": 291,
+                "height": 81
+              }
+            },
+            {
+              "target": "textarea",
+              "html": "<textarea readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted\" rows=\"3\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.93 (couleur d’avant plan : #8d8c91, couleur d’arrière plan : #f1f0f2, taille de police : 12.0pt (16px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.93,
+                "expected": "4.5:1",
+                "fg": "#8d8c91",
+                "bg": "#f1f0f2"
+              },
+              "capture": {
+                "file": "captures/063-color-contrast.png",
+                "width": 335,
+                "height": 136
+              }
+            },
+            {
+              "target": "a[title=\"BD TOPO® - Contrôle qualité\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              },
+              "capture": {
+                "file": "captures/075-color-contrast.png",
+                "width": 200,
+                "height": 81
+              }
+            },
+            {
+              "target": "a[href$=\"bdtopoexplorer.ign.fr/\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              },
+              "capture": {
+                "file": "captures/076-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(3) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/077-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(4) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/078-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(5) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/079-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(6) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/080-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(7) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/081-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(8) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/082-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(9) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/083-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(10) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/084-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(11) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/085-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(12) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              },
+              "capture": {
+                "file": "captures/086-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(13) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: var(--color-gray-700);\"> Lien </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.88 (couleur d’avant plan : #eeeeef, couleur d’arrière plan : #afafb1, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.88,
+                "expected": "4.5:1",
+                "fg": "#eeeeef",
+                "bg": "#afafb1"
+              },
+              "capture": {
+                "file": "captures/087-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(14) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(246, 169, 36);\"> csv </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.45 (couleur d’avant plan : #fdf2df, couleur d’arrière plan : #f9c366, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.45,
+                "expected": "4.5:1",
+                "fg": "#fdf2df",
+                "bg": "#f9c366"
+              },
+              "capture": {
+                "file": "captures/088-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(15) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              },
+              "capture": {
+                "file": "captures/089-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(16) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              },
+              "capture": {
+                "file": "captures/090-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "a[title=\"BD TOPO® - Styles Géoserver\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(176, 203, 82);\"> zip </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #f3f7e6, couleur d’arrière plan : #c8db86, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#f3f7e6",
+                "bg": "#c8db86"
+              },
+              "capture": {
+                "file": "captures/091-color-contrast.png",
+                "width": 201,
+                "height": 81
+              }
+            },
+            {
+              "target": "gn-ui-external-link-card:nth-child(18) > .gn-ui-card-s.p-4[target=\"_blank\"] > .flex-1.flex-col.min-w-0 > .pt-1 > .opacity-70.transition-opacity[data-cy=\"download-format\"]",
+              "html": "<span data-cy=\"download-format\" translate=\"\" class=\"inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100\" style=\"background-color: rgb(73, 87, 158);\"> pdf </span>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 2.71 (couleur d’avant plan : #e4e6f1, couleur d’arrière plan : #8089bb, taille de police : 9.8pt (13px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 2.71,
+                "expected": "4.5:1",
+                "fg": "#e4e6f1",
+                "bg": "#8089bb"
+              }
+            }
+          ],
+          "nodeCount": 20,
+          "state": "fiche de la BD TOPO"
+        },
+        {
+          "rule": "heading-order",
+          "impact": "moderate",
+          "description": "Vérifier que la hiérarchie des niveaux de titre est sémantiquement correcte",
+          "help": "Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "9.1"
+          ],
+          "rgaaTheme": "Structuration",
+          "nodes": [
+            {
+              "target": "gn-ui-internal-link-card:nth-child(1) > .record-card.size-M[target=\"_self\"] > .sm\\:w-0.grow[_ngcontent-ng-c4165618154=\"\"] > .gap-2.flex-col[_ngcontent-ng-c4165618154=\"\"] > h4",
+              "html": "<h4 _ngcontent-ng-c4165618154=\"\" data-cy=\"recordTitle\" class=\"record-card__title\" title=\"ARRONDISSEMENTS DANS LE HAUT-RHIN\"> ARRONDISSEMENTS DANS LE HAUT-RHIN </h4>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  Hiérarchie entre les titres invalide"
+            }
+          ],
+          "nodeCount": 1,
+          "state": "fiche de la BD TOPO"
+        },
+        {
+          "rule": "label",
+          "impact": "critical",
+          "description": "Vérifier que chaque élément de formulaire a une étiquette",
+          "help": "Chaque élément de formulaire doit avoir une étiquette",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "11.1"
+          ],
+          "rgaaTheme": "Formulaires",
+          "nodes": [
+            {
+              "target": "textarea",
+              "html": "<textarea readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max ng-star-inserted\" rows=\"3\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\"",
+              "capture": {
+                "file": "captures/061-label.png",
+                "width": 335,
+                "height": 136
+              }
+            },
+            {
+              "target": ".gap-2.flex-row[_ngcontent-ng-c2910779964=\"\"] > gn-ui-text-input > .gn-ui-text-input.ng-untouched.ng-pristine",
+              "html": "<input class=\"gn-ui-text-input ng-untouched ng-pristine ng-valid\" type=\"text\" placeholder=\"\" aria-label=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément a un attribut placeholder vide\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".items-center.flex[_ngcontent-ng-c2910779964=\"\"] > input[type=\"checkbox\"]",
+              "html": "<input _ngcontent-ng-c2910779964=\"\" type=\"checkbox\" class=\"mr-2 cursor-pointer\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": ".gap-3.relative[_ngcontent-ng-c2910779964=\"\"] > .items-center.flex[_ngcontent-ng-c2910779964=\"\"] > gn-ui-text-input > .gn-ui-text-input.ng-untouched.ng-pristine",
+              "html": "<input class=\"gn-ui-text-input ng-untouched ng-pristine ng-valid\" type=\"text\" placeholder=\"\" aria-label=\"\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément a un attribut placeholder vide\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            },
+            {
+              "target": "gn-ui-copy-text-button[_ngcontent-ng-c2910779964=\"\"] > .flex > .bg-gray-200.rounded-l-md[readonly=\"\"]",
+              "html": "<input type=\"text\" readonly=\"\" class=\"grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 truncate ng-star-inserted\">",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément n’a pas d’attribut placeholder\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+            }
+          ],
+          "nodeCount": 5,
+          "state": "fiche de la BD TOPO"
+        }
+      ],
+      "findings": [
+        {
+          "criterion": "3.2",
+          "theme": "Couleurs",
+          "source": "axe",
+          "target": ".markdown-body > p:nth-child(2) ; gn-ui-keyword-badge:nth-child(11) > gn-ui-badge > .gn-ui-badge-clickable[type=\"button\"] > span ; gn-ui-keyword-badge:nth-child(12) > gn-ui-badge > .gn-ui-badge-clickable[type=\"button\"] > span ; gn-ui-keyword-badge:nth-child(13) > gn-ui-badge > .gn-ui-badge-clickable[type=\"button\"] > span ; gn-ui-keyword-badge:nth-child(14) > gn-ui-badge > .gn-ui-badge-clickable[type=\"button\"] > span",
+          "message": "Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).",
+          "state": "fiche de la BD TOPO"
+        }
+      ],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    },
+    {
+      "url": "https://cartes.gouv.fr/explorer-les-cartes/embed?c=6.175488950612303,49.12323644172895&l=ORTHOIMAGERY.ORTHOPHOTOS$GEOPORTAIL:OGC:WMTS(1;1;1;0),CADASTRALPARCELS.PARCELLAIRE_EXPRESS$GEOPORTAIL:OGC:WMTS(2;1;1;0)&permalinkShare=yes&z=17",
+      "parcours": "5 · Carte intégrée (embed) — orthophotos et parcellaire",
+      "etapes": [
+        "1. attendre « .ol-layers-fully-loaded »",
+        "2. analyser (carte intégrée chargée)"
+      ],
+      "timestamp": "2026-12-11T15:52:17.146Z",
+      "passesCount": 26,
+      "incompleteCount": 2,
+      "violations": [
+        {
+          "rule": "color-contrast",
+          "impact": "serious",
+          "description": "Vérifier que les contrastes entre le premier plan et l’arrière-plan rencontrent les seuils de contrastes exigés par les WCAG 2 AA",
+          "help": "Les éléments doivent avoir un contraste de couleurs suffisant",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI&lang=fr",
+          "rgaaCriteria": [
+            "3.2"
+          ],
+          "rgaaTheme": "Couleurs",
+          "nodes": [
+            {
+              "target": "div[data-notivue-container=\"1\"] > .Notivue__notification[data-notivue=\"success\"][data-notivue-has-title=\"true\"] > .Notivue__content[aria-live=\"polite\"][role=\"status\"] > h3",
+              "html": "<h3 class=\"Notivue__content-title\">Gestionnaire de couche</h3>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #dbdbdb, couleur d’arrière plan : #ffffff, taille de police : 11.1pt (14.8px), graisse : bold). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#dbdbdb",
+                "bg": "#ffffff"
+              },
+              "capture": {
+                "file": "captures/092-color-contrast.png",
+                "width": 284,
+                "height": 81
+              }
+            },
+            {
+              "target": "div[data-notivue-container=\"1\"] > .Notivue__notification[data-notivue=\"success\"][data-notivue-has-title=\"true\"] > .Notivue__content[aria-live=\"polite\"][role=\"status\"] > p",
+              "html": "<p class=\"Notivue__content-message\">La couche est ajoutée à la carte</p>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #dbdbdb, couleur d’arrière plan : #ffffff, taille de police : 11.1pt (14.8px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#dbdbdb",
+                "bg": "#ffffff"
+              }
+            },
+            {
+              "target": "div[data-notivue-container=\"0\"] > .Notivue__notification[data-notivue=\"success\"][data-notivue-has-title=\"true\"] > .Notivue__content[aria-live=\"polite\"][role=\"status\"] > h3",
+              "html": "<h3 class=\"Notivue__content-title\">Gestionnaire de couche</h3>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #dbdbdb, couleur d’arrière plan : #ffffff, taille de police : 11.1pt (14.8px), graisse : bold). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#dbdbdb",
+                "bg": "#ffffff"
+              }
+            },
+            {
+              "target": "div[data-notivue-container=\"0\"] > .Notivue__notification[data-notivue=\"success\"][data-notivue-has-title=\"true\"] > .Notivue__content[aria-live=\"polite\"][role=\"status\"] > p",
+              "html": "<p class=\"Notivue__content-message\">La couche est ajoutée à la carte</p>",
+              "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un contraste de couleurs insuffisant de 1.38 (couleur d’avant plan : #dbdbdb, couleur d’arrière plan : #ffffff, taille de police : 11.1pt (14.8px), graisse : normal). Contraste de couleur attendu : 4.5:1",
+              "contrast": {
+                "ratio": 1.38,
+                "expected": "4.5:1",
+                "fg": "#dbdbdb",
+                "bg": "#ffffff"
+              }
+            }
+          ],
+          "nodeCount": 4,
+          "state": "carte intégrée chargée"
+        }
+      ],
+      "findings": [],
+      "interactions": {
+        "consentDismissal": {
+          "status": "no-refusal-found"
+        }
+      },
+      "pageFeatures": null,
+      "links": []
+    }
+  ],
+  "siteFindings": [],
+  "errors": []
+}
