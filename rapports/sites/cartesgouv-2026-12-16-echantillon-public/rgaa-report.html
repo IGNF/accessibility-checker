@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport d'accessibilité RGAA — 2026-12-16T09:51:36.824Z</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; color: #1a1a1a; }
+  h1 { border-bottom: 3px solid #000091; padding-bottom: .5rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  caption { text-align: left; font-weight: bold; margin-bottom: .5rem; }
+  th, td { border: 1px solid #666; padding: .5rem; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f5f5f5; padding: .5rem; font-size: .8rem; }
+  .impact { padding: .15rem .5rem; border-radius: .25rem; font-weight: bold; white-space: nowrap; }
+  .impact-critical { background: #ce0500; color: #fff; }
+  .impact-serious { background: #b34000; color: #fff; }
+  .impact-moderate { background: #716043; color: #fff; }
+  .impact-minor { background: #eee; color: #1a1a1a; }
+  .source { padding: .15rem .5rem; border-radius: .25rem; font-weight: bold; white-space: nowrap; }
+  .source-heuristique { background: #e8edff; color: #000091; }
+  .source-ia { background: #feebcb; color: #6e445a; }
+  .source-axe { background: #e3f3e3; color: #18753c; }
+  .confidence { display: inline-block; padding: .15rem .5rem; border: 1px solid currentColor; border-radius: .25rem; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .confidence-faible { background: #eee; color: #333; }
+  .confidence-moyenne { background: #dcecff; color: #003a70; }
+  .confidence-elevee { background: #eee5ff; color: #4a2473; }
+  .confidence-inconnue { background: #fff; color: #333; }
+  .state { display: inline-block; margin-left: .25rem; padding: .1rem .4rem; border-radius: .25rem; background: #fef3e0; color: #7a4d00; font-size: .85em; }
+  .interactions { color: #444; font-size: .9em; }
+  .captures { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .capture { margin: .5rem 0; max-width: 100%; }
+  .capture img { display: block; max-width: 100%; height: auto; border: 1px solid #666; }
+  .capture figcaption { font-size: .85em; margin-top: .25rem; overflow-wrap: anywhere; }
+  .kpi { display: inline-block; margin-right: 2rem; }
+  .kpi strong { font-size: 1.5rem; display: block; }
+</style>
+</head>
+<body>
+<h1>Rapport d'accessibilité RGAA</h1>
+<p>Référentiel : RGAA 4.1 (critères automatisables via axe-core/Cypress) — Généré le 16/12/2026 10:51:36</p>
+
+<p><em>Couverture : <strong>28</strong> critère(s) RGAA testé(s) automatiquement et <strong>20</strong> couvert(s) par des signalements « à vérifier », sur 106 (45 %).
+Les signalements (heuristiques) demandent une confirmation humaine et ne font pas échouer la CI.
+Un audit manuel reste indispensable pour une déclaration de conformité.</em></p>
+
+
+<section aria-labelledby="titre-synthese">
+  <h2 id="titre-synthese">Synthèse</h2>
+  <p>
+    <span class="kpi"><strong>3</strong> pages analysées</span>
+    <span class="kpi"><strong>7</strong> critiques</span>
+    <span class="kpi"><strong>8</strong> sérieuses</span>
+    <span class="kpi"><strong>16</strong> modérées</span>
+    <span class="kpi"><strong>2</strong> mineures</span>
+    <span class="kpi"><strong>13</strong> signalements à vérifier</span>
+  </p>
+  <p>Seuil d'échec CI : <code>any</code> — Occurrences au-dessus du seuil : <strong>33</strong> (tolérance : 0)</p>
+</section>
+
+    <section aria-labelledby="titre-site">
+      <h2 id="titre-site">Signalements à l'échelle du site</h2>
+      
+      
+      <table>
+        <caption>Signalements inter-pages à vérifier manuellement (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>12.2</strong></td>
+        <td>Navigation</td>
+        <td><span class="source source-heuristique">Heuristique</span></td>
+        <td><code>https://cartes.gouv.fr/explorer-les-cartes/ ; https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO ; https://cartes.gouv.fr/rechercher-une-donnee/search</code></td>
+        <td>Aucune zone de navigation commune (même emplacement dans le DOM) entre les pages analysées. Vérifier que les menus sont présents au même endroit d'une page à l'autre.</td>
+      </tr></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Fexplorer-les-cartes%2F">https://cartes.gouv.fr/explorer-les-cartes/</h2>
+      <p>6 règle(s) en échec — 36 règle(s) conformes — 2 à vérifier manuellement.</p>
+      
+      <p class="interactions">Scénarios d'interaction : 4 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés (Aide · Services · Afficher les options avancées · Plus d’informations) ; à 320 px, menu ouvert via Menu · Aide · Services.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/explorer-les-cartes/</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>empty-heading</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-minor">Mineure</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre ne doivent pas être vides
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>region</code></td>
+        <td><strong>12.6</strong></td>
+        <td>Navigation</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          Le contenu doit être localisé dans une région
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>rgaa-duplicate-id</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>12</td>
+        <td>
+          Valeur d’attribut id utilisée plusieurs fois
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>rgaa-text-spacing</code></td>
+        <td><strong>10.12</strong></td>
+        <td>Présentation</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          Texte tronqué après augmentation des espacements de texte (interligne 1,5 ; lettres 0,12 em ; mots 0,16 em ; paragraphes 2 em) <span class="state">espacements de texte augmentés</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>page-has-heading-one</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>1</td>
+        <td>
+          La page doit contenir un titre de niveau 1 <span class="state">après ouverture des contenus dépliables (4)</span>
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>region</code></td>
+        <td><strong>12.6</strong></td>
+        <td>Navigation</td>
+        <td><span class="impact impact-moderate">Modérée</span></td>
+        <td>2</td>
+        <td>
+          Le contenu doit être localisé dans une région <span class="state">après ouverture des contenus dépliables (4)</span>
+          
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/explorer-les-cartes/ (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>11.2</strong></td>
+        <td>Formulaires</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#GPshowLayersListPicto-2 ; #GPSearchEngine-advanced-btn-49</code></td>
+        <td>Le contenu textuel des éléments doit aussi se retrouver dans leur intitulé accessible (règle axe expérimentale « label-content-name-mismatch », à confirmer manuellement).</td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#GPlayerCounter-2 ; .fr-footer__bottom-item:nth-child(1) &gt; .fr-footer__bottom-link[data-v-c992f399=&quot;&quot;] ; .fr-footer__bottom-item:nth-child(2) &gt; .fr-footer__bottom-link[data-v-c992f399=&quot;&quot;] ; .fr-footer__bottom-item:nth-child(3) &gt; .fr-footer__bottom-link[data-v-c992f399=&quot;&quot;] ; a[href$=&quot;cgu&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).</td>
+      </tr>
+      <tr>
+        <td><strong>10.7</strong></td>
+        <td>Présentation</td>
+        <td><span class="source source-heuristique">Heuristique</span></td>
+        <td><code>input[type=&quot;range&quot;]:focus:not(:focus-visible)::-webkit-slider-thumb ; [contenteditable]:not([contenteditable=&quot;false&quot;]):focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible), a:focus:not(:focus-visible), audio:focus:not(:focus-visible)[controls], button:focus:not(:focus-visible), details:focus:not(:focus-visible), details &gt; summary:first-of-type:focus:not(:focus-visible), input:focus:not(:focus-visible), input[type=&quot;button&quot;]:focus:not(:focus-visible), input[type=&quot;checkbox&quot;]:focus:not(:focus-visible) + label::before, input[type=&quot;image&quot;]:focus:not(:focus-visible), input[type=&quot;radio&quot;]:focus:not(:focus-visible) + label::before, input[type=&quot;reset&quot;]:focus:not(:focus-visible), input[type=&quot;submit&quot;]:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible), video:focus:not(:focus-visible)[controls] ; .fr-segmented__element input:focus:not(:focus-visible) + label ; .fr-modal:focus ; [id^=&quot;GPsearchEngine&quot;] form[id^=&quot;GPsearchInput-Base-&quot;].GPSearchBar &gt; .GPInputGroup &gt; .GPsearchInputText:focus:focus-visible</code></td>
+        <td>5 règle(s) CSS suppriment l'indicateur de focus (outline) sans alternative visible dans la même règle. Vérifier au clavier que la prise de focus reste visible.</td>
+      </tr>
+      <tr>
+        <td><strong>13.3</strong></td>
+        <td>Consultation</td>
+        <td><span class="source source-heuristique">Heuristique</span></td>
+        <td><code>https://data.geopf.fr/annexes/ressources/fiches/photographies-aeriennes-RVB/geoportail_dates_des_prises_de_vues_aeriennes-RVB.pdf ; https://data.geopf.fr/annexes/ressources/fiches/cartesIGN/composition_donnee_cartes_ign_classiques.pdf ; https://data.geopf.fr/annexes/ressources/documentation/Legende2026.pdf ; https://data.geopf.fr/annexes/ressources/fiches/donnees-vecteur/composition-donnees-vecteur.pdf</code></td>
+        <td>4 document(s) bureautique(s) en téléchargement (PDF, Office…). Vérifier que chacun est accessible (balisage, ordre de lecture) ou possède une version accessible équivalente.</td>
+      </tr>
+      <tr>
+        <td><strong>11.2</strong></td>
+        <td>Formulaires</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#GPshowLayersListPicto-2 ; #GPSearchEngine-advanced-btn-79</code></td>
+        <td>Le contenu textuel des éléments doit aussi se retrouver dans leur intitulé accessible (règle axe expérimentale « label-content-name-mismatch », à confirmer manuellement). <span class="state">après ouverture des contenus dépliables (4)</span></td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#GPlayerCounter-2 ; .fr-col &gt; .fr-link[target=&quot;_blank&quot;] ; a[href$=&quot;info.gouv.fr&quot;] ; a[href$=&quot;service-public.gouv.fr&quot;] ; a[href$=&quot;legifrance.gouv.fr&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">après ouverture des contenus dépliables (4)</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-ORTHO">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fdataset%2FIGNF_BD-ORTHO">https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO</h2>
+      <p>3 règle(s) en échec — 34 règle(s) conformes — 1 à vérifier manuellement.</p>
+      
+      <p class="interactions">Scénarios d'interaction : 3 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés (Aide · Services · Ajouter aux favoris) ; à 320 px, menu ouvert via Menu · Aide · Services.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>empty-heading</code></td>
+        <td><strong>9.1</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-minor">Mineure</span></td>
+        <td>1</td>
+        <td>
+          Les niveaux de titre ne doivent pas être vides
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>list</code></td>
+        <td><strong>9.3</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          &lt;ul&gt; et &lt;ol&gt; ne doivent contenir directement que des éléments &lt;li&gt;, &lt;script&gt; ou &lt;template&gt;
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>list</code></td>
+        <td><strong>9.3</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          &lt;ul&gt; et &lt;ol&gt; ne doivent contenir directement que des éléments &lt;li&gt;, &lt;script&gt; ou &lt;template&gt; <span class="state">après ouverture des contenus dépliables (3)</span>
+          
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>.mt-6 ; #newsletter-registration ; .fr-link[data-fr-js-link-actionee=&quot;true&quot;][rel=&quot;noopener external&quot;] ; .edu-link &gt; .fr-logo ; a[href$=&quot;info.gouv.fr&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).</td>
+      </tr>
+      <tr>
+        <td><strong>10.7</strong></td>
+        <td>Présentation</td>
+        <td><span class="source source-heuristique">Heuristique</span></td>
+        <td><code>input[type=&quot;range&quot;]:focus:not(:focus-visible)::-webkit-slider-thumb ; [contenteditable]:not([contenteditable=&quot;false&quot;]):focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible), a:focus:not(:focus-visible), audio:focus:not(:focus-visible)[controls], button:focus:not(:focus-visible), details:focus:not(:focus-visible), details &gt; summary:first-of-type:focus:not(:focus-visible), input:focus:not(:focus-visible), input[type=&quot;button&quot;]:focus:not(:focus-visible), input[type=&quot;checkbox&quot;]:focus:not(:focus-visible) ~ label::before, input[type=&quot;image&quot;]:focus:not(:focus-visible), input[type=&quot;radio&quot;]:focus:not(:focus-visible) ~ label::before, input[type=&quot;reset&quot;]:focus:not(:focus-visible), input[type=&quot;submit&quot;]:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible), video:focus:not(:focus-visible)[controls] ; .fr-mega-menu:focus ; .fr-modal:focus</code></td>
+        <td>4 règle(s) CSS suppriment l'indicateur de focus (outline) sans alternative visible dans la même règle. Vérifier au clavier que la prise de focus reste visible.</td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#\34 cad4f28-6978-4a6b-823e-12e14847b7c9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(1) &gt; .fr-icon-road-map-line.fr-link--icon-left[href$=&quot;explorer-les-cartes/&quot;] ; #\34 cad4f28-6978-4a6b-823e-12e14847b7c9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(2) &gt; .fr-icon-search-line.fr-link--icon-left[href$=&quot;search&quot;] ; #\34 cad4f28-6978-4a6b-823e-12e14847b7c9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(3) &gt; .fr-icon-database-line.fr-link--icon-left[href$=&quot;publier-une-donnee&quot;] ; #\34 cad4f28-6978-4a6b-823e-12e14847b7c9-menu &gt; .fr-menu__list &gt; ul &gt; li &gt; .bouton-cartes-gouv[target=&quot;_self&quot;][href$=&quot;decouvrir&quot;] ; .mt-6</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">après ouverture des contenus dépliables (3)</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fsearch">
+      <h2 id="page-https%3A%2F%2Fcartes.gouv.fr%2Frechercher-une-donnee%2Fsearch">https://cartes.gouv.fr/rechercher-une-donnee/search</h2>
+      <p>6 règle(s) en échec — 37 règle(s) conformes — 1 à vérifier manuellement.</p>
+      
+      <p class="interactions">Scénarios d'interaction : 2 contenu(s) dépliable(s) et 0 modale(s) ouverts puis réanalysés (Aide · Services) ; à 320 px, menu ouvert via Menu · Aide · Services.</p>
+      
+      <table>
+        <caption>Violations détectées sur https://cartes.gouv.fr/rechercher-une-donnee/search</caption>
+        <thead>
+          <tr>
+            <th scope="col">Règle axe</th>
+            <th scope="col">Critère(s) RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Sévérité</th>
+            <th scope="col">Occurrences</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><code>aria-valid-attr-value</code></td>
+        <td><strong>8.2</strong></td>
+        <td>Éléments obligatoires</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>3</td>
+        <td>
+          Les attributs ARIA doivent comporter des valeurs valides
+          
+          <details>
+            <summary>Détails (3 exemple(s))</summary>
+            <ul>
+              <li><code>gn-ui-button[title=&quot;Thèmes&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; extraclass=&quot;bg-background w-full !p-[8px] !pl-[16px]&quot; cdkoverlayorigin=&quot;&quot; title=&quot;Thèmes&quot; aria-owns=&quot;dropdown-multiselect-4137&quot;&gt;</pre></li><li><code>gn-ui-button[title=&quot;Producteur&quot;]</code><pre>&lt;gn-ui-button type=&quot;outline&quot; extraclass=&quot;bg-background w-full !p-[8px] !pl-[16px]&quot; cdkoverlayorigin=&quot;&quot; title=&quot;Producteur&quot; aria-owns=&quot;dropdown-multiselect-3724&quot;&gt;</pre></li><li><code>.min-w-0</code><pre>&lt;gn-ui-button type=&quot;outline&quot; cdkoverlayorigin=&quot;&quot; class=&quot;grow min-w-0&quot; title=&quot;Trier par :&quot; aria-owns=&quot;trier-par-&quot; style=&quot;--gn-ui-button-padding: 8px 8px 8px 16px;&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>button-name</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-critical">Critique</span></td>
+        <td>4</td>
+        <td>
+          Les boutons doivent avoir un texte perceptible
+          
+          <details>
+            <summary>Détails (4 exemple(s))</summary>
+            <ul>
+              <li><code>.absolute</code><pre>&lt;button type=&quot;button&quot; class=&quot;absolute border-0 border-gray-300 border-l-[1px] focus:text-primary-darkest gn-ui-btn-light hover:border-gray-500 hover:text-primary-darkest inset-y-[--icon-padding] right-[--icon-padding] text-primary&quot;&gt;</pre></li><li><code>gn-ui-button[title=&quot;Thèmes&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .h-6.w-6[data-test=&quot;dropdown-clear&quot;]</code><pre>&lt;button data-test=&quot;dropdown-clear&quot; class=&quot;h-6 w-6 flex items-center justify-center&quot;&gt;&lt;!----&gt;&lt;/button&gt;</pre></li><li><code>gn-ui-button[title=&quot;Producteur&quot;] &gt; .\!p-\[8px\].\!pl-\[16px\].bg-background &gt; .h-6.w-6[data-test=&quot;dropdown-clear&quot;]</code><pre>&lt;button data-test=&quot;dropdown-clear&quot; class=&quot;h-6 w-6 flex items-center justify-center&quot;&gt;&lt;!----&gt;&lt;/button&gt;</pre></li><li><code>.\!px-\[8px\]</code><pre>&lt;button type=&quot;button&quot; class=&quot;!px-[8px] gn-ui-btn-outline&quot;&gt;</pre></li>
+            </ul>
+            <p><a href="https://dequeuniversity.com/rules/axe/4.14/button-name?application=axeAPI&amp;lang=fr" rel="noopener noreferrer">Documentation de la règle</a></p>
+          </details>
+        </td>
+      </tr>
+      <tr>
+        <td><code>list</code></td>
+        <td><strong>9.3</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          &lt;ul&gt; et &lt;ol&gt; ne doivent contenir directement que des éléments &lt;li&gt;, &lt;script&gt; ou &lt;template&gt;
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>nested-interactive</code></td>
+        <td><strong>7.1</strong></td>
+        <td>Scripts</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>2</td>
+        <td>
+          Verifier que les éléments interactifs ne sont pas imbriqués
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>rgaa-placeholder-only-label</code></td>
+        <td><strong>11.1</strong></td>
+        <td>Formulaires</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          Le placeholder est le seul nom du champ et ne constitue pas une étiquette
+          
+        </td>
+      </tr>
+      <tr>
+        <td><code>list</code></td>
+        <td><strong>9.3</strong></td>
+        <td>Structuration</td>
+        <td><span class="impact impact-serious">Sérieuse</span></td>
+        <td>1</td>
+        <td>
+          &lt;ul&gt; et &lt;ol&gt; ne doivent contenir directement que des éléments &lt;li&gt;, &lt;script&gt; ou &lt;template&gt; <span class="state">après ouverture des contenus dépliables (2)</span>
+          
+        </td>
+      </tr></tbody>
+      </table>
+      
+      <table>
+        <caption>Signalements à vérifier manuellement sur https://cartes.gouv.fr/rechercher-une-donnee/search (non bloquants)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Critère RGAA</th>
+            <th scope="col">Thématique</th>
+            <th scope="col">Source</th>
+            <th scope="col">Cible</th>
+            <th scope="col">À vérifier</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>a[rel=&quot;noopener noreferrer&quot;][_ngcontent-ng-c274501125=&quot;&quot;][target=&quot;_blank&quot;] ; #newsletter-registration ; .fr-link[data-fr-js-link-actionee=&quot;true&quot;][rel=&quot;noopener external&quot;] ; .edu-link &gt; .fr-logo ; a[href$=&quot;info.gouv.fr&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement).</td>
+      </tr>
+      <tr>
+        <td><strong>10.7</strong></td>
+        <td>Présentation</td>
+        <td><span class="source source-heuristique">Heuristique</span></td>
+        <td><code>input[type=&quot;range&quot;]:focus:not(:focus-visible)::-webkit-slider-thumb ; [contenteditable]:not([contenteditable=&quot;false&quot;]):focus:not(:focus-visible), [tabindex]:focus:not(:focus-visible), a:focus:not(:focus-visible), audio:focus:not(:focus-visible)[controls], button:focus:not(:focus-visible), details:focus:not(:focus-visible), details &gt; summary:first-of-type:focus:not(:focus-visible), input:focus:not(:focus-visible), input[type=&quot;button&quot;]:focus:not(:focus-visible), input[type=&quot;checkbox&quot;]:focus:not(:focus-visible) ~ label::before, input[type=&quot;image&quot;]:focus:not(:focus-visible), input[type=&quot;radio&quot;]:focus:not(:focus-visible) ~ label::before, input[type=&quot;reset&quot;]:focus:not(:focus-visible), input[type=&quot;submit&quot;]:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible), video:focus:not(:focus-visible)[controls] ; .fr-mega-menu:focus ; .fr-modal:focus</code></td>
+        <td>4 règle(s) CSS suppriment l'indicateur de focus (outline) sans alternative visible dans la même règle. Vérifier au clavier que la prise de focus reste visible.</td>
+      </tr>
+      <tr>
+        <td><strong>3.2</strong></td>
+        <td>Couleurs</td>
+        <td><span class="source source-axe">axe-core</span></td>
+        <td><code>#\32 6a3f112-60fe-454f-8d00-fbed776c33b9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(1) &gt; .fr-icon-road-map-line.fr-link--icon-left[href$=&quot;explorer-les-cartes/&quot;] ; #\32 6a3f112-60fe-454f-8d00-fbed776c33b9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(2) &gt; .fr-icon-search-line.fr-link--icon-left[href$=&quot;search&quot;] ; #\32 6a3f112-60fe-454f-8d00-fbed776c33b9-menu &gt; .fr-menu__list &gt; ul &gt; dsfr-link:nth-child(3) &gt; .fr-icon-database-line.fr-link--icon-left[href$=&quot;publier-une-donnee&quot;] ; #\32 6a3f112-60fe-454f-8d00-fbed776c33b9-menu &gt; .fr-menu__list &gt; ul &gt; li &gt; .bouton-cartes-gouv[target=&quot;_self&quot;][href$=&quot;decouvrir&quot;] ; a[rel=&quot;noopener noreferrer&quot;][_ngcontent-ng-c274501125=&quot;&quot;][target=&quot;_blank&quot;]</code></td>
+        <td>Les éléments doivent avoir un contraste de couleurs suffisant (règle axe « color-contrast », à confirmer manuellement). <span class="state">après ouverture des contenus dépliables (2)</span></td>
+      </tr></tbody>
+      </table>
+    </section>
+
+</body>
+</html>
