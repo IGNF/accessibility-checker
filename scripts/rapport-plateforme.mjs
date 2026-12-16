@@ -4,8 +4,9 @@
  * synthèse visuelle (taux indicatif, sévérités, thématiques, pages les plus touchées),
  * fiches d'anomalies prioritaires avec impact utilisateur et correction, résultats par
  * page, parcours, signalements « à vérifier », mosaïque de couverture des 106 critères
- * et annexe détaillée repliable. Produit <dossier>/rapport-complet.html et, si
- * google-chrome est disponible, <dossier>/rapport-complet.pdf (annexes dépliées).
+ * et annexe détaillée repliable. Produit le rapport HTML, une grille CSV des
+ * 106 critères sans verdict de conformité automatisé et, si Google Chrome est
+ * disponible, le rapport PDF.
  *
  * Usage : node scripts/rapport-plateforme.mjs <dossier-de-sortie-rgaa-ci> [--nom "Cartes.gouv.fr"]
  *         [--connecte <regex des URL de l'espace connecté>] [--seuil-ia 0.7] [--note <texte>] [--sans-pdf]
@@ -583,8 +584,8 @@ const tableauRevue = (groupes, ia) =>
   `<table><thead><tr><th>Critère</th><th>Intitulé</th><th>Constats distincts</th><th>Quoi vérifier et où</th></tr></thead><tbody>${lignesRevue(groupes, ia) || '<tr><td colspan="4">Aucun signalement</td></tr>'}</tbody></table>`;
 const analysesIncompletes = [
   ...(d.errors ?? []),
-  ...pages.filter((p) => p.interactions?.aborted).map((p) => ({
-    url: p.url, error: `interactions interrompues : ${p.interactions.aborted}`
+  ...d.pages.filter((p) => p.interactions?.aborted).map((p) => ({
+    url: p.url, parcours: p.parcours, error: `interactions interrompues : ${p.interactions.aborted}`
   }))
 ];
 const criteresSansTest = Object.keys(INTITULES).filter((c) => !testes.includes(c)).sort(numSort);
@@ -656,6 +657,85 @@ const contenuCsv = [
   })
 ].map((row) => row.map(csvCell).join(';')).join('\r\n');
 
+const violationsParCritereGrille = new Map();
+const signalementsParCritereGrille = new Map();
+for (const p of d.pages) {
+  const contexte = `${p.url}${p.parcours ? ` (parcours « ${p.parcours} »)` : ''}`;
+  for (const v of p.violations) {
+    for (const c of v.rgaaCriteria ?? []) {
+      if (!INTITULES[c]) continue;
+      const details = violationsParCritereGrille.get(c) ?? [];
+      const cibles = [...new Set((v.nodes ?? []).map((node) => node.target).filter(Boolean))];
+      details.push(`${contexte}${v.state ? ` — ${v.state}` : ''} — ${v.rule} (${SEV[v.impact] ?? v.impact}) : ${v.help}${cibles.length ? ` — cible(s) : ${cibles.join(' | ')}` : ''}`);
+      violationsParCritereGrille.set(c, details);
+    }
+  }
+  for (const f of p.findings ?? []) {
+    if (!INTITULES[f.criterion]) continue;
+    const details = signalementsParCritereGrille.get(f.criterion) ?? [];
+    details.push(`${contexte}${f.state ? ` — ${f.state}` : ''} — ${f.source ?? 'signalement'}${f.target ? ` — cible : ${f.target}` : ''} : ${f.message}${typeof f.confidence === 'number' ? ` (confiance déclarée : ${Math.round(f.confidence * 100)} %)` : ''}`);
+    signalementsParCritereGrille.set(f.criterion, details);
+  }
+}
+const couvertureAuto = new Set(d.coverage.auto ?? []);
+const couvertureRevue = new Set(d.coverage.review ?? []);
+const perimetreGrille = d.pages.map((p) => `${p.url}${p.parcours ? ` (parcours « ${p.parcours} »)` : ''}`).join(' | ');
+const analysesIncompletesGrille = analysesIncompletes.map((e) =>
+  `${e.url}${e.parcours ? ` (parcours « ${e.parcours} »)` : ''} : ${e.error}`
+).join(' | ');
+const contenuGrilleCsv = [
+  [
+    'Date du rapport',
+    'Critère RGAA',
+    'Thématique',
+    'Intitulé officiel',
+    'Couverture de l’outil',
+    'Synthèse des constats automatiques',
+    'Périmètre analysé (URLs et parcours)',
+    'Violations détectées (règle, sévérité, état, cibles)',
+    'Signalements à vérifier (source, état, cible, message)',
+    'Analyses incomplètes',
+    'Verdict auditeur (C/NC/NA/NT) — à remplir',
+    'Commentaires et preuves de l’auditeur — à remplir'
+  ],
+  ...Object.keys(INTITULES).sort(numSort).map((c) => {
+    const violations = violationsParCritereGrille.get(c) ?? [];
+    const signalements = signalementsParCritereGrille.get(c) ?? [];
+    const estAutomatique = couvertureAuto.has(c);
+    const estRevue = couvertureRevue.has(c);
+    const couverture = estAutomatique && estRevue
+      ? 'Automatique et à vérifier manuellement'
+      : estAutomatique
+        ? 'Automatique'
+        : estRevue
+          ? 'À vérifier manuellement'
+          : 'Non couverte — audit manuel requis';
+    const synthese = violations.length
+      ? 'Violation détectée automatiquement — à interpréter dans son contexte'
+      : signalements.length
+        ? 'Signalement(s) à vérifier — pas une non-conformité établie'
+        : estAutomatique
+          ? 'Aucune violation détectée — ne signifie pas « conforme »'
+          : estRevue
+            ? 'Aucun signalement — contrôle manuel requis'
+            : 'Aucun test automatique — contrôle manuel requis';
+    return [
+      date,
+      c,
+      theme(c),
+      INTITULES[c],
+      couverture,
+      synthese,
+      perimetreGrille,
+      violations.join(' | '),
+      signalements.join(' | '),
+      analysesIncompletesGrille,
+      '',
+      ''
+    ];
+  })
+].map((row) => row.map(csvCell).join(';')).join('\r\n');
+
 const u = d.aiUsage;
 let n = 0;
 const sommaire = [];
@@ -674,6 +754,7 @@ ${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distin
 ${tableauRevue(iaParCritere, true)}` : ''}
 ${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}${f.target ? ` <code class="sel">${esc(f.target)}</code>` : ''}</li>`).join('')}</ul>` : ''}
 <h3>Contrôles à compléter même sans signalement</h3>
+<p><a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
 <p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
 ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
 
@@ -806,6 +887,9 @@ console.log(`HTML : ${sortieHtml}`);
 const sortieCsv = join(dossier, 'plan-actions.csv');
 writeFileSync(sortieCsv, `\uFEFF${contenuCsv}\r\n`, 'utf8');
 console.log(`CSV  : ${sortieCsv}`);
+const sortieGrille = join(dossier, 'grille-audit-rgaa.csv');
+writeFileSync(sortieGrille, `\uFEFF${contenuGrilleCsv}\r\n`, 'utf8');
+console.log(`Grille RGAA : ${sortieGrille}`);
 if (!SANS_PDF) {
   const sortiePdf = join(dossier, 'rapport-complet.pdf');
   // Version imprimable : toutes les sections repliables sont dépliées

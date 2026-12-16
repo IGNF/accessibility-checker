@@ -17,6 +17,17 @@ avec une **table de correspondance règles axe → critères RGAA** ([src/rgaa-m
 Suivez le [guide développeur](GUIDE-DEVELOPPEUR.md) (2 fichiers à créer, 5 minutes).
 Pour lancer un audit depuis votre poste : [guide d'utilisation en local](GUIDE-UTILISATION-LOCALE.md).
 
+## Se repérer dans le dépôt
+
+| Si vous cherchez… | Où aller |
+|---|---|
+| Un audit, une grille CSV ou un rapport archivé | [Index des rapports](rapports/README.md) |
+| Les constats destinés à l'équipe Cartes.gouv.fr | [Livrable Cartes.gouv.fr](dev-cartes.gouv/README.md) |
+| Les supports de présentation de l'outil | [Présentations](presentation/) |
+| Les améliorations envisagées | [Pistes restantes](docs/pistes-amelioration-concurrents.md) |
+| Un exemple à adapter | [Configurations par plateforme](configs/plateformes/) et [exemples de parcours](exemples/) |
+| Le code et les tests | [CLI](bin/), [moteur et rapports](src/), [scénario Cypress](cypress/e2e/) et [tests](test/) |
+
 ## Installation
 
 ```bash
@@ -311,8 +322,9 @@ Deux rapports sont générés dans le dossier de sortie :
 
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF,
-avec un plan d’actions CSV :
+avec un plan d’actions CSV et une grille d’audit RGAA des 106 critères à compléter :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
+Le fichier `grille-audit-rgaa.csv` sépare les constats et la couverture de l’outil du verdict auditeur (C/NC/NA/NT), laissé vide. « Aucune violation détectée » ne signifie pas « conforme » ; les signalements, violations, URLs, états et analyses incomplètes sont fournis pour guider la revue.
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
 La première rubrique, « À vérifier manuellement », sépare les analyses interrompues à reprendre, les signalements à confirmer (destination, cible et état ou parcours) et les contrôles à compléter même sans signalement. Les anomalies automatiques documentées restent dans les rubriques de correction ; le score en tête mesure l’absence de violation détectée, pas la conformité RGAA.
 Dans les fiches prioritaires, chaque règle n’affiche son intitulé qu’une fois, suivi des éléments fautifs (trois visibles, les suivants repliés dans le HTML, dépliés dans le PDF). L’annexe résume chaque destination par critère et règle, avec un lien vers la fiche, sans répéter les intitulés.

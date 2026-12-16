@@ -38,9 +38,10 @@ const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }, options = {
   assert.equal(readFileSync(cheminJson, 'utf8'), source);
   const html = readFileSync(join(dossier, 'rapport-complet.html'), 'utf8');
   const csv = readFileSync(join(dossier, 'plan-actions.csv'), 'utf8');
+  const grille = readFileSync(join(dossier, 'grille-audit-rgaa.csv'), 'utf8');
   const section = html.slice(html.indexOf('>Autres anomalies</h2>'), html.indexOf('>Résultats par destination</h2>'));
   assert.ok(section);
-  return { html, section, csv };
+  return { html, section, csv, grille };
 };
 
 test('regroupe les intitulés compacts sans perdre les cibles ni compter deux fois une destination', (t) => {
@@ -193,6 +194,44 @@ test('la revue IA conserve les messages distincts pour une même cible', (t) => 
   assert.match(html, /2 constats distincts parmi 2 observations retenues/);
   assert.match(html, /Titre générique/);
   assert.match(html, /Titre portant un nom de produit erroné/);
+});
+
+test('exporte une grille de 106 critères sans préremplir le verdict de l’auditeur', (t) => {
+  const signalement = {
+    criterion: '9.3',
+    source: 'heuristique',
+    target: '#liste',
+    state: 'après ouverture du menu',
+    message: 'Vérifier la structure de la liste'
+  };
+  const { grille } = generer(t, [
+    page('a', [violation([noeud('#titre')])]),
+    { ...page('b', []), parcours: 'Ouverture du menu', interactions: { aborted: 'navigation imprévue' }, findings: [signalement] }
+  ], { auto: ['9.1', '9.2'], review: ['9.3'] }, {
+    errors: [{ url: 'https://exemple.fr/inaccessible', error: 'timeout' }]
+  });
+  const lignes = grille.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+  assert.match(lignes[0], /^"Date du rapport";"Critère RGAA";/);
+  assert.match(lignes[0], /;"Verdict auditeur \(C\/NC\/NA\/NT\) — à remplir";"Commentaires et preuves de l’auditeur — à remplir"$/);
+  const referentiel = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
+  const criteres = lignes.slice(1).map((ligne) => ligne.match(/^"[^"]+";"([^"]+)";/)?.[1]);
+  assert.equal(lignes.length, 107);
+  assert.deepEqual([...criteres].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })),
+    Object.keys(referentiel).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })));
+
+  const dateRapport = lignes[1].match(/^"([^"]+)";/)?.[1];
+  const ligne = (critere) => lignes.find((l) => l.startsWith(`"${dateRapport}";"${critere}";`));
+  assert.match(ligne('9.1'), /"Automatique";"Violation détectée automatiquement/);
+  assert.match(ligne('9.1'), /heading-order.*#titre/);
+  assert.match(ligne('9.2'), /"Automatique";"Aucune violation détectée — ne signifie pas « conforme »"/);
+  assert.match(ligne('9.3'), /"À vérifier manuellement";"Signalement\(s\) à vérifier/);
+  assert.match(ligne('9.3'), /après ouverture du menu.*#liste.*Vérifier la structure de la liste/);
+  assert.match(ligne('1.1'), /"Non couverte — audit manuel requis";"Aucun test automatique — contrôle manuel requis"/);
+  assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/inaccessible : timeout/);
+  assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/b \(parcours « Ouverture du menu »\) : interactions interrompues/);
+  assert.ok(lignes.slice(1).every((l) => l.endsWith(';"";""')));
+  const { html } = generer(t, [page('a', [])]);
+  assert.match(html, /href="grille-audit-rgaa\.csv"/);
 });
 
 test('protège les cellules CSV contre l’interprétation comme formule de tableur', (t) => {
