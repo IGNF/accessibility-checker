@@ -7,6 +7,7 @@ import { runCrossPageChecks } from './cross-page-checks.js';
 import { runAiChecks } from './ai-checker.js';
 import { coveredCriteria } from './rgaa-mapping.js';
 import { compareReports } from './baseline.js';
+import { appliquerSeveriteMetier } from './severity.js';
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,6 +93,9 @@ export async function runAudit(conf) {
   const pages = existsSync(resultsFile)
     ? readFileSync(resultsFile, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
     : [];
+  for (const page of pages) {
+    page.violations = page.violations.map((violation) => appliquerSeveriteMetier(page.url, violation));
+  }
   rmSync(resultsFile, { force: true });
   const capturesCount = cleanCaptures(capturesDir, pages);
 
