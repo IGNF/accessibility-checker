@@ -336,6 +336,8 @@ Le fichier `plan-actions.csv` contient une ligne par constat distinct (critère,
 Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels
 livrés, archives) sont regroupés dans `rapports/` : voir [rapports/README.md](rapports/README.md).
 
+Pour prioriser la revue assistée par IA, voir le [classement des contrôles manuels RGAA par difficulté](docs/classement-controles-manuels-ia.md), établi à partir de l'audit public de Cartes.gouv.fr.
+
 En cas d'échec d'analyse inexpliqué (SSO, SPA), `RGAA_DEBUG=1` enregistre une capture d'écran du
 navigateur dans `<sortie>/captures-echecs/`.
 
