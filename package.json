@@ -4,7 +4,7 @@
   "description": "Outil de tests d'accessibilité RGAA automatisés pour chaînes d'intégration continue (CI)",
   "type": "module",
   "bin": {
-    "rgaa-ci": "./bin/rgaa-ci.js"
+    "rgaa-ci": "bin/rgaa-ci.js"
   },
   "scripts": {
     "test": "node bin/rgaa-ci.js --config rgaa.config.json",
@@ -31,7 +31,22 @@
   "license": "MIT",
   "dependencies": {
     "axe-core": "^4.14.1",
-    "cypress": "^15.21.1",
     "cypress-axe": "^1.5.0"
+  },
+  "main": "cypress.config.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IGNF/accessibility-checker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/IGNF/accessibility-checker/issues"
+  },
+  "homepage": "https://github.com/IGNF/accessibility-checker#readme",
+  "devDependencies": {
+    "cypress": "^16.6.0"
   }
 }

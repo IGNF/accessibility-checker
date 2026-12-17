@@ -308,6 +308,18 @@ Les signalements restent « à vérifier » et ne font jamais échouer la CI.
 | `1` | Violations au-delà du seuil → le pipeline échoue |
 | `2` | Erreur d'exécution (config invalide, analyse partielle ou pages inaccessibles) |
 
+### Exceptions de sévérité métier
+
+Sur les hôtes `catalogue-archivage.ign.fr` (notamment
+https://catalogue-archivage.ign.fr) et `prod-si-patrimoine-app.ign.fr`
+(notamment http://prod-si-patrimoine-app.ign.fr:8080), les violations `color-contrast`
+et `html-has-lang` de sévérité axe `serious` sont reclassées en `moderate`.
+Cette politique s'applique aux pages et aux parcours, dans les rapports et le calcul
+du seuil CI. La sévérité d'origine est conservée dans le champ JSON `impactOriginal`.
+Ces défauts restent présents : le reclassement n'est pas une correction
+d'accessibilité. Avec le seuil par défaut `serious`, ils ne sont plus bloquants ;
+avec `--fail-on moderate`, ils le restent. Les autres hôtes et règles sont inchangés.
+
 ## Rapports
 
 Deux rapports sont générés dans le dossier de sortie :

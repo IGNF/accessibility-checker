@@ -30,9 +30,22 @@ import {
   newViolations
 } from '../../src/interactions.js';
 import { prepareCapture, contrastData } from '../../src/captures.js';
+import { normaliserRedirectionHsts } from '../../src/navigation.js';
 import frLocale from 'axe-core/locales/fr.json';
 
-const conf = Cypress.env('rgaa');
+// Lecture synchrone nécessaire pour déclarer les tests et préparer les règles axe.
+const conf = Cypress.expose('rgaa');
+let identifiants;
+
+// Charge le reste de la configuration avant les tests, sans journaliser les secrets.
+before(() => {
+  const cles = conf.login ? ['rgaa', 'RGAA_LOGIN_USER', 'RGAA_LOGIN_PASSWORD'] : ['rgaa'];
+  cy.env(cles, { log: false }).then((valeurs) => {
+    Object.assign(conf, valeurs.rgaa);
+    identifiants = valeurs;
+  });
+});
+
 const SETTLE_MS = 500; // laisse les transitions d'ouverture/fermeture se terminer
 
 const AXE_OPTIONS = {
@@ -286,10 +299,11 @@ function fillLoginForm({ user, password, usernameSelector, passwordSelector, sub
  * page échoueraient.
  */
 function restoreLoginSession() {
+  // Les identifiants proviennent de cy.env(), chargé par le hook before, pas de expose.
   const creds = {
     ...conf.login,
-    user: Cypress.env('RGAA_LOGIN_USER'),
-    password: Cypress.env('RGAA_LOGIN_PASSWORD')
+    user: identifiants.RGAA_LOGIN_USER,
+    password: identifiants.RGAA_LOGIN_PASSWORD
   };
   const loginUrl = conf.login.url ?? conf.urls[0];
   const siteOrigin = new URL(loginUrl).origin;
@@ -342,6 +356,11 @@ function openPage(url, page) {
   // Neutralise la CSP (en-tête et balise meta) qui bloquerait l'injection d'axe-core
   cy.intercept({ resourceType: 'document' }, (req) => {
     req.continue((res) => {
+      // Applique HSTS avant la réécriture Cypress pour éviter une URL malformée
+      // lorsqu'un serveur HTTPS redirige vers HTTP sur le même hôte.
+      if (res.headers.location) {
+        res.headers.location = normaliserRedirectionHsts(req.url, res.headers.location, res.headers['strict-transport-security']);
+      }
       delete res.headers['content-security-policy'];
       delete res.headers['content-security-policy-report-only'];
       if (typeof res.body === 'string') {

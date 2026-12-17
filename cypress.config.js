@@ -9,6 +9,10 @@ export default defineConfig({
     video: false,
     screenshotOnRunFailure: false,
     setupNodeEvents(on, config) {
+      // Cypress 16 : expose rend ces champs disponibles dès la déclaration des tests.
+      // La configuration complète et les identifiants restent accessibles via cy.env().
+      const { urls, ignoreRules, login, parcours } = config.env.rgaa;
+      config.expose = { ...config.expose, rgaa: { urls, ignoreRules, login, parcours } };
       on('task', {
         // Chaque page auditée est ajoutée au fichier de résultats (NDJSON)
         rgaaResult(page) {
