@@ -14,12 +14,16 @@ depuis leur poste**, sans passer par la CI. Aucune connaissance de Cypress n'est
 - **git** ;
 - ~500 Mo d'espace disque (le binaire Cypress est téléchargé à l'installation).
 
-Sous Linux, si Cypress refuse de démarrer, installez ses dépendances système :
+Sous Ubuntu 24.04, si Cypress refuse de démarrer, installez ses dépendances système :
 
 ```bash
-sudo apt-get install libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev \
-  libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+sudo apt update
+sudo apt install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev \
+  libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb
 ```
+
+Sur les versions d’Ubuntu où le paquet s’appelle encore `libasound2`,
+utilisez ce nom à la place de `libasound2t64`.
 
 ## 2. Installation (une seule fois)
 
