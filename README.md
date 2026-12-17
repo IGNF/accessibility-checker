@@ -30,6 +30,12 @@ Pour lancer un audit depuis votre poste : [guide d'utilisation en local](GUIDE-U
 
 ## Installation
 
+Node.js 22, 24 ou 26 et versions ultérieures est requis par Cypress 16.
+Le fichier `.npmrc` active temporairement `legacy-peer-deps` : la version publiée
+de `cypress-axe` ne déclare pas encore sa compatibilité avec Cypress 16. Cette option
+désactive la vérification des dépendances pair par npm et devra être retirée dès
+qu'une version compatible sera publiée.
+
 ```bash
 npm install
 ```

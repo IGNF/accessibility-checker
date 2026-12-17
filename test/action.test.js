@@ -44,3 +44,10 @@ test("l'empreinte du cache utilise le verrou de l'action, même hors du dépôt 
 test("le seuil n'est appliqué que si l'audit a produit un code de sortie", () => {
   assert.match(action, /- name: Application du seuil d'échec\n      if: always\(\) && steps\.run\.outputs\.exit-code != ''\n      shell: bash\n      run: exit "\$\{\{ steps\.run\.outputs\.exit-code \}\}"/);
 });
+
+test("les installations CI utilisent une version de Node compatible avec Cypress", () => {
+  const workflow = readFileSync(new URL('../.github/workflows/accessibility.yml', import.meta.url), 'utf8');
+  assert.match(action, /node-version: 22/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(readFileSync(new URL('../.npmrc', import.meta.url), 'utf8'), /^legacy-peer-deps=true$/m);
+});

@@ -10,7 +10,7 @@ depuis leur poste**, sans passer par la CI. Aucune connaissance de Cypress n'est
 
 ## 1. Prérequis
 
-- **Node.js ≥ 18** — vérifiez avec `node --version` ;
+- **Node.js 22, 24 ou 26 et ultérieure** — vérifiez avec `node --version` ;
 - **git** ;
 - ~500 Mo d'espace disque (le binaire Cypress est téléchargé à l'installation).
 
@@ -119,8 +119,8 @@ Choisissez « E2E Testing », puis la spec `rgaa.cy.js`.
 
 ## 7. Problèmes fréquents
 
-**`command not found: node` ou version < 18**
-Installez Node.js ≥ 18 (par exemple via [nvm](https://github.com/nvm-sh/nvm) :
+**`command not found: node` ou version incompatible**
+Installez une version compatible de Node.js (par exemple via [nvm](https://github.com/nvm-sh/nvm) :
 `nvm install --lts`).
 
 **L'installation de Cypress échoue derrière un proxy d'entreprise**
