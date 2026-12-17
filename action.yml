@@ -93,11 +93,18 @@ runs:
       with:
         node-version: 20
 
+    - name: Empreinte des dépendances
+      id: dependencies
+      shell: bash
+      run: |
+        HASH=$(sha256sum < "$GITHUB_ACTION_PATH/package-lock.json")
+        echo "hash=${HASH%% *}" >> "$GITHUB_OUTPUT"
+
     - name: Cache du binaire Cypress
       uses: actions/cache@v4
       with:
         path: ~/.cache/Cypress
-        key: cypress-${{ runner.os }}-${{ hashFiles(format('{0}/package-lock.json', github.action_path)) }}
+        key: cypress-${{ runner.os }}-${{ steps.dependencies.outputs.hash }}
 
     - name: Installation de rgaa-ci
       shell: bash
@@ -168,6 +175,6 @@ runs:
           await script({ github, context, core }, process.env.REPORT_DIR);
 
     - name: Application du seuil d'échec
-      if: always()
+      if: always() && steps.run.outputs.exit-code != ''
       shell: bash
       run: exit "${{ steps.run.outputs.exit-code }}"
