@@ -52,9 +52,8 @@ export async function runAudit(conf) {
     process.env.CYPRESS_RGAA_LOGIN_PASSWORD = process.env.RGAA_LOGIN_PASSWORD;
   }
 
-  const run = await cypress.run({
+  const options = {
     project: PKG_ROOT,
-    browser: 'electron',
     quiet: conf.quiet,
     config: {
       viewportWidth: conf.viewportSize.width,
@@ -84,7 +83,15 @@ export async function runAudit(conf) {
         resultsFile
       }
     }
-  });
+  };
+
+  // Electron est déprécié par Cypress : Chrome par défaut (RGAA_BROWSER pour en choisir un autre), Electron en repli
+  const browser = process.env.RGAA_BROWSER || 'chrome';
+  let run = await cypress.run({ ...options, browser });
+  if (run.status === 'failed' && run.totalTests === undefined && browser !== 'electron') {
+    if (!conf.quiet) console.warn(`⚠ Navigateur « ${browser} » introuvable, repli sur Electron (déprécié).`);
+    run = await cypress.run({ ...options, browser: 'electron' });
+  }
 
   if (run.status === 'failed' && run.failures) {
     throw new Error(`Cypress n'a pas pu s'exécuter : ${run.message}`);
