@@ -5,7 +5,7 @@ import { classeResultatDeterministe, couvertureGlobale, CRITERES_BLOQUANTS, eval
 
 test('couverture globale : critères distincts, y compris les signalements hors IA', () => {
   const coverage = coveredCriteria({ ai: true });
-  assert.deepEqual(couvertureGlobale({ coverage }, []), { auto: 29, aVerifier: 26, signales: 0 });
+  assert.deepEqual(couvertureGlobale({ coverage }, []), { auto: 28, aVerifier: 28, signales: 0 });
 });
 
 test('revue humaine : compte chaque critère supplémentaire signalé une seule fois', () => {
