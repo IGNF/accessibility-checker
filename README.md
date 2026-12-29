@@ -328,15 +328,26 @@ avec `--fail-on moderate`, ils le restent. Les autres hôtes et règles sont inc
 
 ## Rapports
 
-Deux rapports sont générés dans le dossier de sortie :
+Les fichiers suivants sont produits dans le dossier de sortie :
 
 - `rgaa-report.json` : exploitable en CI (par exemple pour un commentaire de merge request).
   Chaque page y liste aussi ses liens internes (`links`), utiles pour élargir l'échantillon —
   notamment découvrir les pages d'un espace connecté ;
 - `rgaa-report.html` : rapport lisible avec critères RGAA, thématiques, sévérités, extraits HTML
   fautifs et captures d'écran ;
+- `grille-audit-manuel.csv` : une ligne par critère, page et parcours, avec les constats
+  automatiques et signalements associés. L'auditeur renseigne le verdict (C : conforme,
+  NC : non conforme, NA : non applicable, NT : non testé) et les preuves selon les
+  [tests officiels du RGAA](https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/).
+  Un verdict vide signifie non évalué. La grille ne modifie pas le résultat CI ; les
+  signalements inter-pages restent consultables dans les rapports HTML et JSON ;
 - `captures/` : captures d'écran des éléments fautifs, référencées par les deux rapports (à
   conserver avec eux, par exemple dans le même artefact CI).
+
+Une grille existante n'est jamais écrasée par une nouvelle analyse. Pour obtenir une grille
+adaptée à un nouveau périmètre, utilisez un autre dossier de sortie ; vérifiez également les
+pages ou parcours en erreur et complétez le périmètre d'audit nécessaire. Un contrôle automatique
+d'un critère n'évalue pas nécessairement tous ses tests et ne prouve pas sa conformité.
 
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF,
@@ -363,6 +374,9 @@ navigateur dans `<sortie>/captures-echecs/`.
 
 Ce dépôt est aussi une **action composite** ([action.yml](action.yml)) : n'importe quel projet
 GitHub peut l'utiliser sans rien installer, en quelques lignes :
+
+Les runners auto-hébergés doivent utiliser GitHub Actions Runner 2.327.1 ou une version
+ultérieure pour exécuter les actions basées sur Node.js 24. L'audit utilise toujours Node.js 22.
 
 ```yaml
 # .github/workflows/rgaa.yml du projet consommateur

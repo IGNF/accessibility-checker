@@ -7,7 +7,8 @@ import {
   AXE_INCOMPLETE_RULES,
   AXE_REVIEW_RULES,
   BEST_PRACTICE_RULES,
-  coveredCriteria
+  coveredCriteria,
+  mapIncompleteRule
 } from '../src/rgaa-mapping.js';
 import { ACT_TO_AXE } from '../scripts/act-rules.js';
 
@@ -51,6 +52,13 @@ test('les résultats incomplete ARIA sont couverts par des signalements non bloq
   assert.deepEqual(AXE_INCOMPLETE_RULES['aria-valid-attr-value'].rgaa, ['8.2']);
   assert.ok(axeRules.has('aria-valid-attr-value'), 'aria-valid-attr-value n’existe pas dans axe-core');
   assert.ok(!Object.hasOwn(AXE_REVIEW_RULES, 'aria-valid-attr-value'));
+});
+
+test('les résultats incomplets des règles mappées ou expérimentales sont associés à leurs critères', () => {
+  assert.deepEqual(mapIncompleteRule('p-as-heading'), AXE_EXPERIMENTAL_RULES['p-as-heading']);
+  assert.deepEqual(mapIncompleteRule('image-alt'), AXE_TO_RGAA['image-alt']);
+  assert.deepEqual(mapIncompleteRule('color-contrast'), AXE_INCOMPLETE_RULES['color-contrast']);
+  assert.equal(mapIncompleteRule('règle-inconnue'), null);
 });
 
 test('le critère 4.10 est signalé à vérifier et non compté comme automatique', () => {

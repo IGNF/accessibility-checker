@@ -1,4 +1,38 @@
 import { contrastLabel } from './captures.js';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { themeOf } from './rgaa-mapping.js';
+
+const INTITULES_RGAA = JSON.parse(readFileSync(new URL('./rgaa-intitules.json', import.meta.url), 'utf8'));
+
+function celluleCsv(valeur) {
+  const texte = String(valeur ?? '');
+  const protege = /^[\s]*[=+@\-\t\r]/.test(texte) ? `'${texte}` : texte;
+  return `"${protege.replaceAll('"', '""')}"`;
+}
+
+export function buildManualAuditCsv(summary) {
+  const entetes = ['URL', 'Parcours', 'Analyse incomplète', 'Critère', 'Thématique', 'Intitulé', 'Violations automatiques', 'Signalements à vérifier', 'Verdict auditeur (C/NC/NA/NT)', 'Constat et preuves'];
+  const perimetre = [...summary.pages, ...summary.errors];
+  const lignes = perimetre.flatMap((page) => Object.entries(INTITULES_RGAA).map(([critere, intitule]) => {
+    const violations = (page.violations ?? []).filter((violation) => violation.rgaaCriteria?.includes(critere))
+      .map((violation) => [violation.rule, violation.state, violation.help, ...(violation.nodes ?? []).map((node) => node.target)].filter(Boolean).join(' : '));
+    const signalements = (page.findings ?? []).filter((finding) => finding.criterion === critere)
+      .map((finding) => [finding.source, finding.state, finding.target, finding.message].filter(Boolean).join(' : '));
+    return [page.url, page.parcours ?? '', page.error ?? page.interactions?.aborted ?? '',
+      critere, themeOf(critere), intitule, violations.join(' | '), signalements.join(' | '), '', ''];
+  }));
+  return '\uFEFF' + [entetes, ...lignes].map((ligne) => ligne.map(celluleCsv).join(';')).join('\r\n') + '\r\n';
+}
+
+export function writeManualAuditCsv(path, summary) {
+  try {
+    writeFileSync(path, buildManualAuditCsv(summary), { encoding: 'utf8', flag: 'wx' });
+    return true;
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    return false;
+  }
+}
 
 const IMPACT_LABELS = {
   critical: 'Critique',
@@ -193,7 +227,7 @@ export function buildHtmlReport(summary) {
 
   const cov = summary.coverage;
   const coverageHtml = cov ? `
-<p><em>Couverture : <strong>${cov.auto.length}</strong> critère(s) RGAA testé(s) automatiquement et <strong>${cov.review.length}</strong> couvert(s) par des signalements « à vérifier », sur ${cov.total} (${Math.round(((cov.auto.length + cov.review.length) / cov.total) * 100)} %).
+<p><em>Couverture partielle : <strong>${cov.auto.length}</strong> critère(s) RGAA concernés par au moins un contrôle automatique et <strong>${cov.review.length}</strong> autres concernés par des signalements « à vérifier », sur ${cov.total} (${Math.round(((cov.auto.length + cov.review.length) / cov.total) * 100)} %). Ces chiffres ne mesurent pas la conformité ni la couverture de tous les tests de chaque critère.
 Les signalements (heuristiques${summary.config.ai ? ' et IA' : ''}) demandent une confirmation humaine et ne font pas échouer la CI.
 Un audit manuel reste indispensable pour une déclaration de conformité.</em></p>` : `
 <p><em>Avertissement : ces tests automatiques ne couvrent qu'une partie des critères RGAA.
@@ -256,6 +290,11 @@ Un audit manuel reste indispensable pour une déclaration de conformité.</em></
 ${coverageHtml}
 ${aiUsageHtml}
 ${legendIA}
+${summary.manualAudit ? `<section aria-labelledby="titre-audit-manuel">
+  <h2 id="titre-audit-manuel">Audit manuel</h2>
+  <p><a href="${esc(summary.manualAudit.file)}">Grille d'audit manuel par page et parcours (CSV)</a> : à compléter selon les <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/">tests officiels du RGAA</a>. Les verdicts ne sont pas calculés par l'outil.</p>
+  <p>La grille existante est conservée lors d'une nouvelle analyse : vérifier que son périmètre correspond à ce rapport.</p>
+</section>` : ''}
 <section aria-labelledby="titre-synthese">
   <h2 id="titre-synthese">Synthèse</h2>
   <p>

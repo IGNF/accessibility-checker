@@ -9,7 +9,7 @@
  * visible est capturé dans l'état qui l'a révélé (src/captures.js). Les résultats sont
  * remontés au processus Node via cy.task ; le seuil d'échec est appliqué par la CLI.
  */
-import { mapRule, BEST_PRACTICE_RULES, AXE_REVIEW_RULES, AXE_INCOMPLETE_RULES, AXE_EXPERIMENTAL_RULES } from '../../src/rgaa-mapping.js';
+import { mapRule, mapIncompleteRule, BEST_PRACTICE_RULES, AXE_EXPERIMENTAL_RULES } from '../../src/rgaa-mapping.js';
 import {
   runCustomChecks,
   checkReflow,
@@ -195,7 +195,7 @@ function ingestAxeResults(results, page, { state = null, seen, seenFindings } = 
   // leur échec en incomplete → signalement « à vérifier », jamais bloquant.
   // Idem pour les règles où axe ne peut pas conclure (color-contrast sur fond d'image…).
   for (const inc of results.incomplete) {
-    const review = AXE_REVIEW_RULES[inc.id] ?? AXE_INCOMPLETE_RULES[inc.id];
+    const review = mapIncompleteRule(inc.id);
     if (!review) continue;
     for (const criterion of review.rgaa) {
       findings.push({

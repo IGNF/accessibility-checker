@@ -2,7 +2,7 @@ import cypress from 'cypress';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHtmlReport } from './report.js';
+import { buildHtmlReport, writeManualAuditCsv } from './report.js';
 import { runCrossPageChecks } from './cross-page-checks.js';
 import { runAiChecks } from './ai-checker.js';
 import { coveredCriteria } from './rgaa-mapping.js';
@@ -167,6 +167,7 @@ export async function runAudit(conf) {
       ai: !!conf.ai?.enabled
     },
     coverage: coveredCriteria({ ai: !!conf.ai?.enabled }),
+    manualAudit: { file: 'grille-audit-manuel.csv' },
     totals: {
       pages: pages.filter((p) => !p.parcours).length,
       parcours: pages.filter((p) => p.parcours).length,
@@ -195,6 +196,11 @@ export async function runAudit(conf) {
       .length;
   }
 
+  const grillePath = join(outputDir, summary.manualAudit.file);
+  if (!writeManualAuditCsv(grillePath, summary)) {
+    console.warn(`Grille d'audit manuel conservée : ${grillePath} (vérifier son périmètre pour cette analyse).`);
+  }
+
   // Rapport JSON (exploitable en CI)
   const jsonPath = join(outputDir, 'rgaa-report.json');
   writeFileSync(jsonPath, JSON.stringify(summary, null, 2), 'utf8');
@@ -212,7 +218,8 @@ export async function runAudit(conf) {
     console.log(`Pages analysées : ${pages.length - nbParcours}${nbParcours ? ` + ${nbParcours} parcours` : ''} (erreurs : ${errors.length})`);
     console.log(`Occurrences par sévérité : critique=${bySeverity.critical} sérieuse=${bySeverity.serious} modérée=${bySeverity.moderate} mineure=${bySeverity.minor}`);
     console.log(`Signalements « à vérifier » (heuristiques${conf.ai?.enabled ? ' + IA' : ''}) : ${findingsCount} — non bloquants`);
-    console.log(`Couverture : ${summary.coverage.auto.length} critère(s) testé(s) automatiquement + ${summary.coverage.review.length} signalé(s) à vérifier, sur ${summary.coverage.total}`);
+    console.log(`Couverture partielle : ${summary.coverage.auto.length} critère(s) avec contrôle automatique + ${summary.coverage.review.length} autres avec signalement à vérifier, sur ${summary.coverage.total}`);
+    console.log(`Grille d'audit manuel : ${grillePath}`);
     if (aiUsage?.calls) {
       const cout = aiUsage.estimatedCostUsd == null ? '' : `, coût estimé ≈ ${aiUsage.estimatedCostUsd.toFixed(3)} $`;
       console.log(`Consommation IA : ${aiUsage.calls} appel(s), ${aiUsage.inputTokens} tokens en entrée + ${aiUsage.outputTokens} en sortie (${aiUsage.model}${cout})`);
