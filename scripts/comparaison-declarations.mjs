@@ -8,6 +8,8 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { verifierRapportRgaa4 } from '../src/referentiel-rgaa.js';
 
 const INTITULES = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -102,7 +104,9 @@ const DECLARATIONS = [
 
 /** Agrège par critère les NC (violations) et signalements d'un rapport rgaa-ci. */
 function lireOutil(dir) {
-  const d = JSON.parse(readFileSync(`${dir}/rgaa-report.json`, 'utf8'));
+  const chemin = join(dir, 'rgaa-report.json');
+  const d = JSON.parse(readFileSync(chemin, 'utf8'));
+  verifierRapportRgaa4(d, chemin);
   const nc = {}; const sig = {};
   for (const p of d.pages) {
     for (const v of p.violations) for (const c of v.rgaaCriteria ?? []) { nc[c] ??= { occ: 0, regles: new Set() }; nc[c].occ += v.nodeCount; nc[c].regles.add(v.rule); }

@@ -86,6 +86,11 @@ test('détection des critères RGAA sur les fixtures', { timeout: 900_000 }, asy
       assert.equal(rapport.totals.pageErrors, 0, JSON.stringify(rapport.errors));
     });
 
+    await t.test('le rapport identifie le référentiel utilisé sans changer son libellé historique', () => {
+      assert.equal(rapport.rgaaVersion, '4.1');
+      assert.match(rapport.referential, /^RGAA 4\.1 \(critères automatisables/);
+    });
+
     for (const [fichier, { criteres, signalements = [] }] of Object.entries(FIXTURES)) {
       const attendus = [
         criteres.length ? `détecte ${criteres.join(', ')}` : '',

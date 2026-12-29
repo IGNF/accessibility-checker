@@ -159,7 +159,9 @@ par rapport à une exécution précédente.
 - **Commentaire de PR** : synthèse par sévérité et par critère RGAA ;
 - **`rgaa-report.html`** (artefact du job) : rapport détaillé, avec pour chaque
   violation le sélecteur CSS, l'extrait HTML et le correctif attendu ;
-- **`rgaa-report.json`** : exploitable par vos propres scripts.
+- **`rgaa-report.json`** : exploitable par vos propres scripts. Utilisez `rgaaVersion`
+  (`"4.1"` aujourd'hui) pour distinguer les référentiels ; `referential` est un libellé
+  d'affichage. Ne comparez pas les numéros de critères entre référentiels.
 
 Codes de sortie : `0` = OK, `1` = seuil dépassé, `2` = erreur (page inaccessible…).
 

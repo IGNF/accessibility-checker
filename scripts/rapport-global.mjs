@@ -16,6 +16,7 @@ import { basename, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildHtmlReport } from '../src/report.js';
 import { estimateCost } from '../src/ai-checker.js';
+import { verifierRapportRgaa4 } from '../src/referentiel-rgaa.js';
 import { classeResultatDeterministe, couvertureGlobale, CRITERES_BLOQUANTS, evaluerRevueHumaine, niveauChargeRevue, SEUIL_CONFIANCE_IA } from './synthese-plateformes.mjs';
 
 const MODE = process.argv.includes('--critiques') ? 'critiques' : process.argv.includes('--ia') ? 'ia' : 'complet';
@@ -96,7 +97,9 @@ function seulementIA(d) {
 
 const data = PLATEFORMES.map(([id, nom, url]) => {
   const dir = join(PLATEFORMES_DIR, id);
-  const d = JSON.parse(readFileSync(`${dir}/rgaa-report.json`, 'utf8'));
+  const chemin = join(dir, 'rgaa-report.json');
+  const d = JSON.parse(readFileSync(chemin, 'utf8'));
+  verifierRapportRgaa4(d, chemin);
   const html = buildHtmlReport(CRITIQUES ? seulementCritiques(d) : IA ? seulementIA(d) : d);
   const iaTous = d.pages.flatMap((p) => p.findings.filter((f) => f.source === 'ia'));
   const criteresCouverts = new Set([...d.coverage.auto, ...d.coverage.review]);

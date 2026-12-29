@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { contrastLabel } from '../src/captures.js';
+import { VERSION_RGAA_4_1, verifierRapportRgaa4 } from '../src/referentiel-rgaa.js';
 
 const args = process.argv.slice(2);
 const AVEC_VALEUR = ['--nom', '--connecte', '--seuil-ia', '--note'];
@@ -30,6 +31,12 @@ if (args.includes('--note') && (!NOTE?.trim() || NOTE.startsWith('--'))) {
   process.exit(2);
 }
 const d = JSON.parse(readFileSync(join(dossier, 'rgaa-report.json'), 'utf8'));
+try {
+  verifierRapportRgaa4(d, 'Rapport source');
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
 const INTITULES = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
 const origine = new URL(d.pages[0].url).origin;
 const NOM = opt('--nom', new URL(origine).host);
@@ -754,7 +761,7 @@ ${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distin
 ${tableauRevue(iaParCritere, true)}` : ''}
 ${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}${f.target ? ` <code class="sel">${esc(f.target)}</code>` : ''}</li>`).join('')}</ul>` : ''}
 <h3>Contrôles à compléter même sans signalement</h3>
-<p><a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
+<p><a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA ${VERSION_RGAA_4_1} des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
 <p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
 ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
 
@@ -806,7 +813,7 @@ ${S('Annexe — détail par destination')}
 ${htmlAnnexe}`;
 
 const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<title>Rapport d’accessibilité RGAA 4.1 — ${esc(NOM)}</title>
+<title>Rapport d’accessibilité RGAA ${VERSION_RGAA_4_1} — ${esc(NOM)}</title>
 <style>
 :root{--bleu:#000091;--gris:#666;--fond:#f6f6f6}
 *{box-sizing:border-box} body{font-family:Marianne,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#161616;line-height:1.5;background:#fff}
@@ -867,7 +874,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
 </style></head><body>
 <div class="bandeau"><div class="in">
   <div>
-    <h1>Rapport d’accessibilité RGAA 4.1 — ${esc(NOM)}</h1>
+    <h1>Rapport d’accessibilité RGAA ${VERSION_RGAA_4_1} — ${esc(NOM)}</h1>
     <p>Analyse automatisée <b>rgaa-ci</b> · ${esc(date)}</p>
     <p>${pages.length} URL demandées · ${destinationsUniques.length} destinations analysées${pagesConnectees.length ? ` · ${pagesConnectees.length} URL de l’espace connecté` : ''}${parcours.length ? ` · ${parcours.length} parcours` : ''} · axe-core, vérifications RGAA, scénarios d’interaction${d.config.ai ? ', tier IA' : ''}${pagesConnectees.length ? ', session SSO' : ''}</p>
     <p><a href="${esc(origine)}">${esc(origine)}</a></p>

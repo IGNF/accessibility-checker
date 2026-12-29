@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -204,10 +204,11 @@ test('exporte une grille de 106 critères sans préremplir le verdict de l’aud
     state: 'après ouverture du menu',
     message: 'Vérifier la structure de la liste'
   };
-  const { grille } = generer(t, [
+  const { grille, html } = generer(t, [
     page('a', [violation([noeud('#titre')])]),
     { ...page('b', []), parcours: 'Ouverture du menu', interactions: { aborted: 'navigation imprévue' }, findings: [signalement] }
   ], { auto: ['9.1', '9.2'], review: ['9.3'] }, {
+    rgaaVersion: '4.1',
     errors: [{ url: 'https://exemple.fr/inaccessible', error: 'timeout' }]
   });
   const lignes = grille.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
@@ -230,8 +231,20 @@ test('exporte une grille de 106 critères sans préremplir le verdict de l’aud
   assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/inaccessible : timeout/);
   assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/b \(parcours « Ouverture du menu »\) : interactions interrompues/);
   assert.ok(lignes.slice(1).every((l) => l.endsWith(';"";""')));
-  const { html } = generer(t, [page('a', [])]);
-  assert.match(html, /href="grille-audit-rgaa\.csv"/);
+  assert.match(html, /href="grille-audit-rgaa\.csv">Télécharger la grille d’audit RGAA 4\.1 /);
+});
+
+test('ne génère pas une grille 4.1 à partir d’un rapport RGAA 5', (t) => {
+  const dossier = mkdtempSync(join(tmpdir(), 'rgaa-synthese-'));
+  t.after(() => rmSync(dossier, { recursive: true, force: true }));
+  writeFileSync(join(dossier, 'rgaa-report.json'), JSON.stringify({
+    rgaaVersion: '5.0-beta', pages: [page('a', [])]
+  }));
+  const { status, stderr } = spawnSync(process.execPath, [script, dossier, '--sans-pdf'], { encoding: 'utf8' });
+
+  assert.equal(status, 2, stderr);
+  assert.match(stderr, /référentiel incompatible.*5\.0-beta.*RGAA 4\.1/);
+  assert.deepEqual(readdirSync(dossier), ['rgaa-report.json']);
 });
 
 test('protège les cellules CSV contre l’interprétation comme formule de tableur', (t) => {

@@ -1,7 +1,10 @@
+import { verifierRapportRgaa4 } from './referentiel-rgaa.js';
+
 function indexViolations(report, label) {
   if (!report || typeof report !== 'object' || !Array.isArray(report.pages)) {
     throw new Error(`${label} invalide : le rapport doit contenir un tableau "pages".`);
   }
+  verifierRapportRgaa4(report, label);
 
   const index = new Map();
   for (const [pageIndex, page] of report.pages.entries()) {

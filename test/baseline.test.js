@@ -40,6 +40,27 @@ test('compare les occurrences par URL, parcours, règle et cible', () => {
   assert.deepEqual(diff.resolvedViolations, []);
 });
 
+test('compare un rapport versionné à un rapport historique RGAA 4.1', () => {
+  const pages = [page('https://exemple.fr/', [violation('image-alt', 'img.logo')])];
+  const current = { ...report(pages), rgaaVersion: '4.1' };
+  const baseline = { ...report(pages), referential: 'RGAA 4.1 (critères automatisables via axe-core/Cypress)' };
+
+  assert.deepEqual(compareReports(current, baseline), { newViolations: [], resolvedViolations: [] });
+});
+
+test('rejette une baseline d’un autre référentiel même si les occurrences coïncident', () => {
+  const pages = [page('https://exemple.fr/', [violation('image-alt', 'img.logo')])];
+  const current = { ...report(pages), rgaaVersion: '4.1' };
+  for (const reference of [
+    { rgaaVersion: '5.0-beta', referential: 'RGAA 4.1' },
+    { referential: 'RGAA 5 (bêta)' }
+  ]) {
+    const baseline = { ...report(pages), ...reference };
+    assert.throws(() => validateReport(baseline, 'Baseline'), /Baseline : référentiel incompatible/);
+    assert.throws(() => compareReports(current, baseline), /Baseline : référentiel incompatible/);
+  }
+});
+
 test('signale les corrections et les augmentations du nombre de nœuds', () => {
   const baseline = report([
     page('https://exemple.fr/', [

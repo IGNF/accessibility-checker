@@ -8,6 +8,7 @@ import { runAiChecks } from './ai-checker.js';
 import { coveredCriteria } from './rgaa-mapping.js';
 import { compareReports } from './baseline.js';
 import { appliquerSeveriteMetier } from './severity.js';
+import { VERSION_RGAA_4_1, LIBELLE_RGAA_4_1 } from './referentiel-rgaa.js';
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -145,7 +146,8 @@ export async function runAudit(conf) {
 
   const summary = {
     tool: 'rgaa-ci',
-    referential: 'RGAA 4.1 (critères automatisables via axe-core/Cypress)',
+    rgaaVersion: VERSION_RGAA_4_1,
+    referential: LIBELLE_RGAA_4_1,
     date: new Date().toISOString(),
     config: {
       failOn: conf.failOn,

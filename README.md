@@ -325,6 +325,7 @@ avec `--fail-on moderate`, ils le restent. Les autres hôtes et règles sont inc
 Deux rapports sont générés dans le dossier de sortie :
 
 - `rgaa-report.json` : exploitable en CI (par exemple pour un commentaire de merge request).
+  `rgaaVersion` identifie le référentiel utilisé (`"4.1"` aujourd'hui) ; `referential` reste le libellé lisible.
   Chaque page y liste aussi ses liens internes (`links`), utiles pour élargir l'échantillon —
   notamment découvrir les pages d'un espace connecté ;
 - `rgaa-report.html` : rapport lisible avec critères RGAA, thématiques, sévérités, extraits HTML
@@ -334,7 +335,7 @@ Deux rapports sont générés dans le dossier de sortie :
 
 Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critère, anomalies
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF,
-avec un plan d’actions CSV et une grille d’audit RGAA des 106 critères à compléter :
+avec un plan d’actions CSV et une grille d’audit RGAA 4.1 des 106 critères à compléter :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
 Le fichier `grille-audit-rgaa.csv` sépare les constats et la couverture de l’outil du verdict auditeur (C/NC/NA/NT), laissé vide. « Aucune violation détectée » ne signifie pas « conforme » ; les signalements, violations, URLs, états et analyses incomplètes sont fournis pour guider la revue.
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
@@ -347,6 +348,24 @@ Le fichier `plan-actions.csv` contient une ligne par constat distinct (critère,
 
 Les rapports conservés dans le dépôt (audits des plateformes, synthèses globales, audits ponctuels
 livrés, archives) sont regroupés dans `rapports/` : voir [rapports/README.md](rapports/README.md).
+
+### Préparer le RGAA 5 web
+
+Le [RGAA 5 web](https://rgaa5.accessibilite.numerique.gouv.fr/rgaa/web/) est en bêta et n'est pas encore
+applicable. Il annonce 126 critères et intègre notamment les WCAG 2.2. L'outil continue d'auditer
+le RGAA 4.1 : il ne propose pas encore de mode RGAA 5. Les baselines et les scripts de synthèse
+RGAA 4.1 acceptent les anciens rapports sans champ `rgaaVersion`, mais refusent un autre référentiel
+explicitement indiqué.
+
+Ne pas reporter les constats ou les verdicts de la grille CSV par simple numéro : par exemple,
+le critère 1.1 concernait l'alternative des images informatives en 4.1 et concerne les images
+décoratives en 5. La suite consiste à créer un catalogue web séparé à partir du référentiel publié,
+puis à revalider chaque correspondance axe et chaque contrôle maison contre les tests officiels,
+en s'appuyant sur les [notes de révision](https://rgaa5.accessibilite.numerique.gouv.fr/notes/) et
+les tables de correspondance quand elles seront disponibles. Les points bloquants du RGAA 5
+ne se déduisent ni des sévérités axe ni des listes de priorités internes de l'outil.
+
+### Aide à la revue
 
 Pour prioriser la revue assistée par IA, voir le [classement des contrôles manuels RGAA par difficulté](docs/classement-controles-manuels-ia.md), établi à partir de l'audit public de Cartes.gouv.fr.
 
