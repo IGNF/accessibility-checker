@@ -57,7 +57,7 @@ function buildBody(report, runUrl) {
     lines.push('', '</details>');
   }
 
-  lines.push('', `📎 Rapport complet (HTML + JSON) dans les [artefacts du run](${runUrl}).`,
+  lines.push('', `📎 Rapports automatiques (HTML + JSON)${report.manualAudit ? ' et grille d’audit manuel par page' : ''} dans les [artefacts du run](${runUrl}).`,
     '', '> ⚠️ Les tests automatiques ne couvrent qu\u2019une partie du RGAA ; un audit manuel reste nécessaire.');
   return lines.join('\n');
 }

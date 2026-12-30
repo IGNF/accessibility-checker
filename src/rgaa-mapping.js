@@ -208,3 +208,8 @@ export function coveredCriteria({ ai = false } = {}) {
 export function mapRule(ruleId) {
   return AXE_TO_RGAA[ruleId] ?? { rgaa: [], theme: 'Hors RGAA (bonnes pratiques)' };
 }
+
+export function mapIncompleteRule(ruleId) {
+  return AXE_REVIEW_RULES[ruleId] ?? AXE_INCOMPLETE_RULES[ruleId] ??
+    AXE_EXPERIMENTAL_RULES[ruleId] ?? AXE_TO_RGAA[ruleId] ?? null;
+}

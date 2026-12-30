@@ -60,6 +60,7 @@ export const FIXTURES = {
   '11.13-autocomplete-invalide.html': { criteres: ['11.13'] },
   '12.6-contenu-hors-zones.html': { criteres: ['12.6'] },
   '12.7-aucun-moyen-eviter.html': { criteres: [], signalements: ['12.7'] },
+  '12.8-ordre-tabulation-champs.html': { criteres: [], signalements: ['12.8'] },
   '13.1-rafraichissement-automatique.html': { criteres: ['13.1'] },
   '13.8-contenu-en-mouvement.html': { criteres: ['13.8'] }
 };

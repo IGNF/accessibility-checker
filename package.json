@@ -18,7 +18,7 @@
     "cypress:open": "cypress open"
   },
   "engines": {
-    "node": ">=20.1"
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
   },
   "keywords": [
     "accessibilité",
@@ -47,6 +47,9 @@
   },
   "homepage": "https://github.com/IGNF/accessibility-checker#readme",
   "devDependencies": {
-    "cypress": "^16.6.0"
+    "cypress": "^15.21.2"
+  },
+  "allowScripts": {
+    "cypress": true
   }
 }

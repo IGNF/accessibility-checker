@@ -326,6 +326,7 @@ export function collectFindings(win) {
     ...scanTabBlocking(win),
     ...scanSkipLink(win),
     ...scanPositiveTabindex(win),
+    ...scanFieldTabOrder(win),
     ...scanOfficeDocuments(win),
     ...scanMultimedia(win),
     ...scanDefaultBackground(win),
@@ -623,6 +624,56 @@ function scanPositiveTabindex(win) {
     target: offenders.slice(0, 5).map(cssPath).join(' ; '),
     message: `${offenders.length} élément(s) avec tabindex positif imposent un ordre de tabulation artificiel. Vérifier au clavier que l’ordre de tabulation reste cohérent.`
   }];
+}
+
+// RGAA 12.8 : champs de saisie exclus de la tabulation ou dont l'ordre de tabulation recule visuellement
+function scanFieldTabOrder(win) {
+  const doc = win.document;
+  const fields = Array.from(doc.querySelectorAll('input:not([type="hidden"]), select, textarea'))
+    .filter((el) => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]') && isVisible(el));
+  const findings = [];
+
+  const unreachable = fields.filter((el) => el.tabIndex < 0);
+  if (unreachable.length) {
+    findings.push({
+      criterion: '12.8',
+      theme: 'Navigation',
+      source: 'heuristique',
+      target: unreachable.slice(0, 5).map(cssPath).join(' ; '),
+      message: `${unreachable.length} champ(s) de saisie visibles sont exclus de la tabulation (tabindex négatif). Vérifier au clavier qu'ils restent atteignables autrement.`
+    });
+  }
+
+  // Ordre de tabulation : tabindex positifs d'abord (croissants), puis ordre du DOM
+  const tabbable = fields.filter((el) => el.tabIndex >= 0);
+  const sequence = tabbable
+    .map((el, i) => ({ el, i }))
+    .sort((a, b) => {
+      const ta = a.el.tabIndex || Infinity;
+      const tb = b.el.tabIndex || Infinity;
+      return ta === tb ? a.i - b.i : ta - tb;
+    })
+    .map(({ el }) => el);
+  const rtl = win.getComputedStyle(doc.documentElement).direction === 'rtl';
+  const backwards = [];
+  for (let i = 1; i < sequence.length; i++) {
+    const prev = sequence[i - 1].getBoundingClientRect();
+    const cur = sequence[i].getBoundingClientRect();
+    const sameRow = Math.abs(cur.top - prev.top) < Math.min(cur.height, prev.height) / 2;
+    const upwards = cur.top < prev.top - cur.height;
+    const sidewaysBack = sameRow && (rtl ? cur.left > prev.left + prev.width : cur.left + cur.width < prev.left);
+    if (upwards || sidewaysBack) backwards.push(sequence[i]);
+  }
+  if (backwards.length) {
+    findings.push({
+      criterion: '12.8',
+      theme: 'Navigation',
+      source: 'heuristique',
+      target: backwards.slice(0, 5).map(cssPath).join(' ; '),
+      message: `${backwards.length} champ(s) de saisie reçoivent le focus à une position visuellement antérieure au champ précédent. Vérifier au clavier que l'ordre de tabulation reste cohérent.`
+    });
+  }
+  return findings;
 }
 
 const OFFICE_EXT = /\.(pdf|docx?|odt|ods|odp|xlsx?|pptx?|rtf)([?#]|$)/i;

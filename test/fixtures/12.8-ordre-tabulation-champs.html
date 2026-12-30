@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture RGAA 12.8 — ordre de tabulation des champs</title>
+  <style>
+    .ligne { display: flex; flex-direction: column; }
+    .ligne .premier { order: 2; }
+    .ligne .second { order: 1; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Formulaire dont l'ordre de tabulation diffère de l'ordre visuel</h1>
+    <form>
+      <div class="ligne">
+        <p class="premier"><label for="nom">Nom</label> <input id="nom" type="text"></p>
+        <p class="second"><label for="prenom">Prénom</label> <input id="prenom" type="text"></p>
+      </div>
+      <p><label for="ville">Ville</label> <input id="ville" type="text" tabindex="-1"></p>
+    </form>
+  </main>
+</body>
+</html>

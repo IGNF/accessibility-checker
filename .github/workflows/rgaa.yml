@@ -14,7 +14,7 @@ jobs:
   rgaa:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # pour lire rgaa.config.json
+      - uses: actions/checkout@v5 # pour lire rgaa.config.json
 
       - name: Tests d'accessibilité RGAA
         uses: ./ # dans un autre dépôt : IGNF/accessibility-checker@v1
