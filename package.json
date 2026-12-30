@@ -47,6 +47,9 @@
   },
   "homepage": "https://github.com/IGNF/accessibility-checker#readme",
   "devDependencies": {
-    "cypress": "15.21.2"
+    "cypress": "^15.21.2"
+  },
+  "allowScripts": {
+    "cypress": true
   }
 }
