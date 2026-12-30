@@ -23,6 +23,9 @@ grille-audit-rgaa.html
 grille-audit-rgaa*.csv
 grille-audit-manuel.csv
 plan-actions.csv
+# Exports de présentation (la source Markdown reste versionnée)
+/presentation/*.html
+/presentation/*.pptx
 test/.tmp/
 test/.tmp-ia/
 test/.tmp-sso/
