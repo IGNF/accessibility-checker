@@ -6,7 +6,7 @@ La [prise en main générale](README.md) ne dépend pas de l’IGN. Cette page r
 
 - [Configurations par plateforme](configs/plateformes/) : périmètres et réglages par site.
 - [Index des rapports et des grilles](rapports/README.md) : audits ponctuels, synthèses et archives.
-- Cartes.gouv.fr : [livrable pour l’équipe de développement](dev-cartes.gouv/README.md), [exemple de parcours](exemples/parcours-cartesgouv.json) et [classement des contrôles manuels assistés par IA](docs/classement-controles-manuels-ia.md).
+- Cartes.gouv.fr : [exemple de parcours](exemples/parcours-cartesgouv.json) et [classement des contrôles manuels assistés par IA](docs/classement-controles-manuels-ia.md). Le livrable pour l’équipe de développement reste en local dans `dev-cartes.gouv/`.
 - [Supports de présentation](presentation/).
 
 Pour relancer un audit sur une plateforme configurée :

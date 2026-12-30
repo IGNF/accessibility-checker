@@ -1,19 +1,13 @@
 # Rapports d'audit
 
-Ce dossier regroupe les sorties d'audit. Git les ignore par défaut ; seuls l'index
-et quelques livrables ajoutés explicitement sont versionnés.
+Ce dossier regroupe les sorties d'audit locales. Seul cet index est versionné.
+Ne forcez pas l’ajout des rapports, des grilles remplies ou des captures à Git.
 
 ## Cartes.gouv.fr
 
-- **16 décembre 2026 — échantillon public** : [rapport brut](sites/cartesgouv-2026-12-16-echantillon-public/rgaa-report.html),
-  [synthèse HTML locale](sites/cartesgouv-2026-12-16-echantillon-public/rapport-complet.html),
-  [grille d'audit CSV locale](sites/cartesgouv-2026-12-16-echantillon-public/grille-audit-rgaa.csv),
-  [grille d'audit interactive locale](sites/cartesgouv-2026-12-16-echantillon-public/grille-audit-rgaa.html).
-- **11 décembre 2026 — parcours archivés** : [public bureau](archives/cartesgouv-2026-12-11-parcours/public-bureau/),
-  [public mobile](archives/cartesgouv-2026-12-11-parcours/public-mobile/),
-  [connecté bureau](archives/cartesgouv-2026-12-11-parcours/connecte-bureau/),
-  [connecté mobile](archives/cartesgouv-2026-12-11-parcours/connecte-mobile/). Ces dossiers sont locaux.
-- **Constats pour l'équipe de développement** : [livrable et rapports bruts bureau/mobile](../dev-cartes.gouv/README.md).
+- **16 décembre 2026 — échantillon public** : rapport brut, synthèse et grilles dans `sites/cartesgouv-2026-12-16-echantillon-public/`.
+- **11 décembre 2026 — parcours archivés** : résultats publics et connectés (bureau et mobile) dans `archives/cartesgouv-2026-12-11-parcours/`.
+- **Constats pour l'équipe de développement** : livrable et rapports bruts dans `dev-cartes.gouv/`, à la racine du dépôt local.
 
 ## Où ranger un rapport
 

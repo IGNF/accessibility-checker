@@ -6,9 +6,23 @@ rgaa-cartesgouv*/
 rgaa-cartosp*/
 rgaa-boutique-ign*/
 rgaa-remonterletemps/
-# Rapports d'audit regroupés (seul l'index est versionné)
+# Rapports d'audit locaux (seul l'index est versionné)
 rapports/*
 !rapports/README.md
+/dev-cartes.gouv/
+# Fichiers générés, y compris avec un dossier de sortie personnalisé
+rgaa-report.html
+rgaa-report.json
+rapport-complet.html
+rapport-complet.pdf
+rapport-rgaa-global*.html
+rapport-rgaa-global*.pdf
+comparaison-declarations.html
+comparaison-declarations.pdf
+grille-audit-rgaa.html
+grille-audit-rgaa*.csv
+grille-audit-manuel.csv
+plan-actions.csv
 test/.tmp/
 test/.tmp-ia/
 test/.tmp-sso/
