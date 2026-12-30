@@ -105,7 +105,8 @@ ou 26 et versions ultérieures, ajoutez l’étape de récupération de l’outi
 | Bandeau de cookies | Refus explicite automatique avant l'audit ; désactivation avec `dismiss-consent: "false"` dans l'action ou `"dismissConsent": false` dans la config |
 | Signalements IA « à vérifier » (liens explicites, pertinence des alternatives…) | `ai: "true"` + `ai-provider: "openai-compatible"` + `ai-model` + `ai-api-key: ${{ secrets.CLE_IA }}` dans le `with:` de l'action ; ajoutez `ai-endpoint` pour un endpoint personnalisé — jamais bloquant. Anthropic reste le fournisseur par défaut et conserve l'entrée historique `anthropic-api-key`. |
 
-Toutes les options et les précautions pour les secrets : voir la [référence technique](LIMITES-ET-RECOMMANDATIONS.md).
+Voir toutes les [options](REFERENCE-TECHNIQUE.md#options) et les
+[précautions pour les données et les secrets](LIMITES-ET-RECOMMANDATIONS.md#avant-de-partager--protéger-les-données).
 
 ---
 
@@ -198,7 +199,7 @@ expliquant pourquoi.
 **Le site est une SPA, certaines pages semblent vides ?**
 L’outil attend après le chargement puis teste les interactions qu’il détecte.
 Pour atteindre un état précis, utilisez `waitAfterLoad`, `avantAnalyse` ou un
-[parcours personnalisé](LIMITES-ET-RECOMMANDATIONS.md#parcours-états-après-action).
+[parcours personnalisé](REFERENCE-TECHNIQUE.md#parcours-états-après-action).
 Vérifiez manuellement les états non couverts.
 
 **Qui contacter ?**

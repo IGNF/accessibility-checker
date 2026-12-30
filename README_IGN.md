@@ -15,7 +15,7 @@ Pour relancer un audit sur une plateforme configurée :
 scripts/audits-plateformes.sh cartesgouv
 ```
 
-Le [script d’audit](scripts/audits-plateformes.sh) charge `configs/plateformes/<nom>.json` et impose le dossier `rapports/plateformes/<nom>/`. Les options passées par le script à la CLI priment sur le fichier. Consultez la [référence technique](LIMITES-ET-RECOMMANDATIONS.md#fichier-de-configuration) pour adapter les réglages ; ne placez aucun secret dans les fichiers versionnés.
+Le [script d’audit](scripts/audits-plateformes.sh) charge `configs/plateformes/<nom>.json` et impose le dossier `rapports/plateformes/<nom>/`. Les options passées par le script à la CLI priment sur le fichier. Consultez la [référence technique](REFERENCE-TECHNIQUE.md#fichier-de-configuration) pour adapter les réglages ; ne placez aucun secret dans les fichiers versionnés.
 
 ## Exceptions de sévérité métier
 

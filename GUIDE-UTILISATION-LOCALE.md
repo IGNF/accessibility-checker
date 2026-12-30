@@ -109,7 +109,7 @@ La console affiche aussi une synthèse par sévérité. Codes de sortie :
 | Site protégé par mot de passe | `"basicAuth": { "username": "…", "password": "…" }` dans la config |
 | Ignorer une règle (faux positif assumé) | `"ignoreRules": ["color-contrast"]` dans la config |
 
-Liste complète des options : [référence technique](LIMITES-ET-RECOMMANDATIONS.md#options).
+Liste complète des options : [référence technique](REFERENCE-TECHNIQUE.md#options).
 
 ## 6. Déboguer visuellement (optionnel)
 
@@ -136,7 +136,7 @@ et authentification éventuels.
 
 **Une page SPA semble vide dans le rapport**
 L’analyse commence après le chargement initial, puis certains menus et modales sont
-ouverts automatiquement. Utilisez un [parcours personnalisé](LIMITES-ET-RECOMMANDATIONS.md#parcours-états-après-action)
+ouverts automatiquement. Utilisez un [parcours personnalisé](REFERENCE-TECHNIQUE.md#parcours-états-après-action)
 pour atteindre d’autres états ; vérifiez ceux qui ne sont pas couverts manuellement.
 
 **Une violation est un faux positif ?**

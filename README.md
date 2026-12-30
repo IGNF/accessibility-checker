@@ -41,8 +41,8 @@
 |---|---|
 | Choisir les pages à partir d’un sitemap | `--sitemap URL --max-pages 25` |
 | Adapter le seuil ou ne bloquer que les régressions | `--fail-on`, `--max-violations`, ou `--baseline` avec `--fail-on-new` |
-| Tester la mise en page mobile ou un état après une action | `--viewport` et [parcours personnalisés](LIMITES-ET-RECOMMANDATIONS.md#parcours-états-après-action) |
-| Auditer un environnement protégé | [Connexion SSO](LIMITES-ET-RECOMMANDATIONS.md#pages-protégées-connexion-sso) ou [configuration HTTP](LIMITES-ET-RECOMMANDATIONS.md#fichier-de-configuration), sans versionner les secrets |
+| Tester la mise en page mobile ou un état après une action | `--viewport` et [parcours personnalisés](REFERENCE-TECHNIQUE.md#parcours-états-après-action) |
+| Auditer un environnement protégé | [Connexion SSO](REFERENCE-TECHNIQUE.md#pages-protégées-connexion-sso) ou [configuration HTTP](REFERENCE-TECHNIQUE.md#fichier-de-configuration), sans versionner les secrets |
 | Préparer la revue manuelle | Générer une synthèse avec les parcours de vérification, un plan d’actions et la grille des 106 critères |
 
 Pour générer cette synthèse après l’audit :
@@ -79,5 +79,6 @@ Les rapports sont publiés en artefact, même si le seuil fait échouer le job. 
 ## Aller plus loin
 
 - [Guide local](GUIDE-UTILISATION-LOCALE.md) : installation, dépannage et essais sur une application locale.
-- [Limites, recommandations et référence technique](LIMITES-ET-RECOMMANDATIONS.md) : options de la CLI et de l’action, couverture RGAA, captures, authentification et IA.
+- [Limites et recommandations](LIMITES-ET-RECOMMANDATIONS.md) : choisir les pages, interpréter les résultats et protéger les données.
+- [Référence technique](REFERENCE-TECHNIQUE.md) : options de la CLI et de l’action, rapports, authentification et IA.
 - [Usages à l’IGN](README_IGN.md) : configurations, rapports et choix propres aux plateformes IGN.
