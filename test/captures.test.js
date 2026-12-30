@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP_DIR = join(ROOT, 'test', '.tmp-captures');
-// Sans attribut lang (html-has-lang vise <html>, non capturable), avec un texte peu contrasté
+// Sans attribut lang (html-has-lang vise la page entière), avec un texte peu contrasté
 // et une modale révélée en fondu (requestAnimationFrame + transition) : ce fondu doit
 // toujours s'achever après une capture, sinon le texte de la modale échappe à l'analyse.
 const PAGE = `<!doctype html>
@@ -105,8 +105,16 @@ test('capture chaque élément fautif visible, y compris dans une modale, sans c
     assert.deepEqual(taille, { width: contraste.capture.width, height: contraste.capture.height });
     assert.ok(taille.height < 720, 'la capture doit cadrer l’élément, pas tout l’écran');
 
-    assert.ok(node(a, 'html-has-lang'), 'violation html-has-lang attendue');
-    assert.equal(node(a, 'html-has-lang').capture, undefined);
+    const lang = node(a, 'html-has-lang');
+    assert.ok(lang, 'violation html-has-lang attendue');
+    assert.equal(lang.capture?.page, true, 'un défaut global est illustré par une vue de la page');
+    assert.match(lang.capture.file, /^captures\/\d{3}-vue-page\.png$/);
+    const vue = pngSize(join(avec.output, lang.capture.file));
+    assert.deepEqual(vue, { width: lang.capture.width, height: lang.capture.height });
+    // CDP arrondit la zone mise à l’échelle dans le runner Cypress.
+    assert.ok(Math.abs(vue.width - 1280) <= 1 && Math.abs(vue.height - 720) <= 1,
+      `la capture doit couvrir le viewport : ${vue.width} × ${vue.height}`);
+    assert.notEqual(node(b, 'html-has-lang').capture.file, lang.capture.file, 'une vue par page');
 
     // Le fondu de la modale s'achève malgré les captures déjà faites, sur chaque page
     const modale = nodeModale(a);
@@ -116,9 +124,10 @@ test('capture chaque élément fautif visible, y compris dans une modale, sans c
     // Mêmes occurrences sur la seconde URL : les fichiers sont réutilisés, aucun doublon sur le disque
     assert.equal(node(b, 'color-contrast').capture.file, contraste.capture.file);
     assert.equal(nodeModale(b).capture.file, modale.capture.file);
-    assert.deepEqual(readdirSync(join(avec.output, 'captures')).sort(), [contraste.capture.file, modale.capture.file].map((f) => f.split('/')[1]).sort());
+    const fichiers = readdirSync(join(avec.output, 'captures')).filter((f) => !f.endsWith('-vue-page.png'));
+    assert.deepEqual(fichiers.sort(), [contraste.capture.file, modale.capture.file].map((f) => f.split('/')[1]).sort());
     assert.match(readFileSync(join(avec.output, 'rgaa-report.html'), 'utf8'), /<img src="captures\/\d{3}-color-contrast\.png"/);
-    assert.equal(avec.report.config.captures, 25);
+    assert.equal(avec.report.config.captures, 50);
 
     const sans = await run('sans', ['--no-captures']);
     assert.equal(sans.status, 1, `${sans.stdout}\n${sans.stderr}`);

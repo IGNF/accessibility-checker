@@ -4,7 +4,7 @@
  * synthèse visuelle (taux indicatif, sévérités, thématiques, pages les plus touchées),
  * fiches d'anomalies prioritaires avec impact utilisateur et correction, résultats par
  * page, parcours, signalements « à vérifier », mosaïque de couverture des 106 critères
- * et annexe détaillée repliable. Produit le rapport HTML, une grille CSV des
+ * et annexe détaillée repliable. Produit le rapport HTML, une grille interactive et un CSV des
  * 106 critères sans verdict de conformité automatisé et, si Google Chrome est
  * disponible, le rapport PDF.
  *
@@ -15,7 +15,9 @@ import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { contrastLabel } from '../src/captures.js';
+import { grouperCibles, resumerCibles } from '../src/selecteurs.js';
 import { VERSION_RGAA_4_1, verifierRapportRgaa4 } from '../src/referentiel-rgaa.js';
+import { METHODES_MANUELLES, PARCOURS_VERIFICATION, indiceApplicabilite, lienTestsOfficiels } from '../src/rgaa-methodes.js';
 
 const args = process.argv.slice(2);
 const AVEC_VALEUR = ['--nom', '--connecte', '--seuil-ia', '--note'];
@@ -260,7 +262,7 @@ const ajouterConstats = (e, critere, v, p) => {
     const cle = cleConstat(critere, v, groupe);
     const constat = e.constats.get(cle) ?? {
       id: `constat-${critere.replaceAll('.', '-')}-${e.constats.size + 1}`,
-      cle, critere, rule: v.rule, impact: v.impact, help: v.help, state: v.state,
+      cle, critere, rule: v.rule, impact: v.impact, help: v.help, helpUrl: v.helpUrl, state: v.state,
       html: groupe.noeuds[0]?.html ?? '', failureSummary: groupe.noeuds[0]?.failureSummary ?? '',
       cibles: new Set(), sources: new Map(), captures: new Map(), observations: 0
     };
@@ -270,7 +272,10 @@ const ajouterConstats = (e, critere, v, p) => {
     constat.sources.set(p.url, source);
     constat.observations += groupe.count;
     for (const nd of groupe.noeuds) {
-      if (nd.capture?.file && !constat.captures.has(nd.capture.file)) constat.captures.set(nd.capture.file, { ...nd.capture, target: nd.target, contrast: nd.contrast });
+      if (!nd.capture?.file) continue;
+      const capture = constat.captures.get(nd.capture.file) ?? { ...nd.capture, target: nd.target, contrast: nd.contrast, pages: new Set() };
+      capture.pages.add(short(destination(p)));
+      constat.captures.set(nd.capture.file, capture);
     }
     e.constats.set(cle, constat);
   }
@@ -393,31 +398,58 @@ const exemple = (x) => `<li><span class="ex-head">${chip(x.impact)} ${esc(x.help
 
 // Captures d'écran : les premières sont visibles, les autres dans un bloc repliable (déplié dans le PDF)
 const CAPTURES_VISIBLES = 6;
+const CAPTURES_VISIBLES_CONSTAT = 3;
 const figureCapture = (x) => {
   const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}"` : '';
   const contraste = contrastLabel(x.contrast);
-  const pagesCap = [...x.pages];
-  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="Capture d’écran : l’élément fautif est encadré en rouge"><figcaption>${chip(x.impact)}${contraste ? ` <b>${esc(contraste.charAt(0).toUpperCase() + contraste.slice(1))}</b>` : ''}${x.nbCibles > 1 ? ` <small>Exemple pour ${x.nbCibles} éléments ayant la même mesure</small>` : ''}<code class="sel">${esc(x.target)}</code>${pagesCap.slice(0, 3).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pagesCap.length > 3 ? ` <small>+${pagesCap.length - 3} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''}</figcaption></figure>`;
+  const pagesCap = [...(x.pages ?? [])];
+  const alt = x.page ? 'Capture d’écran : vue du haut de la page, défaut global à la page' : 'Capture d’écran : l’élément fautif est encadré en rouge';
+  const cible = x.page ? '<small>Vue de la page — défaut global, sans élément à encadrer</small>' : `<code class="sel">${esc(x.target)}</code>`;
+  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="${alt}" loading="lazy"><figcaption>${chip(x.impact)}${contraste ? ` <b>${esc(contraste.charAt(0).toUpperCase() + contraste.slice(1))}</b>` : ''}${x.nbCibles > 1 ? ` <small>Exemple pour ${x.nbCibles} éléments ayant la même mesure</small>` : ''}${cible}${pagesCap.slice(0, 3).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pagesCap.length > 3 ? ` <small>+${pagesCap.length - 3} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''}</figcaption></figure>`;
+};
+/** Figures visibles puis, au-delà de `visibles`, repliées. */
+const figuresCaptures = (liste, visibles) => {
+  if (!liste.length) return '';
+  const reste = liste.slice(visibles);
+  return `<div class="captures">${liste.slice(0, visibles).map(figureCapture).join('')}</div>${reste.length ? `<details><summary>${reste.length} autre(s) capture(s)</summary><div class="captures">${reste.map(figureCapture).join('')}</div></details>` : ''}`;
+};
+/** Captures d'une liste de constats, une par fichier, les vues de page après les éléments encadrés. */
+const capturesConstats = (constats) => {
+  const parFichier = new Map();
+  for (const c of constats) {
+    for (const cap of c.captures.values()) {
+      const existante = parFichier.get(cap.file);
+      if (existante) { for (const pg of cap.pages) existante.pages.add(pg); continue; }
+      parFichier.set(cap.file, { ...cap, pages: new Set(cap.pages), impact: c.impact, state: c.state, nbCibles: c.rule === 'color-contrast' ? c.cibles.size : 0 });
+    }
+  }
+  return [...parFichier.values()].sort((a, b) => Number(!!a.page) - Number(!!b.page));
+};
+const lienDoc = (url) => (url ? ` <a class="doc" href="${esc(url)}" rel="noopener noreferrer">Documentation de la règle</a>` : '');
+/** Composants déduits des classes des sélecteurs (empreintes de build retirées). */
+const composantsHtml = (cibles) => {
+  const noms = [...new Set(grouperCibles(cibles).map((g) => g.composant).filter(Boolean))];
+  if (!noms.length) return '';
+  return `<p class="fix">Composant(s) probable(s) : ${noms.slice(0, 6).map((nom) => `<code>${esc(nom)}</code>`).join(' ')}${noms.length > 6 ? ` <small>+${noms.length - 6}</small>` : ''}</p>`;
+};
+/** Sélecteurs regroupés par motif : les répétitions d'un même composant n'en forment qu'un. */
+const ciblesHtml = (cibles) => {
+  if (cibles.length === 1) return `<code class="sel">${esc(cibles[0])}</code>`;
+  const groupes = grouperCibles(cibles);
+  const items = groupes.map((g) => g.cibles.length === 1
+    ? `<li><code>${esc(g.cibles[0])}</code></li>`
+    : `<li><b>${g.cibles.length} éléments</b> de même motif <code>${esc(g.motif)}</code><ul>${g.cibles.map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul></li>`).join('');
+  return `<details><summary>${cibles.length} éléments concernés${groupes.length < cibles.length ? ` (${groupes.length} motif(s) de sélecteur)` : ''}</summary><ul class="liste">${items}</ul></details>`;
 };
 const constatHtml = (constat, sousElement = false, resumeCommun = false) => {
   const { parDestination, observations } = statsSources(constat.sources);
   const cibles = [...constat.cibles];
-  const sourcesCaptures = [...constat.captures.values()];
-  const figures = sourcesCaptures.slice(0, 1).map((capture) => figureCapture({
-    ...capture,
-    nbCibles: cibles.length,
-    pages: new Set([...parDestination.keys()].map((url) => short(url))),
-    impact: constat.impact,
-    state: constat.state
-  })).join('');
+  const figures = figuresCaptures(capturesConstats([constat]), CAPTURES_VISIBLES_CONSTAT);
   const portee = `${observations} occurrence(s) sur ${parDestination.size} destination(s).`;
-  const cible = cibles.length === 1
-    ? `<code class="sel">${esc(cibles[0])}</code>`
-    : `<details><summary>${cibles.length} éléments concernés</summary><ul class="liste">${cibles.map((x) => `<li><code>${esc(x)}</code></li>`).join('')}</ul></details>`;
   const entete = sousElement
     ? `${[...parDestination.keys()].slice(0, 3).map((url) => `<code class="page">${esc(short(url))}</code>`).join(' ')}${parDestination.size > 3 ? ` <small>+${parDestination.size - 3}</small>` : ''}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <small>${esc(portee)}</small>`
-    : `${chip(constat.impact)} ${esc(constat.help)}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <code>${esc(constat.rule)}</code> ${qualificationHtml(constat.rule)}`;
-  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="fix">${esc(portee)}</p>`}${cible}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(resume(constat.failureSummary).slice(0, 260))}</p>` : ''}${detailsSources(constat.sources)}${figures}</li>`;
+    : `${chip(constat.impact)} ${esc(constat.help)}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <code>${esc(constat.rule)}</code> ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}`;
+  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="fix">${esc(portee)}</p>`}${figures}${composantsHtml(cibles)}${ciblesHtml(cibles)}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(resume(constat.failureSummary).slice(0, 260))}</p>` : ''}${detailsSources(constat.sources)}</li>`;
 };
 /** Fiche détaillée : un intitulé par règle, puis chaque élément fautif sans répéter cet intitulé. */
 const SOUS_ELEMENTS_VISIBLES = 3;
@@ -437,18 +469,16 @@ const constatsParRegleHtml = (constats) => {
     const visibles = liste.slice(0, SOUS_ELEMENTS_VISIBLES);
     const reste = liste.slice(SOUS_ELEMENTS_VISIBLES);
     const sous = (l) => `<ul class="exemples sous">${l.map((c) => constatHtml(c, true, !!resumeCommun)).join('')}</ul>`;
-    return `<li><span class="ex-head">${chip(premier.impact)} ${esc(premier.help)} <code>${esc(premier.rule)}</code> ${qualificationHtml(premier.rule)}</span><p class="fix">${observations} occurrence(s), ${liste.length} élément(s) ou groupe(s) distinct(s), ${destinationsGroupe.size} destination(s).</p>${resumeCommun ? `<p class="fix">${esc(resume(premier.failureSummary).slice(0, 260))}</p>` : ''}${sous(visibles)}${reste.length ? `<details><summary>${reste.length} autre(s) élément(s)</summary>${sous(reste)}</details>` : ''}</li>`;
+    return `<li><span class="ex-head">${chip(premier.impact)} ${esc(premier.help)} <code>${esc(premier.rule)}</code> ${qualificationHtml(premier.rule)}${lienDoc(premier.helpUrl)}</span><p class="fix">${observations} occurrence(s), ${liste.length} élément(s) ou groupe(s) distinct(s), ${destinationsGroupe.size} destination(s).</p>${resumeCommun ? `<p class="fix">${esc(resume(premier.failureSummary).slice(0, 260))}</p>` : ''}${sous(visibles)}${reste.length ? `<details><summary>${reste.length} autre(s) élément(s)</summary>${sous(reste)}</details>` : ''}</li>`;
   }).join('')}</ul>`;
 };
 const galerie = (captures) => {
   const liste = [...captures.values()].sort((a, b) => SEV_ORDER.indexOf(a.impact) - SEV_ORDER.indexOf(b.impact));
   if (!liste.length) return '';
-  const reste = liste.slice(CAPTURES_VISIBLES);
   return `<div class="galerie"><p class="galerie-titre"><b>Captures d’écran</b> <small>(${liste.length}, élément fautif encadré en rouge)</small></p>
-  <div class="captures">${liste.slice(0, CAPTURES_VISIBLES).map(figureCapture).join('')}</div>
-  ${reste.length ? `<details><summary>${reste.length} autre(s) capture(s)</summary><div class="captures">${reste.map(figureCapture).join('')}</div></details>` : ''}</div>`;
+  ${figuresCaptures(liste, CAPTURES_VISIBLES)}</div>`;
 };
-const nbCaptures = new Set(Object.values(parCritere).flatMap((e) => [...e.constats.values()].filter((c) => c.captures.size).map((c) => c.id))).size;
+const nbCaptures = new Set(Object.values(parCritere).flatMap((e) => [...e.constats.values()].flatMap((c) => [...c.captures.keys()]))).size;
 
 const constatsCompactsHtml = (constats) => {
   const groupes = new Map();
@@ -476,10 +506,11 @@ const constatsCompactsHtml = (constats) => {
         const mesure = c.help.startsWith(`${groupe.intitule} (`)
           ? c.help.slice(groupe.intitule.length + 2, -1)
           : c.help;
-        return `<tr${index === 0 ? ` id="${esc(c.id)}"` : ''}><td><code>${esc(short(url))}</code>${urlsDemandees.length ? `<br><small>URL demandées : ${urlsDemandees.map((s) => `<code>${esc(short(s.url))}</code>`).join(' · ')}</small>` : ''}</td><td>${[...c.cibles].map((cible) => `<code class="sel">${esc(cible)}</code>`).join('')}</td><td class="n">${source.count}</td>${avecEtats ? `<td>${esc(c.state || 'État initial')}</td>` : ''}${avecMesures ? `<td>${esc(mesure)}</td>` : ''}</tr>`;
+        return `<tr${index === 0 ? ` id="${esc(c.id)}"` : ''}><td><code>${esc(short(url))}</code>${urlsDemandees.length ? `<br><small>URL demandées : ${urlsDemandees.map((s) => `<code>${esc(short(s.url))}</code>`).join(' · ')}</small>` : ''}</td><td>${ciblesHtml([...c.cibles])}</td><td class="n">${source.count}</td>${avecEtats ? `<td>${esc(c.state || 'État initial')}</td>` : ''}${avecMesures ? `<td>${esc(mesure)}</td>` : ''}</tr>`;
       }).join('');
     }).join('');
-    return `<li>${chip(constat.impact)} <b>${esc(groupe.intitule)}</b> ${qualificationHtml(constat.rule)} · ${observations} occurrence(s), ${groupe.destinations.size} destination(s)<details><summary>Éléments et pages concernés</summary><div class="details-anomalie"><table><thead><tr><th>Destination</th><th>Éléments concernés</th><th>Occurrences</th>${avecEtats ? '<th>État</th>' : ''}${avecMesures ? '<th>Mesure du débordement</th>' : ''}</tr></thead><tbody>${details}</tbody></table></div></details></li>`;
+    const cibles = groupe.constats.flatMap((c) => [...c.cibles]);
+    return `<li>${chip(constat.impact)} <b>${esc(groupe.intitule)}</b> ${qualificationHtml(constat.rule)} · ${observations} occurrence(s), ${groupe.destinations.size} destination(s)${lienDoc(constat.helpUrl)}${composantsHtml(cibles)}${figuresCaptures(capturesConstats(groupe.constats), CAPTURES_VISIBLES_CONSTAT)}<details><summary>Éléments et pages concernés</summary><div class="details-anomalie"><table><thead><tr><th>Destination</th><th>Éléments concernés</th><th>Occurrences</th>${avecEtats ? '<th>État</th>' : ''}${avecMesures ? '<th>Mesure du débordement</th>' : ''}</tr></thead><tbody>${details}</tbody></table></div></details></li>`;
   }).join('')}</ul>`;
 };
 
@@ -561,9 +592,11 @@ const htmlCommuns = constatsCommuns.length
     const stats = statsSources(constat.sources);
     const urls = [...stats.parDestination.keys()];
     const cibles = [...constat.cibles];
-    return `<li><a href="#${esc(constat.id)}"><b>RGAA ${esc(constat.critere)}</b> — ${esc(constat.help)}</a> ${chip(constat.impact)} ${qualificationHtml(constat.rule)}<br><code>${esc(constat.rule)}</code> · ${stats.observations} occurrence(s) sur ${urls.length} destinations · ${cibles.length} élément(s) distinct(s)
+    const vignette = capturesConstats([constat])[0];
+    return `<li><a href="#${esc(constat.id)}"><b>RGAA ${esc(constat.critere)}</b> — ${esc(constat.help)}</a> ${chip(constat.impact)} ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}<br><code>${esc(constat.rule)}</code> · ${stats.observations} occurrence(s) sur ${urls.length} destinations · ${cibles.length} élément(s) distinct(s)
+      ${composantsHtml(cibles)}${vignette ? `<div class="captures vignette">${figureCapture(vignette)}</div>` : ''}
       <details><summary>Éléments et destinations concernés</summary>
-        ${cibles.length ? `<p>${cibles.map((cible) => `<code class="sel">${esc(cible)}</code>`).join(' ')}</p>` : ''}
+        ${cibles.length ? ciblesHtml(cibles) : ''}
         <ul>${urls.map((url) => `<li><code>${esc(short(url))}</code></li>`).join('')}</ul>
       </details>
     </li>`;
@@ -633,8 +666,10 @@ const texteSimple = (value) => String(value ?? '')
   .replace(/&amp;/g, '&')
   .replace(/\s+/g, ' ')
   .trim();
+/** Valeur exportée telle quelle (extrait HTML, message axe) : seuls les blancs sont normalisés. */
+const brut = (value) => ({ brut: String(value ?? '') });
 const csvCell = (value) => {
-  let text = texteSimple(value);
+  let text = value?.brut !== undefined ? value.brut.replace(/\s+/g, ' ').trim() : texteSimple(value);
   if (/^\s*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 };
@@ -642,7 +677,7 @@ const constatsCsv = [...new Map(
   Object.values(parCritere).flatMap((e) => [...e.constats.values()]).map((constat) => [constat.id, constat])
 ).values()].sort((a, b) => numSort(a.critere, b.critere) || numSort(a.rule, b.rule) || numSort(a.id, b.id));
 const contenuCsv = [
-  ['ID', 'Critère RGAA', 'Intitulé du critère', 'Règle axe', 'Élément(s) (sélecteur)', 'Page(s) concernée(s)', 'Occurrences', 'Sévérité axe', 'Impact utilisateur estimé', 'Effet potentiel', 'Effort estimé', 'Recommandation'],
+  ['ID', 'Critère RGAA', 'Intitulé du critère', 'Règle axe', 'Composant(s) probable(s)', 'Élément(s) (sélecteur)', 'Extrait HTML', 'Détail de l’échec (axe)', 'État de la page', 'Page(s) concernée(s)', 'Occurrences', 'Sévérité axe', 'Impact utilisateur estimé', 'Effet potentiel', 'Effort estimé', 'Recommandation', 'Capture(s) d’écran', 'Fiche dans le rapport', 'Documentation de la règle'],
   ...constatsCsv.map((constat) => {
     const q = qualificationRegle(constat.rule);
     const pagesConcernees = [...statsSources(constat.sources).parDestination.keys()].sort(numSort);
@@ -652,31 +687,59 @@ const contenuCsv = [
       constat.critere,
       INTITULES[constat.critere] ?? 'Hors RGAA (bonne pratique)',
       constat.rule,
-      [...constat.cibles].sort(numSort).join(' | '),
+      [...new Set(grouperCibles([...constat.cibles]).map((g) => g.composant).filter(Boolean))].join(' | '),
+      brut([...constat.cibles].sort(numSort).join(' | ')),
+      brut(constat.html),
+      brut(resume(constat.failureSummary)),
+      constat.state || 'État initial',
       pagesConcernees.join(' | '),
       statsSources(constat.sources).observations,
       SEV[constat.impact] ?? constat.impact,
       q.impact,
       q.effet,
       q.effort,
-      recommandations
+      recommandations,
+      capturesConstats([constat]).map((cap) => cap.file).join(' | '),
+      `rapport-complet.html#${constat.id}`,
+      constat.helpUrl ?? ''
     ];
   })
 ].map((row) => row.map(csvCell).join(';')).join('\r\n');
 
-const violationsParCritereGrille = new Map();
+/**
+ * Violations d'un critère pour la grille : une entrée par règle et sévérité, toutes pages
+ * confondues, avec les éléments résumés par motif de sélecteur ; le détail complet
+ * (sélecteurs, HTML, captures) est dans la fiche du rapport HTML et le plan d'actions.
+ */
+const listeCourte = (liste, max = 3) => `${liste.slice(0, max).join(', ')}${liste.length > max ? ` et ${liste.length - max} autre(s)` : ''}`;
+const violationsGrille = (c) => {
+  const groupes = new Map();
+  for (const constat of parCritere[c]?.constats.values() ?? []) {
+    const intitule = constat.rule === 'rgaa-reflow-320' ? constat.help.replace(/ \(largeur de contenu .*\)$/, '') : constat.help;
+    const cle = JSON.stringify([constat.rule, constat.impact, intitule]);
+    groupes.set(cle, [...(groupes.get(cle) ?? []), constat]);
+  }
+  return [...groupes.values()].map((constats) => {
+    const [premier] = constats;
+    const sources = constats.flatMap((k) => [...k.sources.values()]);
+    const pagesTouchees = [...new Set(sources.map((s) => (s.page.startsWith('parcours') ? s.page : short(s.destination))))].sort(numSort);
+    const observations = constats.reduce((t, k) => t + statsSources(k.sources).observations, 0);
+    const etats = [...new Set(constats.map((k) => k.state).filter(Boolean))];
+    const captures = capturesConstats(constats).map((cap) => cap.file);
+    const intitule = premier.rule === 'rgaa-reflow-320' ? premier.help.replace(/ \(largeur de contenu .*\)$/, '') : premier.help;
+    return [
+      `${premier.rule} (${SEV[premier.impact] ?? premier.impact}) : ${intitule}`,
+      `${observations} occurrence(s) sur ${pagesTouchees.length} page(s) : ${listeCourte(pagesTouchees)}`,
+      etats.length ? `révélé(s) ${listeCourte(etats, 2)}` : '',
+      `élément(s) : ${resumerCibles(constats.flatMap((k) => [...k.cibles]))}`,
+      captures.length ? `capture(s) : ${listeCourte(captures)}` : '',
+      `fiche : rapport-complet.html#${premier.id}`
+    ].filter(Boolean).join(' — ');
+  });
+};
 const signalementsParCritereGrille = new Map();
 for (const p of d.pages) {
   const contexte = `${p.url}${p.parcours ? ` (parcours « ${p.parcours} »)` : ''}`;
-  for (const v of p.violations) {
-    for (const c of v.rgaaCriteria ?? []) {
-      if (!INTITULES[c]) continue;
-      const details = violationsParCritereGrille.get(c) ?? [];
-      const cibles = [...new Set((v.nodes ?? []).map((node) => node.target).filter(Boolean))];
-      details.push(`${contexte}${v.state ? ` — ${v.state}` : ''} — ${v.rule} (${SEV[v.impact] ?? v.impact}) : ${v.help}${cibles.length ? ` — cible(s) : ${cibles.join(' | ')}` : ''}`);
-      violationsParCritereGrille.set(c, details);
-    }
-  }
   for (const f of p.findings ?? []) {
     if (!INTITULES[f.criterion]) continue;
     const details = signalementsParCritereGrille.get(f.criterion) ?? [];
@@ -686,62 +749,335 @@ for (const p of d.pages) {
 }
 const couvertureAuto = new Set(d.coverage.auto ?? []);
 const couvertureRevue = new Set(d.coverage.review ?? []);
-const perimetreGrille = d.pages.map((p) => `${p.url}${p.parcours ? ` (parcours « ${p.parcours} »)` : ''}`).join(' | ');
+const perimetreGrille = d.pages.map((p) => `${p.url}${p.parcours ? ` (parcours « ${p.parcours} »)` : ''}`);
 const analysesIncompletesGrille = analysesIncompletes.map((e) =>
   `${e.url}${e.parcours ? ` (parcours « ${e.parcours} »)` : ''} : ${e.error}`
-).join(' | ');
-const contenuGrilleCsv = [
-  [
-    'Date du rapport',
-    'Critère RGAA',
-    'Thématique',
-    'Intitulé officiel',
-    'Couverture de l’outil',
-    'Synthèse des constats automatiques',
-    'Périmètre analysé (URLs et parcours)',
-    'Violations détectées (règle, sévérité, état, cibles)',
-    'Signalements à vérifier (source, état, cible, message)',
-    'Analyses incomplètes',
-    'Verdict auditeur (C/NC/NA/NT) — à remplir',
-    'Commentaires et preuves de l’auditeur — à remplir'
-  ],
-  ...Object.keys(INTITULES).sort(numSort).map((c) => {
-    const violations = violationsParCritereGrille.get(c) ?? [];
-    const signalements = signalementsParCritereGrille.get(c) ?? [];
-    const estAutomatique = couvertureAuto.has(c);
-    const estRevue = couvertureRevue.has(c);
-    const couverture = estAutomatique && estRevue
-      ? 'Automatique et à vérifier manuellement'
-      : estAutomatique
-        ? 'Automatique'
-        : estRevue
-          ? 'À vérifier manuellement'
-          : 'Non couverte — audit manuel requis';
-    const synthese = violations.length
-      ? 'Violation détectée automatiquement — à interpréter dans son contexte'
-      : signalements.length
-        ? 'Signalement(s) à vérifier — pas une non-conformité établie'
-        : estAutomatique
-          ? 'Aucune violation détectée — ne signifie pas « conforme »'
-          : estRevue
-            ? 'Aucun signalement — contrôle manuel requis'
-            : 'Aucun test automatique — contrôle manuel requis';
-    return [
-      date,
-      c,
-      theme(c),
-      INTITULES[c],
-      couverture,
-      synthese,
-      perimetreGrille,
-      violations.join(' | '),
-      signalements.join(' | '),
-      analysesIncompletesGrille,
-      '',
-      ''
-    ];
-  })
-].map((row) => row.map(csvCell).join(';')).join('\r\n');
+);
+const STATUTS_GRILLE = {
+  violation: 'Violation détectée',
+  signalement: 'Signalement(s) à trancher',
+  sansErreur: 'Testé en partie, rien détecté',
+  revue: 'À vérifier, aucun signalement',
+  nonCouvert: 'Non testé par l’outil'
+};
+const parcoursGrille = Object.entries(PARCOURS_VERIFICATION);
+/** Une entrée par critère : constats de l'outil, indice d'applicabilité et aide à la vérification. */
+const criteresGrille = Object.keys(INTITULES).sort(numSort).map((c) => {
+  const violations = violationsGrille(c);
+  const signalements = signalementsParCritereGrille.get(c) ?? [];
+  const estAutomatique = couvertureAuto.has(c);
+  const estRevue = couvertureRevue.has(c);
+  const statut = violations.length
+    ? 'violation'
+    : signalements.length ? 'signalement' : estAutomatique ? 'sansErreur' : estRevue ? 'revue' : 'nonCouvert';
+  const couverture = estAutomatique && estRevue
+    ? 'automatique partielle et signalements'
+    : estAutomatique ? 'automatique partielle' : estRevue ? 'signalements à vérifier' : 'aucune';
+  return {
+    critere: c,
+    thematique: theme(c),
+    intitule: INTITULES[c],
+    statut,
+    couverture,
+    applicabilite: indiceApplicabilite(c, d.pages),
+    methode: METHODES_MANUELLES[c] ?? '',
+    parcours: parcoursGrille.filter(([, p]) => p.criteres.includes(c)).map(([id]) => id),
+    violations,
+    signalements,
+    lien: lienTestsOfficiels(c)
+  };
+});
+const ENTETES_GRILLE = [
+  'Critère RGAA',
+  'Thématique',
+  'Intitulé officiel',
+  'Résultat de l’outil',
+  'Applicabilité (indice de l’outil)',
+  'Comment vérifier manuellement',
+  'Violations détectées (règle, portée, éléments, captures, fiche du rapport)',
+  'Signalements à vérifier (page, état, source, cible, message)',
+  'Tests officiels RGAA 4.1',
+  'Verdict auditeur (C/NC/NA/NT) — à remplir',
+  'Commentaires et preuves de l’auditeur — à remplir'
+];
+const resultatOutil = (g) => {
+  const details = [
+    g.violations.length ? `${g.violations.length} règle(s) en violation` : '',
+    g.signalements.length ? `${g.signalements.length} signalement(s)` : ''
+  ].filter(Boolean).join(', ');
+  return `${STATUTS_GRILLE[g.statut]}${details ? ` (${details})` : ''} — couverture ${g.couverture}`;
+};
+const applicabiliteGrille = (g) => [
+  g.applicabilite?.texte ?? '',
+  analysesIncompletesGrille.length ? `Échantillon incomplet : ${analysesIncompletesGrille.length} analyse(s) à reprendre, voir le rapport` : ''
+].filter(Boolean).join(' — ');
+const lignesGrille = criteresGrille.map((g) => [
+  g.critere,
+  g.thematique,
+  g.intitule,
+  resultatOutil(g),
+  applicabiliteGrille(g),
+  g.methode,
+  g.violations.join(' | '),
+  g.signalements.join(' | '),
+  g.lien,
+  '',
+  ''
+]);
+const contenuGrilleCsv = [ENTETES_GRILLE, ...lignesGrille]
+  .map((row) => row.map(csvCell).join(';')).join('\r\n');
+
+/**
+ * Grille HTML autonome : parcours de vérification, filtres, verdicts et commentaires saisis
+ * dans la page (conservés dans le navigateur), import et export CSV.
+ */
+const CLES_VERDICT = { C: 'Conforme', NC: 'Non conforme', NA: 'Non applicable', NT: 'Non testé' };
+const listeGrille = (items) => items.length > 1
+  ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+  : `<p>${esc(items[0])}</p>`;
+const ligneGrilleHtml = (g) => {
+  const constats = g.violations.length + g.signalements.length;
+  const moyens = g.parcours.map((id) => PARCOURS_VERIFICATION[id].libelle).join(' · ');
+  return `<tr id="critere-${esc(g.critere)}" data-critere="${esc(g.critere)}" data-thematique="${esc(g.thematique)}" data-statut="${g.statut}" data-na="${g.applicabilite?.naProbable ? 'oui' : 'non'}" data-parcours="${esc(g.parcours.join(' '))}">
+  <th scope="row"><span class="num">${esc(g.critere)}</span> <span class="intitule">${esc(g.intitule)}</span><br><a href="${esc(g.lien)}">Tests officiels du critère ${esc(g.critere)}</a></th>
+  <td><span class="statut statut-${g.statut}">${esc(STATUTS_GRILLE[g.statut])}</span><span class="couverture">Couverture : ${esc(g.couverture)}</span>${g.applicabilite ? `<span class="applicabilite${g.applicabilite.naProbable ? ' na' : ''}">${esc(g.applicabilite.texte)}</span>` : ''}</td>
+  <td class="methode">${esc(g.methode)}<span class="moyens">Moyens conseillés : ${esc(moyens)}</span></td>
+  <td>${constats ? `<details><summary>${[g.violations.length ? `${g.violations.length} violation(s)` : '', g.signalements.length ? `${g.signalements.length} signalement(s)` : ''].filter(Boolean).join(', ')}</summary>${g.violations.length ? `<h4>Violations</h4>${listeGrille(g.violations)}` : ''}${g.signalements.length ? `<h4>Signalements à vérifier</h4>${listeGrille(g.signalements)}` : ''}</details>` : '<span class="vide">Aucun</span>'}</td>
+  <td><label class="sr" for="verdict-${esc(g.critere)}">Verdict du critère ${esc(g.critere)}</label><select id="verdict-${esc(g.critere)}" class="verdict"><option value="">À évaluer</option>${Object.entries(CLES_VERDICT).map(([v, l]) => `<option value="${v}">${v} — ${l}</option>`).join('')}</select>
+  <label class="sr" for="commentaire-${esc(g.critere)}">Commentaires et preuves du critère ${esc(g.critere)}</label><textarea id="commentaire-${esc(g.critere)}" class="commentaire" rows="2" placeholder="Pages, éléments, preuves…"></textarea></td>
+</tr>`;
+};
+const parThematique = [...new Set(criteresGrille.map((g) => g.thematique))];
+const compteStatuts = Object.fromEntries(Object.keys(STATUTS_GRILLE).map((s) => [s, criteresGrille.filter((g) => g.statut === s).length]));
+const nbNaProbables = criteresGrille.filter((g) => g.applicabilite?.naProbable).length;
+const jsonScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+const grilleHtml = `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grille d’audit RGAA ${VERSION_RGAA_4_1} — ${esc(NOM)}</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#161616;background:#f6f6f6;line-height:1.45}
+header,main{max-width:1400px;margin:0 auto;padding:1rem 1.5rem}
+header{background:#000091;color:#fff;max-width:none}header a{color:#fff}
+h1{margin:.2rem 0;font-size:1.6rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{background:#e8edff;border-left:4px solid #000091;padding:.6rem 1rem;margin:1rem 0}
+.parcours{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;margin:1rem 0}
+.carte-parcours{background:#fff;border:1px solid #ddd;padding:.75rem}
+.carte-parcours p{margin:.5rem 0 0;font-size:.9rem}
+#choix-parcours button{font:inherit;font-weight:600;text-align:left;color:#000091;background:#fff;border:1px solid #000091;border-radius:4px;padding:.4rem .6rem;cursor:pointer}
+#choix-parcours button[aria-pressed=true]{color:#fff;background:#000091}
+.outils{background:#fff;border:1px solid #ddd;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:end}
+.outils label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600}
+.outils input,.outils select,.outils button{font:inherit;padding:.3rem .5rem}
+.outils button{background:#000091;color:#fff;border:0;border-radius:4px;cursor:pointer}
+.outils button.secondaire{background:#fff;color:#000091;border:1px solid #000091}
+#progression{font-weight:600;margin:0}
+table{border-collapse:collapse;width:100%;background:#fff;margin-top:1rem}
+caption{text-align:left;font-weight:700;padding:.5rem 0}
+th,td{border:1px solid #ddd;padding:.5rem;vertical-align:top;text-align:left;font-size:.9rem}
+thead th{background:#eee}
+@media (min-width:60em){.outils{position:sticky;top:0;z-index:2}thead th{position:sticky;top:var(--hauteur-outils,0);z-index:1}}
+tr.thematique th{background:#dfe5ff;font-size:1rem}
+th[scope=row]{font-weight:400;width:28%}.num{font-weight:700;font-size:1rem}
+.statut{display:inline-block;border-radius:3px;padding:.1rem .4rem;font-weight:700;font-size:.8rem}
+.statut-violation{background:#ffe9e6;color:#b34000}.statut-signalement{background:#fff4d0;color:#695240}
+.statut-sansErreur{background:#e6f4ea;color:#18753c}.statut-revue{background:#e8edff;color:#000091}.statut-nonCouvert{background:#eee;color:#3a3a3a}
+.couverture,.applicabilite,.moyens{display:block;font-size:.8rem;color:#555;margin-top:.3rem}.applicabilite.na{color:#6a6af4;font-weight:600}
+.methode{width:28%}.vide{color:#666}
+td ul{margin:.3rem 0;padding-left:1.1rem}td li{margin-bottom:.3rem;word-break:break-word}
+h4{margin:.5rem 0 .2rem;font-size:.85rem}
+select.verdict{width:100%;font:inherit;margin-bottom:.3rem}textarea{width:100%;box-sizing:border-box;font:inherit}
+tr[data-verdict=C] td:last-child{background:#e6f4ea}tr[data-verdict=NC] td:last-child{background:#ffe9e6}tr[data-verdict=NA] td:last-child,tr[data-verdict=NT] td:last-child{background:#eee}
+:focus-visible{outline:3px solid #0a76f6;outline-offset:2px}
+[hidden]{display:none!important}
+@media print{.outils,#choix-parcours,#changer-parcours{display:none}thead th{position:static}details{display:block}}
+</style></head><body>
+<header><h1>Grille d’audit RGAA ${VERSION_RGAA_4_1} — ${esc(NOM)}</h1>
+<p>Rapport du ${esc(date)} · ${criteresGrille.length} critères · <a href="rapport-complet.html">rapport de synthèse</a> · <a href="grille-audit-rgaa.csv">grille CSV</a></p></header>
+<main>
+<section id="choix-parcours" aria-labelledby="titre-parcours" hidden>
+<h2 id="titre-parcours" tabindex="-1">Choisir un parcours de vérification</h2>
+<p>Préparez vos vérifications selon les moyens conseillés. Un critère peut figurer dans plusieurs parcours, mais son verdict et ses commentaires sont partagés. Les parcours ne remplacent pas les tests officiels.</p>
+<div class="parcours">
+${parcoursGrille.map(([id, p]) => `<div class="carte-parcours">
+<button type="button" data-parcours="${id}" data-libelle="${esc(p.libelle)}" aria-pressed="false" aria-controls="resultats-grille" aria-describedby="description-parcours-${id}">${esc(p.libelle)} (${criteresGrille.filter((g) => g.parcours.includes(id)).length})</button>
+<p id="description-parcours-${id}">${esc(p.description)}</p>
+</div>`).join('\n')}
+</div>
+<button type="button" data-parcours="" data-libelle="Grille complète" aria-pressed="false" aria-controls="resultats-grille">Afficher la grille complète (${criteresGrille.length} critères)</button>
+</section>
+<div class="note"><p><b>Mode d’emploi.</b> Le résultat de l’outil, sa couverture et l’indice d’applicabilité orientent la revue ; elles ne remplacent pas le verdict. Commencer par les violations détectées et les signalements à trancher, puis confirmer les NA probables avant les contrôles manuels. Les verdicts et commentaires saisis sont conservés dans ce navigateur ; « Exporter » produit la grille CSV complétée, « Importer » recharge un export.</p>
+<p>Outil : ${compteStatuts.violation} critère(s) en violation, ${compteStatuts.signalement} à trancher, ${compteStatuts.sansErreur} testés en partie sans erreur, ${compteStatuts.revue + compteStatuts.nonCouvert} sans constat à contrôler manuellement${nbNaProbables ? ` ; ${nbNaProbables} NA probables` : ''}.</p>
+<details><summary>Périmètre analysé (${perimetreGrille.length} URL ou parcours)</summary><ul>${perimetreGrille.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>
+${analysesIncompletesGrille.length ? `<details open><summary>${analysesIncompletesGrille.length} analyse(s) incomplète(s) à reprendre</summary><ul>${analysesIncompletesGrille.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+</div>
+<section id="resultats-grille" aria-labelledby="titre-resultats">
+<h2 id="titre-resultats" tabindex="-1">Grille complète</h2>
+<p id="changer-parcours" hidden><a href="#titre-parcours">Changer de parcours</a></p>
+<div class="outils" role="search" aria-label="Filtrer la grille">
+<label>Rechercher<input type="search" id="filtre-texte" placeholder="Numéro, mot-clé…"></label>
+<label>Thématique<select id="filtre-thematique"><option value="">Toutes</option>${parThematique.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
+<label>Résultat de l’outil<select id="filtre-statut"><option value="">Tous</option>${Object.entries(STATUTS_GRILLE).map(([k, v]) => `<option value="${k}">${esc(v)} (${compteStatuts[k]})</option>`).join('')}<option value="na">NA probable (${nbNaProbables})</option></select></label>
+<label>Verdict<select id="filtre-verdict"><option value="">Tous</option><option value="vide">À évaluer</option>${Object.entries(CLES_VERDICT).map(([v, l]) => `<option value="${v}">${v} — ${l}</option>`).join('')}</select></label>
+<button type="button" id="exporter">Exporter le CSV complété</button>
+<label class="secondaire">Importer un CSV<input type="file" id="importer" accept=".csv,text/csv"></label>
+<button type="button" id="reinitialiser" class="secondaire">Effacer les saisies</button>
+<p id="progression" role="status"></p>
+</div>
+<p id="compte-filtre" role="status"></p>
+<table><caption>Critères RGAA ${VERSION_RGAA_4_1}, résultats de l’outil et verdict de l’auditeur</caption>
+<thead><tr><th scope="col">Critère</th><th scope="col">Résultat de l’outil</th><th scope="col">Comment vérifier manuellement</th><th scope="col">Constats</th><th scope="col">Verdict et commentaires</th></tr></thead>
+${parThematique.map((t, i) => `<tbody><tr class="thematique"><th colspan="5" scope="colgroup" id="thematique-${i + 1}">${i + 1}. ${esc(t)}</th></tr>
+${criteresGrille.filter((g) => g.thematique === t).map(ligneGrilleHtml).join('\n')}</tbody>`).join('\n')}
+</table>
+</section>
+</main>
+<script>
+const ENTETES = ${jsonScript(ENTETES_GRILLE)};
+const LIGNES = ${jsonScript(lignesGrille)};
+const CLE = ${jsonScript(`rgaa-ci:grille:${origine}:${d.date}`)};
+const VERDICTS = ['C', 'NC', 'NA', 'NT'];
+const lignes = [...document.querySelectorAll('tr[data-critere]')];
+const choixParcours = document.getElementById('choix-parcours');
+const boutonsParcours = [...choixParcours.querySelectorAll('button[data-parcours]')];
+const resultats = document.getElementById('resultats-grille');
+const titreResultats = document.getElementById('titre-resultats');
+const compteFiltre = document.getElementById('compte-filtre');
+const tableau = resultats.querySelector('table');
+let parcours = null;
+let saisies = {};
+try { saisies = JSON.parse(localStorage.getItem(CLE) ?? '{}'); } catch { saisies = {}; }
+const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(saisies)); } catch {} };
+const champs = (tr) => [tr.querySelector('select.verdict'), tr.querySelector('textarea')];
+function appliquer() {
+  for (const tr of lignes) {
+    const [verdict, commentaire] = champs(tr);
+    const s = saisies[tr.dataset.critere] ?? {};
+    verdict.value = VERDICTS.includes(s.verdict) ? s.verdict : '';
+    commentaire.value = s.commentaire ?? '';
+    tr.dataset.verdict = verdict.value;
+  }
+  progression();
+  filtrer();
+}
+function progression() {
+  const n = Object.fromEntries(VERDICTS.map((v) => [v, 0]));
+  for (const tr of lignes) if (tr.dataset.verdict) n[tr.dataset.verdict] += 1;
+  const renseignes = VERDICTS.reduce((t, v) => t + n[v], 0);
+  const taux = n.C + n.NC ? Math.round((n.C / (n.C + n.NC)) * 1000) / 10 : null;
+  document.getElementById('progression').textContent = renseignes + ' / ' + lignes.length + ' critères évalués · C ' + n.C + ' · NC ' + n.NC + ' · NA ' + n.NA + ' · NT ' + n.NT +
+    (taux === null ? '' : ' · taux de conformité provisoire ' + String(taux).replace('.', ',') + ' %');
+}
+function filtrer() {
+  if (parcours === null) return;
+  const texte = document.getElementById('filtre-texte').value.trim().toLowerCase();
+  const thematique = document.getElementById('filtre-thematique').value;
+  const statut = document.getElementById('filtre-statut').value;
+  const verdict = document.getElementById('filtre-verdict').value;
+  let visibles = 0;
+  for (const tr of lignes) {
+    tr.hidden = (parcours && !tr.dataset.parcours.split(' ').includes(parcours)) ||
+      (thematique && tr.dataset.thematique !== thematique) ||
+      (statut && (statut === 'na' ? tr.dataset.na !== 'oui' : tr.dataset.statut !== statut)) ||
+      (verdict && (verdict === 'vide' ? tr.dataset.verdict : tr.dataset.verdict !== verdict)) ||
+      (texte && !tr.textContent.toLowerCase().includes(texte));
+    if (!tr.hidden) visibles += 1;
+  }
+  for (const tbody of tableau.tBodies) {
+    tbody.hidden = !tbody.querySelector('tr[data-critere]:not([hidden])');
+  }
+  tableau.hidden = visibles === 0;
+  compteFiltre.textContent = visibles === 0 ? 'Aucun critère ne correspond aux filtres.' :
+    visibles === 1 ? '1 critère affiché.' : visibles + ' critères affichés.';
+}
+for (const bouton of boutonsParcours) {
+  bouton.addEventListener('click', () => {
+    parcours = bouton.dataset.parcours;
+    for (const autre of boutonsParcours) autre.setAttribute('aria-pressed', String(autre === bouton));
+    titreResultats.textContent = bouton.dataset.libelle;
+    resultats.hidden = false;
+    filtrer();
+    titreResultats.focus();
+  });
+}
+for (const tr of lignes) {
+  const [verdict, commentaire] = champs(tr);
+  const maj = () => {
+    tr.dataset.verdict = verdict.value;
+    saisies[tr.dataset.critere] = { verdict: verdict.value, commentaire: commentaire.value };
+    enregistrer();
+    progression();
+  };
+  verdict.addEventListener('change', () => { maj(); filtrer(); });
+  commentaire.addEventListener('input', maj);
+}
+for (const id of ['filtre-texte', 'filtre-thematique', 'filtre-statut', 'filtre-verdict']) {
+  document.getElementById(id).addEventListener('input', filtrer);
+}
+const cellule = (v) => {
+  let t = String(v ?? '').replace(/\\s+/g, ' ').trim();
+  if (/^[=+\\-@]/.test(t)) t = "'" + t;
+  return '"' + t.replace(/"/g, '""') + '"';
+};
+document.getElementById('exporter').addEventListener('click', () => {
+  const contenu = [ENTETES, ...LIGNES.map((l) => {
+    const s = saisies[l[0]] ?? {};
+    return [...l.slice(0, -2), s.verdict ?? '', s.commentaire ?? ''];
+  })].map((l) => l.map(cellule).join(';')).join('\\r\\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\\uFEFF' + contenu + '\\r\\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'grille-audit-rgaa-completee.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+function lireCsv(texte) {
+  const lignesCsv = [];
+  let ligne = [], champ = '', guillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guillemets) {
+      if (c === '"' && texte[i + 1] === '"') { champ += '"'; i++; } else if (c === '"') guillemets = false; else champ += c;
+    } else if (c === '"') guillemets = true;
+    else if (c === ';') { ligne.push(champ); champ = ''; }
+    else if (c === '\\n') { ligne.push(champ.replace(/\\r$/, '')); lignesCsv.push(ligne); ligne = []; champ = ''; }
+    else champ += c;
+  }
+  if (champ || ligne.length) { ligne.push(champ); lignesCsv.push(ligne); }
+  return lignesCsv;
+}
+document.getElementById('importer').addEventListener('change', async (e) => {
+  const fichier = e.target.files[0];
+  if (!fichier) return;
+  const [entete, ...donnees] = lireCsv((await fichier.text()).replace(/^\\uFEFF/, ''));
+  const iVerdict = entete.findIndex((h) => h.startsWith('Verdict auditeur'));
+  const iCommentaire = entete.findIndex((h) => h.startsWith('Commentaires et preuves'));
+  if (iVerdict < 0 || iCommentaire < 0) {
+    document.getElementById('progression').textContent = 'Import impossible : colonnes « Verdict auditeur » et « Commentaires et preuves » introuvables.';
+    return;
+  }
+  for (const l of donnees) {
+    const verdict = (l[iVerdict] ?? '').trim().toUpperCase();
+    if (!l[0]) continue;
+    saisies[l[0].replace(/^'/, '')] = { verdict: VERDICTS.includes(verdict) ? verdict : '', commentaire: (l[iCommentaire] ?? '').replace(/^'/, '') };
+  }
+  enregistrer();
+  appliquer();
+  e.target.value = '';
+});
+document.getElementById('reinitialiser').addEventListener('click', () => {
+  if (!confirm('Effacer tous les verdicts et commentaires saisis dans ce navigateur ?')) return;
+  saisies = {};
+  enregistrer();
+  appliquer();
+});
+const outils = document.querySelector('.outils');
+new ResizeObserver(() => document.documentElement.style.setProperty('--hauteur-outils', outils.offsetHeight + 'px')).observe(outils);
+appliquer();
+resultats.hidden = true;
+choixParcours.hidden = false;
+document.getElementById('changer-parcours').hidden = false;
+</script>
+</body></html>`;
 
 const u = d.aiUsage;
 let n = 0;
@@ -761,7 +1097,7 @@ ${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distin
 ${tableauRevue(iaParCritere, true)}` : ''}
 ${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}${f.target ? ` <code class="sel">${esc(f.target)}</code>` : ''}</li>`).join('')}</ul>` : ''}
 <h3>Contrôles à compléter même sans signalement</h3>
-<p><a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA ${VERSION_RGAA_4_1} des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
+<p><a href="grille-audit-rgaa.html">Ouvrir la grille d’audit interactive</a> (parcours par moyen de vérification, filtres, indice d’applicabilité et verdicts par critère, export CSV) · <a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA ${VERSION_RGAA_4_1} des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
 <p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
 ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
 
@@ -846,7 +1182,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6rem 0} th,td
 .stack{display:inline-flex;width:7rem;height:.8rem;background:#eee;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:.4rem} .stack i{display:block;height:100%} .vide{color:#18753c;font-size:.85rem}
 .jauge{display:inline-block;width:3.2rem;height:.55rem;background:#eee;border-radius:3px;overflow:hidden;vertical-align:middle} .jauge i{display:block;height:100%;background:#6e445a}
 .evaluation{display:inline-block;margin:.15rem .15rem 0 0;padding:.1rem .4rem;background:#f0f0f0;border-radius:4px;color:#333;font-size:.78em;font-weight:400}
-.communs>li{padding:.45rem 0;border-bottom:1px solid #ddd}
+.communs>li{padding:.45rem 0;border-bottom:1px solid #ddd} .vignette .capture img{max-height:14rem;width:auto} a.doc{font-size:.8em;margin-left:.3rem}
 .mosaique{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.3rem;margin:.6rem 0} .tuile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;min-height:3.6rem;border-radius:4px;padding:.3rem .2rem;font-size:.82rem;font-weight:600;color:#161616;text-align:center} .tuile small{font-size:.68rem;font-weight:400;opacity:.9}
 .t-echec{background:#ffd6d6;color:#8b0000} .t-ok{background:#d9f3dd} .t-review{background:#fff2cc} .t-hors{background:#eee;color:#666}
 .legende i.t-echec{background:#ffd6d6} .legende i.t-ok{background:#d9f3dd} .legende i.t-review{background:#fff2cc} .legende i.t-hors{background:#eee}
@@ -897,6 +1233,9 @@ console.log(`CSV  : ${sortieCsv}`);
 const sortieGrille = join(dossier, 'grille-audit-rgaa.csv');
 writeFileSync(sortieGrille, `\uFEFF${contenuGrilleCsv}\r\n`, 'utf8');
 console.log(`Grille RGAA : ${sortieGrille}`);
+const sortieGrilleHtml = join(dossier, 'grille-audit-rgaa.html');
+writeFileSync(sortieGrilleHtml, grilleHtml, 'utf8');
+console.log(`Grille RGAA (HTML) : ${sortieGrilleHtml}`);
 if (!SANS_PDF) {
   const sortiePdf = join(dossier, 'rapport-complet.pdf');
   // Version imprimable : toutes les sections repliables sont dépliées

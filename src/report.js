@@ -23,7 +23,10 @@ function figureCapture(n) {
   const contraste = contrastLabel(n.contrast);
   const { width, height } = n.capture;
   const dimensions = Number.isInteger(width) && Number.isInteger(height) ? ` width="${width}" height="${height}"` : '';
-  return `<figure class="capture"><img src="${esc(n.capture.file)}"${dimensions} alt="Capture d'écran : l'élément fautif est encadré en rouge"><figcaption><code>${esc(n.target)}</code>${contraste ? ` — ${esc(contraste)}` : ''}</figcaption></figure>`;
+  const alt = n.capture.page
+    ? "Capture d'écran : vue du haut de la page, défaut global à la page"
+    : "Capture d'écran : l'élément fautif est encadré en rouge";
+  return `<figure class="capture"><img src="${esc(n.capture.file)}"${dimensions} alt="${alt}"><figcaption>${n.capture.page ? 'Vue de la page (défaut global) — ' : ''}<code>${esc(n.target)}</code>${contraste ? ` — ${esc(contraste)}` : ''}</figcaption></figure>`;
 }
 
 function regroupementInterPages(pages) {

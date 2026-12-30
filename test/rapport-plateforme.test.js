@@ -39,9 +39,10 @@ const generer = (t, pages, coverage = { auto: ['9.1'], review: [] }, options = {
   const html = readFileSync(join(dossier, 'rapport-complet.html'), 'utf8');
   const csv = readFileSync(join(dossier, 'plan-actions.csv'), 'utf8');
   const grille = readFileSync(join(dossier, 'grille-audit-rgaa.csv'), 'utf8');
+  const grilleHtml = readFileSync(join(dossier, 'grille-audit-rgaa.html'), 'utf8');
   const section = html.slice(html.indexOf('>Autres anomalies</h2>'), html.indexOf('>Résultats par destination</h2>'));
   assert.ok(section);
-  return { html, section, csv, grille };
+  return { html, section, csv, grille, grilleHtml };
 };
 
 test('regroupe les intitulés compacts sans perdre les cibles ni compter deux fois une destination', (t) => {
@@ -204,7 +205,7 @@ test('exporte une grille de 106 critères sans préremplir le verdict de l’aud
     state: 'après ouverture du menu',
     message: 'Vérifier la structure de la liste'
   };
-  const { grille, html } = generer(t, [
+  const { grille, grilleHtml, html } = generer(t, [
     page('a', [violation([noeud('#titre')])]),
     { ...page('b', []), parcours: 'Ouverture du menu', interactions: { aborted: 'navigation imprévue' }, findings: [signalement] }
   ], { auto: ['9.1', '9.2'], review: ['9.3'] }, {
@@ -212,26 +213,68 @@ test('exporte une grille de 106 critères sans préremplir le verdict de l’aud
     errors: [{ url: 'https://exemple.fr/inaccessible', error: 'timeout' }]
   });
   const lignes = grille.replace(/^\uFEFF/, '').trimEnd().split('\r\n');
-  assert.match(lignes[0], /^"Date du rapport";"Critère RGAA";/);
+  assert.match(lignes[0], /^"Critère RGAA";"Thématique";"Intitulé officiel";"Résultat de l’outil";"Applicabilité \(indice de l’outil\)";"Comment vérifier manuellement";/);
   assert.match(lignes[0], /;"Verdict auditeur \(C\/NC\/NA\/NT\) — à remplir";"Commentaires et preuves de l’auditeur — à remplir"$/);
   const referentiel = JSON.parse(readFileSync(new URL('../src/rgaa-intitules.json', import.meta.url), 'utf8'));
-  const criteres = lignes.slice(1).map((ligne) => ligne.match(/^"[^"]+";"([^"]+)";/)?.[1]);
+  const criteres = lignes.slice(1).map((ligne) => ligne.match(/^"([^"]+)";/)?.[1]);
   assert.equal(lignes.length, 107);
-  assert.deepEqual([...criteres].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })),
-    Object.keys(referentiel).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })));
+  assert.deepEqual(criteres, Object.keys(referentiel).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })));
 
-  const dateRapport = lignes[1].match(/^"([^"]+)";/)?.[1];
-  const ligne = (critere) => lignes.find((l) => l.startsWith(`"${dateRapport}";"${critere}";`));
-  assert.match(ligne('9.1'), /"Automatique";"Violation détectée automatiquement/);
+  const ligne = (critere) => lignes.find((l) => l.startsWith(`"${critere}";`));
+  assert.match(ligne('9.1'), /"Violation détectée \(1 règle\(s\) en violation\) — couverture automatique partielle"/);
   assert.match(ligne('9.1'), /heading-order.*#titre/);
-  assert.match(ligne('9.2'), /"Automatique";"Aucune violation détectée — ne signifie pas « conforme »"/);
-  assert.match(ligne('9.3'), /"À vérifier manuellement";"Signalement\(s\) à vérifier/);
+  assert.match(ligne('9.2'), /"Testé en partie, rien détecté — couverture automatique partielle"/);
+  assert.match(ligne('9.3'), /"Signalement\(s\) à trancher \(1 signalement\(s\)\) — couverture signalements à vérifier"/);
   assert.match(ligne('9.3'), /après ouverture du menu.*#liste.*Vérifier la structure de la liste/);
-  assert.match(ligne('1.1'), /"Non couverte — audit manuel requis";"Aucun test automatique — contrôle manuel requis"/);
-  assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/inaccessible : timeout/);
-  assert.match(ligne('9.1'), /https:\/\/exemple\.fr\/b \(parcours « Ouverture du menu »\) : interactions interrompues/);
+  assert.match(ligne('1.1'), /"Non testé par l’outil — couverture aucune"/);
+  assert.match(ligne('1.1'), /"https:\/\/accessibilite\.numerique\.gouv\.fr\/methode\/criteres-et-tests\/#1\.1";"";""$/);
+  assert.match(ligne('9.1'), /Échantillon incomplet : 2 analyse\(s\) à reprendre/);
   assert.ok(lignes.slice(1).every((l) => l.endsWith(';"";""')));
+  assert.ok(lignes.slice(1).every((l) => !l.includes('2026')), 'date et périmètre ne sont plus répétés à chaque ligne');
   assert.match(html, /href="grille-audit-rgaa\.csv">Télécharger la grille d’audit RGAA 4\.1 /);
+  assert.match(html, /href="grille-audit-rgaa\.html">Ouvrir la grille d’audit interactive/);
+
+  assert.equal(grilleHtml.match(/<tr id="critere-/g).length, 106);
+  assert.match(grilleHtml, /https:\/\/exemple\.fr\/inaccessible : timeout/);
+  assert.match(grilleHtml, /https:\/\/exemple\.fr\/b \(parcours « Ouverture du menu »\) : interactions interrompues/);
+  assert.match(grilleHtml, /<label class="sr" for="verdict-9\.1">Verdict du critère 9\.1<\/label><select id="verdict-9\.1"/);
+  assert.doesNotMatch(grilleHtml, /<\/script>[\s\S]*<\/script>[\s\S]*<\/script>/);
+});
+
+test('répartit tous les critères dans des parcours sans dupliquer les lignes de la grille', (t) => {
+  const { grille, grilleHtml } = generer(t, [page('a', [])]);
+  const criteresCsv = [...grille.matchAll(/^"(\d+\.\d+)";/gm)].map(([, id]) => id);
+  const lignes = [...grilleHtml.matchAll(/<tr id="critere-([^"]+)"[^>]+data-parcours="([^"]+)">/g)];
+  assert.deepEqual(lignes.map(([, id]) => id), criteresCsv);
+
+  const parcours = new Map(lignes.map(([, id, moyens]) => [id, moyens.split(' ')]));
+  assert.deepEqual(parcours.get('7.3'), ['clavier', 'pointeur']);
+  assert.deepEqual(parcours.get('13.10'), ['pointeur', 'mobile']);
+  assert.ok(parcours.get('1.2').includes('lecteur'));
+  assert.deepEqual(parcours.get('3.2'), ['mesure']);
+
+  const compte = new Map();
+  for (const moyens of parcours.values()) {
+    for (const moyen of new Set(moyens)) compte.set(moyen, (compte.get(moyen) ?? 0) + 1);
+  }
+  const boutons = [...grilleHtml.matchAll(/<button[^>]+data-parcours="([^"]+)"[^>]*>[^<]+ \((\d+)\)<\/button>/g)];
+  assert.deepEqual(new Map(boutons.map(([, id, n]) => [id, Number(n)])), compte);
+  assert.match(grilleHtml, /Afficher la grille complète \(106 critères\)/);
+});
+
+test('signale dans la grille les critères probablement non applicables d’après l’inventaire des pages', (t) => {
+  const inventaire = { images: 3, captchas: 0, cadres: 0, mediasTemporels: 0, mediasNonTemporels: 0, tableauxDonnees: 1, tableauxMiseEnForme: 0, liens: 10, champs: 2, documents: 0 };
+  const { grille, grilleHtml } = generer(t, [
+    { ...page('a', []), pageFeatures: { navPaths: [], inventaire } },
+    { ...page('b', []), pageFeatures: { navPaths: [], inventaire: { ...inventaire, cadres: 1, images: 0 } } }
+  ], { auto: [], review: [] });
+  const ligne = (critere) => grille.split('\r\n').find((l) => l.startsWith(`"${critere}";`));
+  assert.match(ligne('2.1'), /"Applicable : 1 cadre \(iframe, frame\) sur 1 page\(s\) sur 2"/);
+  assert.match(ligne('1.1'), /"Applicable : 3 images sur 1 page\(s\) sur 2"/);
+  assert.match(ligne('4.3'), /"NA probable : aucun média temporel .* relevé au chargement des 2 page\(s\)/);
+  assert.match(ligne('5.8'), /NA probable/);
+  assert.match(ligne('9.1'), /;"";"Afficher le plan des titres/);
+  assert.match(grilleHtml, /data-critere="4\.3" data-thematique="Multimédia" data-statut="nonCouvert" data-na="oui"/);
 });
 
 test('ne génère pas une grille 4.1 à partir d’un rapport RGAA 5', (t) => {

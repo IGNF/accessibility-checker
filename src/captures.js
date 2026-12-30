@@ -89,6 +89,11 @@ export function prepareCapture(win, target) {
   };
 }
 
+/** Cible d'un défaut global à la page (lang, titre, <main> absent…) : illustré par une vue de la page. */
+export function estCibleDePage(target) {
+  return ['html', 'body', ':root'].includes(String(target ?? '').trim());
+}
+
 /** Données de contraste d'une occurrence axe « color-contrast », pour les légendes des rapports. */
 export function contrastData(node) {
   const data = node.any?.find((c) => c.id === 'color-contrast')?.data;

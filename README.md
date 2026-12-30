@@ -108,7 +108,7 @@ node bin/rgaa-ci.js --config rgaa.config.json
 | `--dismiss-consent` / `--no-dismiss-consent` | Active / désactive le refus des bandeaux de consentement | activé |
 | `--no-interactions` | Désactive les scénarios d'interaction génériques (voir ci-dessous) | activés |
 | `--captures` / `--no-captures` | Active / désactive les captures d'écran des éléments fautifs (voir ci-dessous) | activées |
-| `--max-captures <n>` | Captures max par page ou par parcours | `25` |
+| `--max-captures <n>` | Captures max par page ou par parcours | `50` |
 | `--login-origin <url>` | Origine du SSO (Keycloak…) vers lequel redirigent les pages protégées ; identifiants dans `RGAA_LOGIN_USER` / `RGAA_LOGIN_PASSWORD` | — |
 | `--login-url <url>` | Page qui déclenche la connexion (ex. `https://site/login`) | première URL |
 | `--parcours <fichier>` | Fichier JSON de parcours (actions rejouées avant analyse, voir ci-dessous) | — |
@@ -180,11 +180,12 @@ rapport JSON reçoit un champ `capture` (`file`, `width`, `height`) et, pour un 
 la mesure axe-core `contrast` (`ratio`, `expected`, `fg`, `bg`). Les deux rapports HTML
 affichent ces images ; pour les contrastes, la légende indique le rapport mesuré et les couleurs.
 
-Ne sont pas capturés : les éléments invisibles ou sans dimension, ceux situés dans un cadre
-ou un shadow DOM, et les défauts qui portent sur `<html>`, `<head>` ou `<body>` (langue,
-titre, doctype…). Une occurrence identique sur plusieurs pages (en-tête, pied de page)
+Ne sont pas capturés : les éléments invisibles ou sans dimension et ceux situés dans un cadre
+ou un shadow DOM. Les défauts globaux à la page, qui portent sur `<html>` ou `<body>` (langue,
+titre, absence de `<main>`…), sont illustrés par une vue du haut de la page dans l'état
+analysé, sans cadre rouge et hors quota. Une occurrence identique sur plusieurs pages (en-tête, pied de page)
 réutilise la même image. Les plus graves passent en premier, dans la limite de
-`--max-captures` (25 par défaut) par page ou par parcours. Comptez environ 0,15 s et 2 à
+`--max-captures` (50 par défaut) par page ou par parcours. Comptez environ 0,15 s et 2 à
 100 Ko par capture (13 Ko en moyenne mesurés sur un site réel) ; `--no-captures` ou
 `"captures": false` les désactive. Les captures n'influencent pas l'analyse : un audit
 donne les mêmes résultats avec ou sans elles.
@@ -249,7 +250,7 @@ Voir [rgaa.config.json](rgaa.config.json). Champs supplémentaires disponibles :
   accepte aussi un délai en millisecondes). Si une étape échoue, l'URL ou le parcours
   est signalé comme non analysé ;
 - `parcours` : tableau de parcours (voir ci-dessus) ;
-- `captures` (booléen, `true` par défaut) et `maxCaptures` (entier, `25` par défaut) : captures d'écran des éléments fautifs ;
+- `captures` (booléen, `true` par défaut) et `maxCaptures` (entier, `50` par défaut) : captures d'écran des éléments fautifs ;
 - `ignoreRules` : liste de règles axe à désactiver (ex. `["color-contrast"]`) ;
 - `httpHeaders` : en-têtes HTTP à envoyer (ex. jeton d'accès à un environnement de recette) ;
 - `basicAuth` : `{ "username": "...", "password": "..." }` ;
@@ -337,7 +338,11 @@ Pour un **rapport de synthèse autonome** (taux indicatif, synthèse par critèr
 prioritaires avec captures d'écran, pages, parcours, signalements, couverture, annexe) en HTML et PDF,
 avec un plan d’actions CSV et une grille d’audit RGAA 4.1 des 106 critères à compléter :
 `node scripts/rapport-plateforme.mjs <dossier-de-sortie> --nom "Ma plateforme"` (PDF via google-chrome).
-Le fichier `grille-audit-rgaa.csv` sépare les constats et la couverture de l’outil du verdict auditeur (C/NC/NA/NT), laissé vide. « Aucune violation détectée » ne signifie pas « conforme » ; les signalements, violations, URLs, états et analyses incomplètes sont fournis pour guider la revue.
+Le fichier `grille-audit-rgaa.csv` contient une ligne par critère : résultat de l’outil (violation, signalements à trancher, testé en partie sans erreur, à vérifier, non testé) et sa couverture, indice d’applicabilité, méthode de vérification manuelle résumée, violations et signalements détaillés, lien vers les tests officiels, puis le verdict auditeur (C/NC/NA/NT) et les commentaires, laissés vides. « Aucune violation détectée » ne signifie pas « conforme ». La date, le périmètre et le détail des analyses incomplètes ne sont plus répétés à chaque ligne : ils figurent dans la synthèse et la grille HTML.
+La grille `grille-audit-rgaa.html` s’ouvre sur le choix d’un parcours par moyen de vérification (clavier seul, souris ou tactile, lecteur d’écran, mesure de contraste, appareil mobile, etc.). Le choix affiche les critères concernés, toujours regroupés par thématique ; « Afficher la grille complète » permet de revenir aux 106 critères. Un critère peut relever de plusieurs parcours : les moyens sont conseillés, les tests officiels font foi et le verdict et les commentaires restent uniques.
+
+Les filtres (résultat, NA probable, thématique, verdict, recherche) s’appliquent à l’affichage courant. Les saisies restent dans le navigateur (`localStorage`), avec la progression globale et un taux de conformité provisoire C / (C + NC) ; « Exporter le CSV complété » exporte les 106 critères, même quand un parcours ou un filtre est actif. « Importer un CSV » recharge un export, éventuellement retouché dans un tableur.
+L’indice d’applicabilité s’appuie sur l’inventaire relevé au chargement de chaque page (`pageFeatures.inventaire` du JSON : images, CAPTCHA, cadres, médias, tableaux, liens, champs, documents bureautiques). « NA probable » signifie qu’aucun élément du type n’a été trouvé dans l’échantillon : à confirmer, car des contenus révélés par interaction ou des pages hors échantillon peuvent en contenir. Les méthodes résumées ([src/rgaa-methodes.js](src/rgaa-methodes.js)) orientent la revue ; seuls les tests officiels font foi.
 L'option `--note "…"` ajoute au HTML et au PDF une précision sur le périmètre ou un contrôle complémentaire.
 La première rubrique, « À vérifier manuellement », sépare les analyses interrompues à reprendre, les signalements à confirmer (destination, cible et état ou parcours) et les contrôles à compléter même sans signalement. Les anomalies automatiques documentées restent dans les rubriques de correction ; le score en tête mesure l’absence de violation détectée, pas la conformité RGAA.
 Dans les fiches prioritaires, chaque règle n’affiche son intitulé qu’une fois, suivi des éléments fautifs (trois visibles, les suivants repliés dans le HTML, dépliés dans le PDF). L’annexe résume chaque destination par critère et règle, avec un lien vers la fiche, sans répéter les intitulés.

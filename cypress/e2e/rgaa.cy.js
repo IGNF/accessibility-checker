@@ -29,7 +29,7 @@ import {
   violationKeys,
   newViolations
 } from '../../src/interactions.js';
-import { prepareCapture, contrastData } from '../../src/captures.js';
+import { prepareCapture, contrastData, estCibleDePage } from '../../src/captures.js';
 import { normaliserRedirectionHsts } from '../../src/navigation.js';
 import frLocale from 'axe-core/locales/fr.json';
 
@@ -125,25 +125,42 @@ function captureZone(clip) {
  * page : à appeler juste après une analyse, avant de refermer le panneau ou la modale
  * qui les a révélées. Les plus graves passent en premier ; au plus `conf.captures.max`
  * nouvelles captures par page. Une occurrence identique (règle, cible, HTML, message)
- * déjà capturée sur une autre page réutilise le même fichier.
+ * déjà capturée sur une autre page réutilise le même fichier. Les défauts globaux à la
+ * page (cible `html`) partagent une vue du haut de la page dans l'état courant, hors quota.
  */
 function captureNew(page) {
   if (!conf.captures) return;
   cy.window({ log: false }).then((win) => {
     const aFaire = [];
+    const globaux = [];
     const violations = [...page.violations].sort((a, b) => SEVERITES.indexOf(a.impact) - SEVERITES.indexOf(b.impact));
     for (const v of violations) {
       for (const n of v.nodes) {
         if (capturesTentees.has(n)) continue;
         capturesTentees.add(n);
+        if (estCibleDePage(n.target)) { globaux.push(n); continue; }
         const cle = JSON.stringify([v.rule, n.target, n.html, n.failureSummary]);
         if (capturesFaites.has(cle)) n.capture = capturesFaites.get(cle);
         else aFaire.push({ v, n, cle });
       }
     }
-    if (!aFaire.length) return;
+    if (!aFaire.length && !globaux.length) return;
 
     const defilement = [win.scrollX, win.scrollY];
+    if (globaux.length) {
+      cy.window({ log: false }).then((w) => {
+        w.scrollTo(0, 0);
+        numeroCapture += 1;
+        const nom = `${String(numeroCapture).padStart(3, '0')}-vue-page`;
+        captureZone({ x: 0, y: 0, width: w.innerWidth, height: w.innerHeight }).then((data) => {
+          if (!data) return;
+          cy.task('rgaaCapture', { nom, data }, { log: false }).then(({ width, height }) => {
+            const capture = { file: `captures/${nom}.png`, width, height, page: true };
+            for (const n of globaux) n.capture = capture;
+          });
+        });
+      });
+    }
     for (const { v, n, cle } of aFaire) {
       cy.window({ log: false }).then((w) => {
         if ((capturesParPage.get(page) ?? 0) >= conf.captures.max) return;

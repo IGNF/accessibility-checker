@@ -57,7 +57,7 @@ Options :
   --captures             Capturer l'écran de chaque élément fautif visible, encadré en rouge,
                          dans l'état qui l'a révélé (défaut) — dossier captures/ du rapport
   --no-captures          Ne pas faire de captures d'écran (audit plus rapide)
-  --max-captures <n>     Nombre max de captures par page ou état de parcours (défaut : 25)
+  --max-captures <n>     Nombre max de captures par page ou état de parcours (défaut : 50)
   --no-html              Ne pas générer le rapport HTML
   --quiet                Sortie console minimale
   --help                 Affiche cette aide
@@ -151,7 +151,7 @@ function loadConfig(args) {
     dismissConsent: args.dismissConsent ?? fileConf.dismissConsent ?? true,
     interactions: args.interactions ?? fileConf.interactions ?? true,
     captures: args.captures ?? fileConf.captures ?? true,
-    maxCaptures: args.maxCaptures ?? fileConf.maxCaptures ?? 25,
+    maxCaptures: args.maxCaptures ?? fileConf.maxCaptures ?? 50,
     avantAnalyse: fileConf.avantAnalyse === undefined ? [] : fileConf.avantAnalyse,
     parcours: fileConf.parcours ?? [],
     httpHeaders: fileConf.httpHeaders ?? {},

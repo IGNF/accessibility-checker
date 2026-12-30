@@ -656,7 +656,42 @@ export function collectPageFeatures(win) {
   );
   const hasSitemapLink = Array.from(doc.querySelectorAll('a[href]'))
     .some((a) => /plan\s*du\s*site|sitemap/i.test(`${a.textContent} ${a.getAttribute('href')}`));
-  return { navPaths, hasSearch, hasSitemapLink };
+  return { navPaths, hasSearch, hasSitemapLink, inventaire: inventorierPage(doc) };
+}
+
+const LECTEUR_INTEGRE = /youtube(-nocookie)?\.com|youtu\.be|dailymotion\.com|vimeo\.com|peertube|soundcloud\.com|\/videos\/embed\//i;
+const CAPTCHA = /captcha/i;
+
+/**
+ * Nombre d'éléments par type, au chargement, pour orienter l'audit manuel : critères probablement
+ * non applicables si un type est absent (cadres, médias, tableaux…). Éléments masqués compris.
+ */
+export function inventorierPage(doc) {
+  const compter = (selecteur) => doc.querySelectorAll(selecteur).length;
+  const iframes = Array.from(doc.querySelectorAll('iframe, frame'));
+  const srcIframe = (f) => f.getAttribute('src') ?? '';
+  const captchas = new Set([
+    ...Array.from(doc.querySelectorAll('img, input[type="image"]'))
+      .filter((img) => CAPTCHA.test(`${img.getAttribute('src') ?? ''} ${img.getAttribute('alt') ?? ''} ${img.id}`)),
+    ...iframes.filter((f) => CAPTCHA.test(srcIframe(f))),
+    ...doc.querySelectorAll('[class*="captcha" i]')
+  ]);
+  const tableaux = Array.from(doc.querySelectorAll('table'));
+  const miseEnForme = (t) => /^(presentation|none)$/i.test(t.getAttribute('role') ?? '');
+  const documents = new Set(Array.from(doc.querySelectorAll('a[href]'))
+    .map((a) => a.getAttribute('href') ?? '').filter((href) => OFFICE_EXT.test(href)));
+  return {
+    images: compter('img, svg:not(svg svg), [role="img"], input[type="image"], area, canvas'),
+    captchas: captchas.size,
+    cadres: iframes.length,
+    mediasTemporels: compter('video, audio') + iframes.filter((f) => LECTEUR_INTEGRE.test(srcIframe(f))).length,
+    mediasNonTemporels: compter('object, embed'),
+    tableauxDonnees: tableaux.filter((t) => !miseEnForme(t)).length + compter('[role="table"], [role="grid"], [role="treegrid"]'),
+    tableauxMiseEnForme: tableaux.filter(miseEnForme).length,
+    liens: compter('a[href], area[href], [role="link"]'),
+    champs: compter('input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), select, textarea, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="listbox"], [role="checkbox"], [role="radio"], [role="slider"], [role="spinbutton"], [role="switch"]'),
+    documents: documents.size
+  };
 }
 
 /**
