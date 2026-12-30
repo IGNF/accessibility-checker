@@ -241,8 +241,8 @@ test('exporte une grille de 106 critères sans préremplir le verdict de l’aud
   assert.doesNotMatch(grilleHtml, /<\/script>[\s\S]*<\/script>[\s\S]*<\/script>/);
 });
 
-test('répartit tous les critères dans des parcours sans dupliquer les lignes de la grille', (t) => {
-  const { grille, grilleHtml } = generer(t, [page('a', [])]);
+test('répartit les critères sans doublon et relie chaque parcours de la synthèse à la grille', (t) => {
+  const { grille, grilleHtml, html } = generer(t, [page('a', [])]);
   const criteresCsv = [...grille.matchAll(/^"(\d+\.\d+)";/gm)].map(([, id]) => id);
   const lignes = [...grilleHtml.matchAll(/<tr id="critere-([^"]+)"[^>]+data-parcours="([^"]+)">/g)];
   assert.deepEqual(lignes.map(([, id]) => id), criteresCsv);
@@ -257,9 +257,16 @@ test('répartit tous les critères dans des parcours sans dupliquer les lignes d
   for (const moyens of parcours.values()) {
     for (const moyen of new Set(moyens)) compte.set(moyen, (compte.get(moyen) ?? 0) + 1);
   }
-  const boutons = [...grilleHtml.matchAll(/<button[^>]+data-parcours="([^"]+)"[^>]*>[^<]+ \((\d+)\)<\/button>/g)];
-  assert.deepEqual(new Map(boutons.map(([, id, n]) => [id, Number(n)])), compte);
+  const boutons = [...grilleHtml.matchAll(/<button[^>]+data-parcours="([^"]+)"[^>]*>([^<]+) \((\d+)\)<\/button>/g)]
+    .map(([, id, libelle, n]) => [id, libelle, Number(n)]);
+  assert.deepEqual(new Map(boutons.map(([id, , n]) => [id, n])), compte);
   assert.match(grilleHtml, /Afficher la grille complète \(106 critères\)/);
+
+  assert.match(html, /<nav class="sommaire">[^]*?<a href="#parcours-verification">Parcours de vérification<\/a>[^]*?<\/nav>/);
+  assert.match(html, /<h3 id="parcours-verification">Parcours de vérification<\/h3>/);
+  const liens = [...html.matchAll(/<a href="grille-audit-rgaa\.html#parcours=([^"]+)">([^<]+) \((\d+) critères\)<\/a>/g)]
+    .map(([, id, libelle, n]) => [id, libelle, Number(n)]);
+  assert.deepEqual(liens, boutons);
 });
 
 test('signale dans la grille les critères probablement non applicables d’après l’inventaire des pages', (t) => {

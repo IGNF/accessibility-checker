@@ -848,6 +848,9 @@ const ligneGrilleHtml = (g) => {
 </tr>`;
 };
 const parThematique = [...new Set(criteresGrille.map((g) => g.thematique))];
+const compteParcours = Object.fromEntries(parcoursGrille.map(([id]) => [
+  id, criteresGrille.filter((g) => g.parcours.includes(id)).length
+]));
 const compteStatuts = Object.fromEntries(Object.keys(STATUTS_GRILLE).map((s) => [s, criteresGrille.filter((g) => g.statut === s).length]));
 const nbNaProbables = criteresGrille.filter((g) => g.applicabilite?.naProbable).length;
 const jsonScript = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -897,10 +900,11 @@ tr[data-verdict=C] td:last-child{background:#e6f4ea}tr[data-verdict=NC] td:last-
 <main>
 <section id="choix-parcours" aria-labelledby="titre-parcours" hidden>
 <h2 id="titre-parcours" tabindex="-1">Choisir un parcours de vérification</h2>
+<p id="parcours-indisponible" role="status" hidden>Le parcours demandé est introuvable. Choisissez un parcours ci-dessous.</p>
 <p>Préparez vos vérifications selon les moyens conseillés. Un critère peut figurer dans plusieurs parcours, mais son verdict et ses commentaires sont partagés. Les parcours ne remplacent pas les tests officiels.</p>
 <div class="parcours">
 ${parcoursGrille.map(([id, p]) => `<div class="carte-parcours">
-<button type="button" data-parcours="${id}" data-libelle="${esc(p.libelle)}" aria-pressed="false" aria-controls="resultats-grille" aria-describedby="description-parcours-${id}">${esc(p.libelle)} (${criteresGrille.filter((g) => g.parcours.includes(id)).length})</button>
+<button type="button" data-parcours="${id}" data-libelle="${esc(p.libelle)}" aria-pressed="false" aria-controls="resultats-grille" aria-describedby="description-parcours-${id}">${esc(p.libelle)} (${compteParcours[id]})</button>
 <p id="description-parcours-${id}">${esc(p.description)}</p>
 </div>`).join('\n')}
 </div>
@@ -939,6 +943,7 @@ const CLE = ${jsonScript(`rgaa-ci:grille:${origine}:${d.date}`)};
 const VERDICTS = ['C', 'NC', 'NA', 'NT'];
 const lignes = [...document.querySelectorAll('tr[data-critere]')];
 const choixParcours = document.getElementById('choix-parcours');
+const parcoursIndisponible = document.getElementById('parcours-indisponible');
 const boutonsParcours = [...choixParcours.querySelectorAll('button[data-parcours]')];
 const resultats = document.getElementById('resultats-grille');
 const titreResultats = document.getElementById('titre-resultats');
@@ -990,15 +995,17 @@ function filtrer() {
   compteFiltre.textContent = visibles === 0 ? 'Aucun critère ne correspond aux filtres.' :
     visibles === 1 ? '1 critère affiché.' : visibles + ' critères affichés.';
 }
+function afficherParcours(bouton) {
+  parcours = bouton.dataset.parcours;
+  parcoursIndisponible.hidden = true;
+  for (const autre of boutonsParcours) autre.setAttribute('aria-pressed', String(autre === bouton));
+  titreResultats.textContent = bouton.dataset.libelle;
+  resultats.hidden = false;
+  filtrer();
+  titreResultats.focus();
+}
 for (const bouton of boutonsParcours) {
-  bouton.addEventListener('click', () => {
-    parcours = bouton.dataset.parcours;
-    for (const autre of boutonsParcours) autre.setAttribute('aria-pressed', String(autre === bouton));
-    titreResultats.textContent = bouton.dataset.libelle;
-    resultats.hidden = false;
-    filtrer();
-    titreResultats.focus();
-  });
+  bouton.addEventListener('click', () => afficherParcours(bouton));
 }
 for (const tr of lignes) {
   const [verdict, commentaire] = champs(tr);
@@ -1076,6 +1083,12 @@ appliquer();
 resultats.hidden = true;
 choixParcours.hidden = false;
 document.getElementById('changer-parcours').hidden = false;
+const parcoursDemande = new URLSearchParams(window.location.hash.slice(1)).get('parcours');
+if (parcoursDemande !== null) {
+  const bouton = parcoursDemande && boutonsParcours.find((b) => b.dataset.parcours === parcoursDemande);
+  if (bouton) afficherParcours(bouton);
+  else parcoursIndisponible.hidden = false;
+}
 </script>
 </body></html>`;
 
@@ -1100,6 +1113,12 @@ ${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindin
 <p><a href="grille-audit-rgaa.html">Ouvrir la grille d’audit interactive</a> (parcours par moyen de vérification, filtres, indice d’applicabilité et verdicts par critère, export CSV) · <a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA ${VERSION_RGAA_4_1} des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
 <p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
 ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
+
+<h3 id="parcours-verification">Parcours de vérification</h3>
+<p>Choisissez un moyen de vérification pour ouvrir directement les critères concernés dans la grille. Un critère peut figurer dans plusieurs parcours ; son verdict et ses commentaires restent uniques.</p>
+<ul class="liste">
+${parcoursGrille.map(([id, p]) => `<li><a href="grille-audit-rgaa.html#parcours=${id}">${esc(p.libelle)} (${compteParcours[id]} critères)</a> — ${esc(p.description)}</li>`).join('\n')}
+</ul>
 
 ${S('Vue d’ensemble')}
 <div class="grid2">
@@ -1218,7 +1237,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   <div class="taux"><b>${testes.length ? `${taux} %` : '—'}</b><span>de critères sans violation automatique détectée<br>(${testes.length - critEchec.size} sur ${testes.length} couverts automatiquement)</span></div>
 </div></div>
 <main>
-<nav class="sommaire">${sommaire.join('')}</nav>
+<nav class="sommaire">${sommaire[0]}<a href="#parcours-verification">Parcours de vérification</a>${sommaire.slice(1).join('')}</nav>
 ${NOTE ? `<p class="note">${esc(NOTE)}</p>` : ''}
 ${corps}
 <footer>Généré par <code>scripts/rapport-plateforme.mjs</code> (rgaa-ci) à partir de <code>${esc(dossier)}/rgaa-report.json</code>.</footer>
