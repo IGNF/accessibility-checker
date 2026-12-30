@@ -1098,7 +1098,25 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> La rubrique « À vérifier manuellement » est le point de départ de la revue. Les anomalies automatiques documentées sont à transmettre pour correction, sans refaire le même test pour établir le constat, sous réserve qu’il soit dans le périmètre de l’audit. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
+<div class="note"><b>Comment lire ce rapport.</b> La vue d’ensemble résume les résultats ; la rubrique « À vérifier manuellement » guide la revue. Les anomalies automatiques documentées sont à transmettre pour correction, sans refaire le même test pour établir le constat, sous réserve qu’il soit dans le périmètre de l’audit. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
+
+${S('Vue d’ensemble')}
+<div class="grid2">
+  <div>
+    <h3>Occurrences par sévérité (URLs demandées)</h3>
+    <div class="kpis">${SEV_ORDER.map((s) => kpi(sevCount[s], SEV[s] + 's', SEV_COLOR[s])).join('')}</div>
+    <div class="kpis">${kpi(totalOcc, 'occurrences brutes')}${kpi(totalOccDestinations, 'occurrences après fusion des destinations')}${kpi(occRevelees, 'révélées par interaction ou parcours', '#7a4d00')}${kpi(critEchec.size, 'critères RGAA en échec')}${kpi(d.totals.findings, 'signalements bruts « à vérifier »')}</div>
+  </div>
+  <div>
+    <h3>Occurrences par thématique RGAA (destinations dédoublonnées, parcours inclus)</h3>
+    <div class="bars">${Object.entries(parTheme).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<div class="row"><span class="lbl">${esc(t)}</span><span class="trk"><i style="width:${(100 * v) / maxTheme}%"></i></span><span class="val">${v}</span></div>`).join('')}</div>
+  </div>
+</div>
+<div class="synthese-destinations">
+<h3>Destinations et parcours les plus concernés</h3>
+<div class="bars">${topPages.map(({ p, sources, counts, total }) => `<div class="row"><span class="lbl"><code>${esc(sources ? short(destination(p)) : label(p))}</code>${sources?.length > 1 ? ` <small>(${sources.length} URL demandées)</small>` : ''}</span><span class="trk">${SEV_ORDER.filter((s) => counts[s]).map((s) => `<i style="width:${(100 * counts[s]) / maxPage}%;background:${SEV_COLOR[s]}"></i>`).join('')}</span><span class="val">${total}</span></div>`).join('')}</div>
+<p class="legende">${SEV_ORDER.map((s) => `<i style="background:${SEV_COLOR[s]}"></i>${SEV[s]}`).join(' ')}</p>
+</div>
 
 ${S('À vérifier manuellement')}
 <p>Confirmer ou écarter les signalements ci-dessous dans le contexte indiqué. Un signalement n’est pas une non-conformité établie.</p>
@@ -1119,24 +1137,6 @@ ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critè
 <ul class="liste">
 ${parcoursGrille.map(([id, p]) => `<li><a href="grille-audit-rgaa.html#parcours=${id}">${esc(p.libelle)} (${compteParcours[id]} critères)</a> — ${esc(p.description)}</li>`).join('\n')}
 </ul>
-
-${S('Vue d’ensemble')}
-<div class="grid2">
-  <div>
-    <h3>Occurrences par sévérité (URLs demandées)</h3>
-    <div class="kpis">${SEV_ORDER.map((s) => kpi(sevCount[s], SEV[s] + 's', SEV_COLOR[s])).join('')}</div>
-    <div class="kpis">${kpi(totalOcc, 'occurrences brutes')}${kpi(totalOccDestinations, 'occurrences après fusion des destinations')}${kpi(occRevelees, 'révélées par interaction ou parcours', '#7a4d00')}${kpi(critEchec.size, 'critères RGAA en échec')}${kpi(d.totals.findings, 'signalements bruts « à vérifier »')}</div>
-  </div>
-  <div>
-    <h3>Occurrences par thématique RGAA (destinations dédoublonnées, parcours inclus)</h3>
-    <div class="bars">${Object.entries(parTheme).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<div class="row"><span class="lbl">${esc(t)}</span><span class="trk"><i style="width:${(100 * v) / maxTheme}%"></i></span><span class="val">${v}</span></div>`).join('')}</div>
-  </div>
-</div>
-<div class="synthese-destinations">
-<h3>Destinations et parcours les plus concernés</h3>
-<div class="bars">${topPages.map(({ p, sources, counts, total }) => `<div class="row"><span class="lbl"><code>${esc(sources ? short(destination(p)) : label(p))}</code>${sources?.length > 1 ? ` <small>(${sources.length} URL demandées)</small>` : ''}</span><span class="trk">${SEV_ORDER.filter((s) => counts[s]).map((s) => `<i style="width:${(100 * counts[s]) / maxPage}%;background:${SEV_COLOR[s]}"></i>`).join('')}</span><span class="val">${total}</span></div>`).join('')}</div>
-<p class="legende">${SEV_ORDER.map((s) => `<i style="background:${SEV_COLOR[s]}"></i>${SEV[s]}`).join(' ')}</p>
-</div>
 
 ${S('Éléments communs à plusieurs destinations')}
 <p>Constats automatiques identiques relevés sur plusieurs destinations, regroupés pour mettre en évidence les défauts transverses. Ce regroupement repose sur les éléments observés (règle, sélecteur et preuve) ; il ne garantit pas qu’ils proviennent du même composant de code. Les fiches détaillées restent dans les sections par critère. L’impact et l’effort sont des estimations indicatives, à confirmer lors de la correction.</p>
@@ -1237,7 +1237,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   <div class="taux"><b>${testes.length ? `${taux} %` : '—'}</b><span>de critères sans violation automatique détectée<br>(${testes.length - critEchec.size} sur ${testes.length} couverts automatiquement)</span></div>
 </div></div>
 <main>
-<nav class="sommaire">${sommaire[0]}<a href="#parcours-verification">Parcours de vérification</a>${sommaire.slice(1).join('')}</nav>
+<nav class="sommaire">${sommaire.slice(0, 2).join('')}<a href="#parcours-verification">Parcours de vérification</a>${sommaire.slice(2).join('')}</nav>
 ${NOTE ? `<p class="note">${esc(NOTE)}</p>` : ''}
 ${corps}
 <footer>Généré par <code>scripts/rapport-plateforme.mjs</code> (rgaa-ci) à partir de <code>${esc(dossier)}/rgaa-report.json</code>.</footer>

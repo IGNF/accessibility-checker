@@ -10,8 +10,8 @@ depuis leur poste**, sans passer par la CI. Aucune connaissance de Cypress n'est
 
 ## 1. Prérequis
 
-- **Node.js 22, 24 ou 26 et ultérieure** — vérifiez avec `node --version` ;
-- **git** ;
+- **Node.js 22, 24 ou 26 et versions ultérieures** (Node 24 recommandé) — vérifiez avec `node --version` ;
+- **Git et npm** ;
 - ~500 Mo d'espace disque (le binaire Cypress est téléchargé à l'installation).
 
 Sous Ubuntu 24.04, si Cypress refuse de démarrer, installez ses dépendances système :
@@ -30,7 +30,7 @@ utilisez ce nom à la place de `libasound2t64`.
 ```bash
 git clone https://github.com/IGNF/accessibility-checker
 cd accessibility-checker
-npm install
+npm ci
 ```
 
 ## 3. Lancer un audit
@@ -109,7 +109,7 @@ La console affiche aussi une synthèse par sévérité. Codes de sortie :
 | Site protégé par mot de passe | `"basicAuth": { "username": "…", "password": "…" }` dans la config |
 | Ignorer une règle (faux positif assumé) | `"ignoreRules": ["color-contrast"]` dans la config |
 
-Liste complète des options : [README.md](README.md).
+Liste complète des options : [référence technique](LIMITES-ET-RECOMMANDATIONS.md#options).
 
 ## 6. Déboguer visuellement (optionnel)
 
@@ -124,19 +124,20 @@ Choisissez « E2E Testing », puis la spec `rgaa.cy.js`.
 ## 7. Problèmes fréquents
 
 **`command not found: node` ou version incompatible**
-Installez une version compatible de Node.js (par exemple via [nvm](https://github.com/nvm-sh/nvm) :
-`nvm install --lts`).
+Installez une version de Node.js indiquée dans les prérequis, par exemple
+`nvm install 24` avec [nvm](https://github.com/nvm-sh/nvm).
 
 **L'installation de Cypress échoue derrière un proxy d'entreprise**
-Définissez les variables `HTTP_PROXY` / `HTTPS_PROXY` avant `npm install`.
+Définissez les variables `HTTP_PROXY` / `HTTPS_PROXY` avant `npm ci`.
 
 **Le rapport indique « page inaccessible »**
 Vérifiez que l'URL répond depuis votre poste (`curl -I <url>`), y compris VPN
 et authentification éventuels.
 
 **Une page SPA semble vide dans le rapport**
-L'analyse a lieu après le chargement initial. Les contenus qui n'apparaissent
-qu'après interaction (modales, menus…) relèvent de l'audit manuel.
+L’analyse commence après le chargement initial, puis certains menus et modales sont
+ouverts automatiquement. Utilisez un [parcours personnalisé](LIMITES-ET-RECOMMANDATIONS.md#parcours-états-après-action)
+pour atteindre d’autres états ; vérifiez ceux qui ne sont pas couverts manuellement.
 
 **Une violation est un faux positif ?**
 Ajoutez la règle axe dans `ignoreRules` — et documentez pourquoi.

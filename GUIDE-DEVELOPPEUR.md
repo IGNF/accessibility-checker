@@ -15,7 +15,7 @@ de régression et poste un rapport directement dans la PR.
 ```bash
 git clone https://github.com/IGNF/accessibility-checker
 cd accessibility-checker
-npm install
+npm ci
 node bin/rgaa-ci.js --url https://ma-plateforme.fr
 ```
 
@@ -27,7 +27,7 @@ Plus de détails (options, dépannage, audit d'une appli locale) :
 
 ---
 
-## 2. Intégrer à votre dépôt GitHub (2 fichiers à créer)
+## 2. Intégrer à votre dépôt GitHub
 
 ### Fichier 1 : `rgaa.config.json` (à la racine de votre projet)
 
@@ -40,8 +40,7 @@ liste de résultats, page de contenu…) :
     "https://recette.ma-plateforme.fr/",
     "https://recette.ma-plateforme.fr/connexion",
     "https://recette.ma-plateforme.fr/recherche"
-  ],
-  "failOn": "serious"
+  ]
 }
 ```
 
@@ -59,17 +58,36 @@ jobs:
   rgaa:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: IGNF/accessibility-checker@v1
+      - uses: actions/checkout@v5
+      - uses: IGNF/accessibility-checker@c88439e0c942459bd1f0cece4d001e5ed53f6b83
         with:
           config: rgaa.config.json
+          fail-on: serious
 ```
 
-**C'est terminé.** À chaque pull request :
+À chaque pull request :
 
 - ✅ pas de violation au-dessus du seuil → job vert ;
 - ❌ violations détectées → job rouge + **commentaire automatique dans la PR**
   avec le détail par critère RGAA + rapports téléchargeables en artefact.
+
+Si le jeton du workflow est en lecture seule (par exemple pour une PR issue d’un fork),
+utilisez `comment-pr: "false"` et ne demandez pas `pull-requests: write`.
+Configurez le seuil (`fail-on`, `max-violations`) et le dossier de sortie (`output`)
+dans `with:` : les entrées de l’action priment sur le fichier JSON pour ces réglages.
+L’action est dans [action.yml](action.yml) ; épinglez une révision de confiance et
+vérifiez les options prises en charge avant de la mettre à jour.
+
+### Intégrer à GitLab CI ou à un autre pipeline
+
+1. Démarrez votre application dans le job ou déployez-la en recette. Vérifiez que le runner peut joindre les URL : `localhost` ne convient que si l’application est accessible dans le même environnement.
+2. Récupérez une révision épinglée de l’outil. Sur un runner doté de Node.js et des dépendances Cypress, exécutez `npm ci` depuis le clone, puis `node bin/rgaa-ci.js --config /chemin/vers/mon-audit.json --output /chemin/vers/rapport-rgaa`.
+3. Conservez le code de sortie du processus pour appliquer le seuil. Publiez le dossier de rapport et ses captures même quand le job échoue (`artifacts: when: always` dans GitLab CI).
+
+Le [workflow GitLab du dépôt](.gitlab-ci.yml) montre l’image Cypress et le réglage
+des artefacts ; dans un dépôt consommateur, utilisez une image avec Node.js 22, 24
+ou 26 et versions ultérieures, ajoutez l’étape de récupération de l’outil avant
+`npm ci` et placez le dossier d’artefacts dans le répertoire du projet.
 
 ---
 
@@ -77,8 +95,8 @@ jobs:
 
 | Besoin | Solution |
 |---|---|
-| Adoption en douceur | `"failOn": "critical"` d'abord, puis durcir vers `serious` / `any` |
-| Tolérer N violations | `"maxViolations": 5` |
+| Adoption en douceur | `fail-on: critical` dans l’action (`"failOn": "critical"` avec la CLI), puis durcir vers `serious` / `any` |
+| Tolérer N violations | `max-violations: 5` dans l’action (`"maxViolations": 5` avec la CLI) |
 | Beaucoup de pages | `"sitemap": "https://ma-plateforme.fr/sitemap.xml"` + `"maxPages": 25` |
 | Recette protégée par jeton | `"httpHeaders": { "Authorization": "Bearer …" }` |
 | Recette protégée par mot de passe | `"basicAuth": { "username": "…", "password": "…" }` |
@@ -87,7 +105,7 @@ jobs:
 | Bandeau de cookies | Refus explicite automatique avant l'audit ; désactivation avec `dismiss-consent: "false"` dans l'action ou `"dismissConsent": false` dans la config |
 | Signalements IA « à vérifier » (liens explicites, pertinence des alternatives…) | `ai: "true"` + `ai-provider: "openai-compatible"` + `ai-model` + `ai-api-key: ${{ secrets.CLE_IA }}` dans le `with:` de l'action ; ajoutez `ai-endpoint` pour un endpoint personnalisé — jamais bloquant. Anthropic reste le fournisseur par défaut et conserve l'entrée historique `anthropic-api-key`. |
 
-Toutes les options : voir le [README](README.md).
+Toutes les options et les précautions pour les secrets : voir la [référence technique](LIMITES-ET-RECOMMANDATIONS.md).
 
 ---
 
@@ -170,17 +188,18 @@ Codes de sortie : `0` = OK, `1` = seuil dépassé, `2` = erreur (page inaccessib
 ## 6. Questions fréquentes
 
 **Le job échoue dès l'installation ?**
-Vérifiez que Node est en version 22, 24 ou 26 et ultérieure. Le binaire Cypress (~200 Mo) est mis en cache automatiquement
-par l'action après le premier run.
+Vérifiez les [prérequis Node.js et Cypress](README.md#prérequis). L’action met le
+binaire Cypress en cache après la première installation.
 
 **Une violation est un faux positif ?**
 Ajoutez la règle axe concernée dans `ignoreRules` avec un commentaire de revue
 expliquant pourquoi.
 
 **Le site est une SPA, certaines pages semblent vides ?**
-L'analyse se fait après chargement de la page. Les contenus qui n'apparaissent
-qu'après interaction (modales, menus…) ne sont pas couverts : ils relèvent de
-l'audit manuel.
+L’outil attend après le chargement puis teste les interactions qu’il détecte.
+Pour atteindre un état précis, utilisez `waitAfterLoad`, `avantAnalyse` ou un
+[parcours personnalisé](LIMITES-ET-RECOMMANDATIONS.md#parcours-états-après-action).
+Vérifiez manuellement les états non couverts.
 
 **Qui contacter ?**
 Ouvrez une issue sur le dépôt [IGNF/accessibility-checker](https://github.com/IGNF/accessibility-checker/issues).

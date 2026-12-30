@@ -1,5 +1,5 @@
-# Workflow d'exemple : à copier dans les dépôts consommateurs en remplaçant
-# `uses: ./` par `uses: IGNF/accessibility-checker@v1`.
+# Workflow de ce dépôt. Pour un autre dépôt, voir GUIDE-DEVELOPPEUR.md
+# et remplacer `uses: ./` par une révision épinglée de l’action.
 name: Accessibilité RGAA
 
 on:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v5 # pour lire rgaa.config.json
 
       - name: Tests d'accessibilité RGAA
-        uses: ./ # dans un autre dépôt : IGNF/accessibility-checker@v1
+        uses: ./
         with:
           config: rgaa.config.json
           fail-on: serious
