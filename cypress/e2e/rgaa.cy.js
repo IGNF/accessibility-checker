@@ -88,6 +88,7 @@ const SEVERITES = ['critical', 'serious', 'moderate', 'minor'];
 const capturesFaites = new Map(); // empreinte d'occurrence → capture, réutilisée d'une page à l'autre
 const capturesTentees = new WeakSet();
 const capturesParPage = new WeakMap();
+const capturesRevueParPage = new WeakMap();
 let numeroCapture = 0;
 
 /**
@@ -144,7 +145,19 @@ function captureNew(page) {
         else aFaire.push({ v, n, cle });
       }
     }
-    if (!aFaire.length && !globaux.length) return;
+    // Signalements « à vérifier » : une vue du premier élément ciblé suffit à trancher
+    // le plus souvent (contraste sur fond d'image…), avec un quota distinct.
+    const signalements = [];
+    for (const f of page.findings) {
+      if (capturesTentees.has(f)) continue;
+      capturesTentees.add(f);
+      const cible = String(f.target ?? '').split(' ; ')[0];
+      if (!cible || estCibleDePage(cible)) continue;
+      const cle = JSON.stringify(['revue', f.criterion, cible, f.message]);
+      if (capturesFaites.has(cle)) f.capture = capturesFaites.get(cle);
+      else signalements.push({ f, cible, cle });
+    }
+    if (!aFaire.length && !globaux.length && !signalements.length) return;
 
     const defilement = [win.scrollX, win.scrollY];
     if (globaux.length) {
@@ -175,6 +188,24 @@ function captureNew(page) {
             n.capture = { file: `captures/${nom}.png`, width, height };
             capturesFaites.set(cle, n.capture);
             capturesParPage.set(page, (capturesParPage.get(page) ?? 0) + 1);
+          });
+        });
+      });
+    }
+    for (const { f, cible, cle } of signalements) {
+      cy.window({ log: false }).then((w) => {
+        if ((capturesRevueParPage.get(page) ?? 0) >= conf.captures.max) return;
+        const zone = prepareCapture(w, cible);
+        if (!zone) return;
+        numeroCapture += 1;
+        const nom = `${String(numeroCapture).padStart(3, '0')}-revue-${String(f.criterion).replace(/[^0-9.]/g, '')}`;
+        captureZone(zone.clip).then((data) => {
+          zone.cleanup();
+          if (!data) return;
+          cy.task('rgaaCapture', { nom, data }, { log: false }).then(({ width, height }) => {
+            f.capture = { file: `captures/${nom}.png`, width, height };
+            capturesFaites.set(cle, f.capture);
+            capturesRevueParPage.set(page, (capturesRevueParPage.get(page) ?? 0) + 1);
           });
         });
       });

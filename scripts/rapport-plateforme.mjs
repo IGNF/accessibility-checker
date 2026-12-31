@@ -338,9 +338,16 @@ const construireGroupesFindings = (liste, cle) => {
   const groupes = new Map();
   for (const finding of liste) {
     const key = JSON.stringify(cle(finding));
-    const groupe = groupes.get(key) ?? { contextes: new Map(), messages: new Map(), confiance: 0 };
+    const groupe = groupes.get(key) ?? { contextes: new Map(), messages: new Map(), captures: new Map(), confiance: 0 };
     const contexte = [finding.destination, finding.parcours, finding.state, finding.target];
     groupe.contextes.set(JSON.stringify(contexte), contexte);
+    if (finding.capture?.file) {
+      const capture = groupe.captures.get(finding.capture.file) ?? {
+        ...finding.capture, target: finding.target, state: finding.state, pages: new Set()
+      };
+      capture.pages.add(short(finding.destination));
+      groupe.captures.set(finding.capture.file, capture);
+    }
     const message = groupe.messages.get(finding.message) ?? { message: finding.message, count: 0, confiance: finding.confidence ?? 0 };
     message.count += 1;
     message.confiance = Math.max(message.confiance, finding.confidence ?? 0);
@@ -616,13 +623,22 @@ const selecteurCourt = (cible) => {
 };
 const contexteHtml = ([url, parcours, etat, cible]) =>
   `<code class="url-revue">${esc(short(url))}</code>${parcours ? ` <small>parcours « ${esc(parcours)} »</small>` : ''}${etat ? ` <span class="state">${esc(etat)}</span>` : ''}${cible ? ` → ${selecteurCourt(cible)}` : ''}`;
+// Vignette d'un signalement : l'élément à examiner, encadré, dans l'état qui l'a révélé
+const CAPTURES_VISIBLES_REVUE = 2;
+const figureRevue = (x) => {
+  const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}" style="width:${x.width * AGRANDISSEMENT_CAPTURE}px"` : '';
+  const pages = [...x.pages];
+  return `<figure class="capture"><img src="${esc(x.file)}"${dims} alt="Capture d’écran : l’élément à examiner est encadré" loading="lazy"><figcaption>${pages.slice(0, 2).map((pg) => `<code class="page">${esc(pg)}</code>`).join(' ')}${pages.length > 2 ? ` <small>+${pages.length - 2} page(s)</small>` : ''}${x.state ? ` <span class="state">${esc(x.state)}</span>` : ''} ${selecteurCourt(x.target)}</figcaption></figure>`;
+};
 const signalementHtml = (g, ia) => {
   const contextes = [...g.contextes.values()];
   const message = ia ? g.exemple.message : [...g.messages.values()].sort((a, b) => b.count - a.count)[0].message;
   const visibles = contextes.slice(0, CONTEXTES_VISIBLES);
   const reste = contextes.slice(CONTEXTES_VISIBLES);
   const ligne = (c) => `<li>${contexteHtml(c)}</li>`;
-  return `<div class="signalement"><p class="msg">${ia ? `${jauge(g.confiance)} ` : ''}${esc(resume(message))}</p>
+  const captures = [...(g.captures?.values() ?? [])].slice(0, CAPTURES_VISIBLES_REVUE);
+  return `<div class="signalement"><p class="msg">${ia ? `${jauge(g.confiance)} ` : ''}${esc(resume(message))}</p>${
+    captures.length ? `<div class="captures captures-revue">${captures.map(figureRevue).join('')}</div>` : ''}
 <p class="ou">Où vérifier${contextes.length > 1 ? ` — ${contextes.length} contextes` : ''} :</p><ul class="contextes">${visibles.map(ligne).join('')}</ul>${
     reste.length ? `<details class="reste"><summary>+${reste.length} autre(s) contexte(s)</summary><ul class="contextes">${reste.map(ligne).join('')}</ul></details>` : ''}</div>`;
 };

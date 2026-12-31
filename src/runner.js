@@ -25,7 +25,10 @@ function reachesThreshold(impact, failOn) {
  * laisse d'orphelines) et retourne leur nombre.
  */
 function cleanCaptures(capturesDir, pages) {
-  const used = new Set(pages.flatMap((p) => p.violations.flatMap((v) => v.nodes.map((n) => n.capture?.file))).filter(Boolean));
+  const used = new Set(pages.flatMap((p) => [
+    ...p.violations.flatMap((v) => v.nodes.map((n) => n.capture?.file)),
+    ...(p.findings ?? []).map((f) => f.capture?.file)
+  ]).filter(Boolean));
   if (!existsSync(capturesDir)) return used.size;
   for (const f of readdirSync(capturesDir)) {
     if (!used.has(`captures/${f}`)) rmSync(join(capturesDir, f), { recursive: true, force: true });
@@ -124,7 +127,7 @@ export async function runAudit(conf) {
       console.log(`  ${label} : ${p.violations.length} règle(s) en échec (${p.violations.reduce((s, v) => s + v.nodeCount, 0)} occurrence(s)${detail})`);
       if (p.interactions?.aborted) console.log(`    ⚠ scénarios d'interaction interrompus : ${p.interactions.aborted}`);
     }
-    if (capturesCount) console.log(`  ${capturesCount} capture(s) d'écran des éléments fautifs dans ${capturesDir}`);
+    if (capturesCount) console.log(`  ${capturesCount} capture(s) d'écran (éléments fautifs ou à examiner) dans ${capturesDir}`);
   }
 
   // Tests inter-pages (12.1, 12.2) — signalements « à vérifier », jamais bloquants

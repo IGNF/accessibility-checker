@@ -193,6 +193,16 @@ test('les anomalies à corriger précèdent la revue, qui associe chaque cible �
   assert.match(html, /de critères sans violation automatique détectée/);
 });
 
+test('la revue montre une seule fois la capture partagée par deux pages, avec l’élément à examiner', (t) => {
+  const capture = { file: 'captures/001-revue-32.png', width: 200, height: 40 };
+  const signalement = { criterion: '3.2', source: 'axe', message: 'Contraste à confirmer', target: '#bandeau h1 ; #bandeau p', capture };
+  const { html } = generer(t, [{ ...page('a', []), findings: [signalement] }, { ...page('b', []), findings: [signalement] }]);
+  const figures = html.match(/<figure class="capture"><img src="captures\/001-revue-32\.png"[^]*?<\/figure>/g) ?? [];
+  assert.equal(figures.length, 1);
+  assert.match(figures[0], /<code class="page">\/a<\/code> <code class="page">\/b<\/code>/);
+  assert.match(figures[0], /<code class="cible"[^>]*>#bandeau h1<\/code> <small>\+1 élément/);
+});
+
 test('la revue IA conserve les messages distincts pour une même cible', (t) => {
   const { html } = generer(t, [{
     ...page('a', []),
