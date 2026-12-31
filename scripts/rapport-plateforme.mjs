@@ -56,6 +56,10 @@ const SEV_ORDER = ['critical', 'serious', 'moderate', 'minor'];
 const SEV_COLOR = { critical: '#ce0500', serious: '#e4794a', moderate: '#716043', minor: '#929292' };
 const chip = (s) => `<span class="chip chip-${s}">${SEV[s] ?? s}</span>`;
 const resume = (m) => String(m ?? '').replace(/\s+/g, ' ').trim();
+// Compteurs en pastilles plutôt qu'en phrases : lecture d'un coup d'œil
+const nb = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const pastilles = (...items) => items.filter(Boolean).map((t) => `<span class="pastille">${t}</span>`).join('');
+const aCorriger = (resumeEchec) => resume(resumeEchec).replace(/^Corriger (tous|l’un|l'un) (les|des) éléments suivants\s*:\s*/i, '').slice(0, 260);
 const normaliserId = (s) => String(s ?? '').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>');
 const date = new Date(d.date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -152,7 +156,7 @@ const qualificationRegle = (rule) => QUALIFICATION_REGLES[rule] ?? {
 const qualificationHtml = (rule) => {
   if (!QUALIFICATION_REGLES[rule]) return '';
   const q = qualificationRegle(rule);
-  return `<span class="evaluation">Impact estimé : <b>${esc(q.impact)}</b> · Effort estimé : <b>${esc(q.effort)}</b>${q.effort === 'Faible' ? ' · potentiel gain rapide' : ''}</span>`;
+  return `<span class="evaluation" title="Estimations indicatives">Impact ${esc(q.impact.toLowerCase())} · effort ${esc(q.effort.toLowerCase())}</span>${q.effort === 'Faible' ? ' <span class="pastille rapide">Gain rapide</span>' : ''}`;
 };
 
 const pages = d.pages.filter((p) => !p.parcours);
@@ -460,11 +464,11 @@ const constatHtml = (constat, sousElement = false, resumeCommun = false) => {
   const { parDestination, observations } = statsSources(constat.sources);
   const cibles = [...constat.cibles];
   const figures = figuresCaptures(capturesConstats([constat]).map((cap) => ({ ...cap, compact: true })), CAPTURES_VISIBLES_CONSTAT);
-  const portee = `${observations} occurrence(s) sur ${parDestination.size} destination(s).`;
+  const portee = pastilles(nb(observations, 'occurrence'), nb(parDestination.size, 'page'));
   const entete = sousElement
-    ? `${[...parDestination.keys()].slice(0, 3).map((url) => `<code class="page">${esc(short(url))}</code>`).join(' ')}${parDestination.size > 3 ? ` <small>+${parDestination.size - 3}</small>` : ''}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <small>${esc(portee)}</small>`
+    ? `${[...parDestination.keys()].slice(0, 3).map((url) => `<code class="page">${esc(short(url))}</code>`).join(' ')}${parDestination.size > 3 ? ` <small>+${parDestination.size - 3}</small>` : ''}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} ${portee}`
     : `${chip(constat.impact)} ${esc(constat.help)}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <code>${esc(constat.rule)}</code> ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}`;
-  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="fix">${esc(portee)}</p>`}${figures}${cibles.length > 1 ? composantsHtml(cibles) : ''}${ciblesHtml(cibles)}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(resume(constat.failureSummary).slice(0, 260))}</p>` : ''}${detailsSources(constat.sources)}</li>`;
+  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="compteurs">${portee}</p>`}${figures}${cibles.length > 1 ? composantsHtml(cibles) : ''}${ciblesHtml(cibles)}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(aCorriger(constat.failureSummary))}</p>` : ''}${detailsSources(constat.sources)}</li>`;
 };
 /** Fiche détaillée : un intitulé par règle, puis chaque élément fautif sans répéter cet intitulé. */
 const SOUS_ELEMENTS_VISIBLES = 3;
@@ -484,7 +488,7 @@ const constatsParRegleHtml = (constats) => {
     const visibles = liste.slice(0, SOUS_ELEMENTS_VISIBLES);
     const reste = liste.slice(SOUS_ELEMENTS_VISIBLES);
     const sous = (l) => `<ul class="exemples sous">${l.map((c) => constatHtml(c, true, !!resumeCommun)).join('')}</ul>`;
-    return `<li><span class="ex-head">${chip(premier.impact)} ${esc(premier.help)} <code>${esc(premier.rule)}</code> ${qualificationHtml(premier.rule)}${lienDoc(premier.helpUrl)}</span><p class="fix">${observations} occurrence(s), ${liste.length} élément(s) ou groupe(s) distinct(s), ${destinationsGroupe.size} destination(s).</p>${resumeCommun ? `<p class="fix">${esc(resume(premier.failureSummary).slice(0, 260))}</p>` : ''}${sous(visibles)}${reste.length ? `<details><summary>${reste.length} autre(s) élément(s)</summary>${sous(reste)}</details>` : ''}</li>`;
+    return `<li><span class="ex-head">${chip(premier.impact)} ${esc(premier.help)} <code>${esc(premier.rule)}</code> ${qualificationHtml(premier.rule)}${lienDoc(premier.helpUrl)}</span><p class="compteurs">${pastilles(nb(observations, 'occurrence'), nb(liste.length, 'élément'), nb(destinationsGroupe.size, 'page'))}</p>${resumeCommun ? `<p class="fix">${esc(aCorriger(premier.failureSummary))}</p>` : ''}${sous(visibles)}${reste.length ? `<details><summary>${reste.length} autre(s) élément(s)</summary>${sous(reste)}</details>` : ''}</li>`;
   }).join('')}</ul>`;
 };
 const galerie = (captures) => {
@@ -525,7 +529,7 @@ const constatsCompactsHtml = (constats) => {
       }).join('');
     }).join('');
     const cibles = groupe.constats.flatMap((c) => [...c.cibles]);
-    return `<li>${chip(constat.impact)} <b>${esc(groupe.intitule)}</b> ${qualificationHtml(constat.rule)} · ${observations} occurrence(s), ${groupe.destinations.size} destination(s)${lienDoc(constat.helpUrl)}${composantsHtml(cibles)}${figuresCaptures(capturesConstats(groupe.constats), CAPTURES_VISIBLES_CONSTAT)}<details><summary>Éléments et pages concernés</summary><div class="details-anomalie"><table><thead><tr><th>Destination</th><th>Éléments concernés</th><th>Occurrences</th>${avecEtats ? '<th>État</th>' : ''}${avecMesures ? '<th>Mesure du débordement</th>' : ''}</tr></thead><tbody>${details}</tbody></table></div></details></li>`;
+    return `<li>${chip(constat.impact)} <b>${esc(groupe.intitule)}</b> ${qualificationHtml(constat.rule)} ${pastilles(nb(observations, 'occurrence'), nb(groupe.destinations.size, 'page'))}${lienDoc(constat.helpUrl)}${composantsHtml(cibles)}${figuresCaptures(capturesConstats(groupe.constats), CAPTURES_VISIBLES_CONSTAT)}<details><summary>Éléments et pages concernés</summary><div class="details-anomalie"><table><thead><tr><th>Destination</th><th>Éléments concernés</th><th>Occurrences</th>${avecEtats ? '<th>État</th>' : ''}${avecMesures ? '<th>Mesure du débordement</th>' : ''}</tr></thead><tbody>${details}</tbody></table></div></details></li>`;
   }).join('')}</ul>`;
 };
 
@@ -534,9 +538,9 @@ const ficheCritere = (c, compact = false) => {
   const [impact, fix] = GUIDE[c] ?? [];
   const constats = [...e.constats.values()];
   return `<article class="fiche fiche-${e.sev}">
-  <header><span class="num">${esc(c)}</span><div><h3>${esc(INTITULES[c] ?? 'Hors RGAA (bonne pratique)')}</h3><p class="meta">${esc(theme(c) || 'Hors RGAA')} · ${chip(e.sev)} · <b>${e.occ}</b> occurrence(s) sur <b>${e.pages.size}</b> URL demandée(s), regroupées en <b>${constats.length}</b> constat(s) distinct(s) sur <b>${e.destinations.size}</b> destination(s)${e.revele ? ` · <span class="state">${e.revele} révélée(s) par interaction</span>` : ''}</p></div></header>
-  ${impact ? `<div class="guide"><p><b>Effet pour l’utilisateur :</b> ${impact}</p><p><b>Correction conseillée :</b> ${fix}</p></div>` : ''}
-  <p class="ou"><b>URL concernées :</b> ${[...e.pages].slice(0, 10).map((p) => `<code>${esc(p)}</code>`).join(' ')}${e.pages.size > 10 ? ` <small>… +${e.pages.size - 10}</small>` : ''}. Le compteur est une somme par URL, pas un nombre de corrections distinctes.</p>
+  <header><span class="num">${esc(c)}</span><div><h3>${esc(INTITULES[c] ?? 'Hors RGAA (bonne pratique)')}</h3><p class="meta">${esc(theme(c) || 'Hors RGAA')} · ${chip(e.sev)} ${pastilles(nb(e.occ, 'occurrence'), nb(e.destinations.size, 'page'))}${e.revele ? ` <span class="state">${e.revele} après interaction</span>` : ''}</p></div></header>
+  ${impact ? `<div class="guide"><p><b>Effet :</b> ${impact}</p><p><b>Correction :</b> ${fix}</p></div>` : ''}
+  <p class="ou"><b>Pages :</b> ${[...e.pages].slice(0, 10).map((p) => `<code>${esc(p)}</code>`).join(' ')}${e.pages.size > 10 ? ` <small>… +${e.pages.size - 10}</small>` : ''}</p>
   ${compact
     ? constatsCompactsHtml(constats)
     : constatsParRegleHtml(constats)}
@@ -608,8 +612,8 @@ const htmlCommuns = constatsCommuns.length
     const urls = [...stats.parDestination.keys()];
     const cibles = [...constat.cibles];
     const vignette = capturesConstats([constat])[0];
-    return `<li><a href="#${esc(constat.id)}"><b>RGAA ${esc(constat.critere)}</b> — ${esc(constat.help)}</a> ${chip(constat.impact)} ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}<br><code>${esc(constat.rule)}</code> · ${stats.observations} occurrence(s) sur ${urls.length} destinations · ${cibles.length} élément(s) distinct(s)
-      ${composantsHtml(cibles)}${vignette ? `<div class="captures vignette">${figureCapture(vignette)}</div>` : ''}
+    return `<li><a href="#${esc(constat.id)}"><b>RGAA ${esc(constat.critere)}</b> — ${esc(constat.help)}</a> ${chip(constat.impact)} ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}<br><code>${esc(constat.rule)}</code> ${pastilles(nb(stats.observations, 'occurrence'), nb(urls.length, 'page'), nb(cibles.length, 'élément'))}
+      ${cibles.length > 1 ? composantsHtml(cibles) : ''}${vignette ? `<div class="captures vignette">${figureCapture({ ...vignette, compact: true })}</div>` : ''}
       <details><summary>Éléments et destinations concernés</summary>
         ${cibles.length ? ciblesHtml(cibles) : ''}
         <ul>${urls.map((url) => `<li><code>${esc(short(url))}</code></li>`).join('')}</ul>
@@ -1152,43 +1156,43 @@ ${S('Vue d’ensemble')}
 </div>
 
 ${S('Éléments communs à plusieurs destinations')}
-<p>Constats automatiques identiques relevés sur plusieurs destinations, regroupés pour mettre en évidence les défauts transverses. Ce regroupement repose sur les éléments observés (règle, sélecteur et preuve) ; il ne garantit pas qu’ils proviennent du même composant de code. Les fiches détaillées restent dans les sections par critère. L’impact et l’effort sont des estimations indicatives, à confirmer lors de la correction.</p>
+<p class="chapeau">Même défaut sur plusieurs pages : souvent un composant partagé, à corriger une seule fois.</p>
 ${htmlCommuns}
 
 ${S('Anomalies à corriger en priorité')}
-<p>Critères présentant au moins une occurrence <b>critique</b> ou <b>sérieuse</b>, classés par gravité puis par nombre d’occurrences. Chaque fiche donne l’effet pour les utilisateurs, la correction attendue et des exemples localisés. La sévérité axe est mesurée par axe-core ; l’impact utilisateur et l’effort sont des estimations indicatives établies par règle, à confirmer selon le contexte.</p>
+<p class="chapeau">Sévérité critique ou sérieuse, des plus graves aux plus fréquentes.</p>
 ${prioritaires.map((c) => ficheCritere(c)).join('') || '<p class="ok">Aucune violation critique ou sérieuse.</p>'}
 
 ${S('Autres anomalies')}
-<p>Occurrences de sévérité modérée ou mineure.</p>
+<p class="chapeau">Sévérité modérée ou mineure.</p>
 ${autres.map((c) => ficheCritere(c, true)).join('') || '<p class="ok">Aucune.</p>'}
 
 ${S('À vérifier manuellement')}
-<p>Confirmer ou écarter les signalements ci-dessous dans le contexte indiqué. Un signalement n’est pas une non-conformité établie.</p>
+<p class="chapeau">À confirmer ou écarter : ce ne sont pas des non-conformités établies.</p>
 ${analysesIncompletes.length ? `<h3>Analyses à reprendre</h3><ul class="liste">${analysesIncompletes.map((e) => `<li><code class="url-revue">${esc(e.url)}</code>${e.parcours ? ` · parcours « ${esc(e.parcours)} »` : ''} — ${esc(e.error)}</li>`).join('')}</ul>` : ''}
 <h3>Heuristiques et règles axe non concluantes <small>(${groupesHeuristiques.length} constats distincts, ${heur.length} observations)</small></h3>
 ${tableauRevue(heurParCritere)}
 ${d.config.ai ? `<h3>Signalements IA <small>(${groupesIA.length} constats distincts parmi ${iaRetenus.length} observations retenues sur ${ia.length}, confiance ≥ ${Math.round(SEUIL_IA * 100)} %)</small></h3>
-<p>Modèle : ${esc(u?.model ?? 'IA')}${u ? ` · ${u.calls} appel(s)${u.estimatedCostUsd != null ? `, coût ≈ ${u.estimatedCostUsd.toFixed(2)} $` : ''}` : ''}. La confiance est déclarée par le modèle, pas une probabilité validée. Les signalements non retenus restent dans le <a href="rgaa-report.json">rapport JSON</a> ; leur absence ici ne vaut pas validation.</p>
+<p class="chapeau">Modèle ${esc(u?.model ?? 'IA')} · confiance déclarée par le modèle · non retenus : <a href="rgaa-report.json">rapport JSON</a></p>
 ${tableauRevue(iaParCritere, true)}` : ''}
 ${d.siteFindings?.length ? `<h3>Inter-pages</h3><ul class="liste">${d.siteFindings.map((f) => `<li><b>${esc(f.criterion)}</b> — ${esc(resume(f.message))}${f.target ? ` <code class="sel">${esc(f.target)}</code>` : ''}</li>`).join('')}</ul>` : ''}
 <h3>Contrôles à compléter même sans signalement</h3>
 <p><a href="grille-audit-rgaa.html">Ouvrir la grille d’audit interactive</a> (parcours par moyen de vérification, filtres, indice d’applicabilité et verdicts par critère, export CSV) · <a href="grille-audit-rgaa.csv">Télécharger la grille d’audit RGAA ${VERSION_RGAA_4_1} des 106 critères (CSV, verdict auditeur à compléter)</a>.</p>
-<p>Pour un audit RGAA, vérifier l’applicabilité et les tests non exécutés : certains critères ne sont pas testés automatiquement, d’autres le sont seulement en partie. Rejouer aussi les états nécessaires qui n’ont pas été analysés. Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
+<p class="chapeau">Un résultat automatique sans erreur ne dispense pas de ces contrôles.</p>
 ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critères sans test automatique dans ce rapport</summary><ul class="liste">${criteresSansTest.map((c) => `<li><b>${esc(c)}</b> — ${esc(INTITULES[c])}</li>`).join('')}</ul></details>` : ''}
 
 <h3 id="parcours-verification">Parcours de vérification</h3>
-<p>Choisissez un moyen de vérification pour ouvrir directement les critères concernés dans la grille. Un critère peut figurer dans plusieurs parcours ; son verdict et ses commentaires restent uniques.</p>
+
 <ul class="liste">
 ${parcoursGrille.map(([id, p]) => `<li><a href="grille-audit-rgaa.html#parcours=${id}">${esc(p.libelle)} (${compteParcours[id]} critères)</a> — ${esc(p.description)}</li>`).join('\n')}
 </ul>
 
 ${S('Résultats par destination')}
-<p>${pages.length} URL demandées regroupées en ${destinationsUniques.length} destinations uniques. Les violations d’une même destination sont comptées une seule fois ; les signalements identiques sont dédoublonnés.</p>
+<p class="chapeau">${pages.length} URL demandées → ${destinationsUniques.length} pages distinctes.</p>
 <table class="pages"><thead><tr><th>Destination</th><th>Violations</th><th>Critères en échec</th><th>Signalements</th></tr></thead><tbody>${htmlPages}</tbody></table>
 
 ${parcours.length ? `${S('Parcours')}
-<p>Un parcours rejoue des actions (recherche, soumission d’un formulaire…) puis analyse l’état obtenu ; seuls les défauts absents de l’état initial sont rapportés. Les vérifications d’état portent sur le contrôle de saisie (11.10), le focus (12.8), le titre de page (8.6) et les messages de statut (7.5).</p>
+<p class="chapeau">Actions rejouées (recherche, formulaire…) : seuls les défauts nouveaux sont listés.</p>
 ${htmlParcours}` : ''}
 
 ${S('Couverture des 106 critères RGAA')}
@@ -1222,6 +1226,8 @@ h3{font-size:1.05rem;margin:1.4rem 0 .5rem} h3 small{color:var(--gris);font-weig
 .mini{display:inline-block;background:#e8edff;color:var(--bleu);border-radius:4px;padding:0 .35rem;font-size:.8rem;font-weight:600}
 code{background:#f0f0f0;border-radius:3px;padding:0 .25rem;font-size:.85em} code.sel{color:var(--bleu);display:block;margin:.3rem 0 .1rem;word-break:break-all} code.page{background:#eef;color:#333;font-size:.78em}
 .url-revue{overflow-wrap:anywhere}
+.pastille{display:inline-block;background:#e3e3fd;color:#000091;border-radius:999px;padding:0 .55rem;margin:0 .2rem .1rem 0;font-size:.78rem;font-weight:700;white-space:nowrap} .pastille.rapide{background:#b8fec9;color:#18753c}
+.compteurs{margin:.2rem 0} .chapeau{color:var(--gris);font-size:.9rem;margin:.1rem 0 .7rem}
 .revue{border-left:4px solid #e9b200;background:#fffbf0;padding:.5rem .9rem;margin:.8rem 0;border-radius:0 4px 4px 0}
 .revue h4{margin:.1rem 0;font-size:1rem} .revue h4 .num{background:#e9b200;color:#161616;border-radius:3px;padding:0 .35rem;margin-right:.2rem}
 .revue .intitule{margin:.1rem 0 .4rem;color:var(--gris);font-size:.82rem}

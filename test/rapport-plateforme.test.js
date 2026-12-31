@@ -56,8 +56,8 @@ test('regroupe les intitulés compacts sans perdre les cibles ni compter deux fo
     page('b', [violation([noeud('#autre')])])
   ]);
   assert.equal(section.split(intitule).length - 1, 1);
-  assert.match(section, /4 occurrence\(s\), 2 destination\(s\)/);
-  assert.match(section, /<b>7<\/b> occurrence\(s\)/);
+  assert.match(section, /pastille">4 occurrences<\/span><span class="pastille">2 pages</);
+  assert.match(section, /pastille">7 occurrences</);
   for (const cible of ['#premier', '#second', '#modale', '#autre']) assert.ok(section.includes(cible));
   assert.ok(section.includes('après ouverture de la modale'));
   for (const chemin of ['/a', '/ancienne-a', '/b']) assert.ok(section.includes(`<code>${chemin}</code>`));
@@ -76,7 +76,7 @@ test('ne fusionne pas des règles ou sévérités différentes de même intitul�
     ])
   ]);
   assert.equal(section.split(intitule).length - 1, 3);
-  assert.equal(section.split('1 occurrence(s), 1 destination(s)').length - 1, 3);
+  assert.equal(section.split('pastille">1 occurrence</span><span class="pastille">1 page<').length - 1, 3);
 });
 
 test('conserve les défauts différents relevés sur deux URL de même destination', (t) => {
@@ -85,7 +85,7 @@ test('conserve les défauts différents relevés sur deux URL de même destinati
     page('ancienne-a', [violation([noeud('#commun'), noeud('#second')])], 'https://exemple.fr/a')
   ]);
   assert.equal(section.split(intitule).length - 1, 1);
-  assert.match(section, /3 occurrence\(s\), 1 destination\(s\)/);
+  assert.match(section, /pastille">3 occurrences<\/span><span class="pastille">1 page</);
 });
 
 test('regroupe les débordements de mesures différentes et les balises obsolètes en conservant leur détail', (t) => {
@@ -109,8 +109,8 @@ test('regroupe les débordements de mesures différentes et les balises obsolèt
   ]);
   assert.equal(section.split(debordement).length - 1, 1);
   assert.equal(section.split(obsolete).length - 1, 1);
-  assert.match(section, /3 occurrence\(s\), 2 destination\(s\)/);
-  assert.match(section, /2 occurrence\(s\), 2 destination\(s\)/);
+  assert.match(section, /pastille">3 occurrences<\/span><span class="pastille">2 pages</);
+  assert.match(section, /pastille">2 occurrences<\/span><span class="pastille">2 pages</);
   for (const mesure of ['344px pour un viewport de 305px', '433px pour un viewport de 320px']) {
     assert.ok(section.includes(mesure));
   }
@@ -141,8 +141,7 @@ test('regroupe les constats transverses et exporte un plan d’actions CSV disti
     page('b', [violation([noeud('#commun')])])
   ]);
   const section = html.slice(html.indexOf('>Éléments communs à plusieurs destinations</h2>'), html.indexOf('>Anomalies à corriger en priorité</h2>'));
-  assert.match(section, /2 occurrence\(s\) sur 2 destinations/);
-  assert.match(section, /ne garantit pas qu’ils proviennent du même composant de code/);
+  assert.match(section, /pastille">2 occurrences<\/span><span class="pastille">2 pages</);
   assert.match(section, /href="#constat-9-1-1"/);
   assert.match(csv, /"Critère RGAA";"Intitulé du critère";"Règle axe"/);
   assert.match(csv, /"https:\/\/exemple\.fr\/a \| https:\/\/exemple\.fr\/b"/);
