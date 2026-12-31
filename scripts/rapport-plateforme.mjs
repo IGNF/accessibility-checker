@@ -150,6 +150,7 @@ const qualificationRegle = (rule) => QUALIFICATION_REGLES[rule] ?? {
   recommandation: ''
 };
 const qualificationHtml = (rule) => {
+  if (!QUALIFICATION_REGLES[rule]) return '';
   const q = qualificationRegle(rule);
   return `<span class="evaluation">Impact estimé : <b>${esc(q.impact)}</b> · Effort estimé : <b>${esc(q.effort)}</b>${q.effort === 'Faible' ? ' · potentiel gain rapide' : ''}</span>`;
 };
@@ -409,6 +410,11 @@ const CAPTURES_VISIBLES_CONSTAT = 3;
 // Les captures sont recadrées au plus près de l'élément : on les agrandit pour la lisibilité
 const AGRANDISSEMENT_CAPTURE = 2;
 const figureCapture = (x) => {
+  if (x.compact && !x.page) {
+    const contrasteCompact = contrastLabel(x.contrast);
+    const dimsCompact = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}" style="width:${x.width * AGRANDISSEMENT_CAPTURE}px"` : '';
+    return `<figure class="capture"><img src="${esc(x.file)}"${dimsCompact} alt="Capture d’écran : l’élément fautif est encadré en rouge" loading="lazy">${contrasteCompact ? `<figcaption><b>${esc(contrasteCompact.charAt(0).toUpperCase() + contrasteCompact.slice(1))}</b>${x.nbCibles > 1 ? ` <small>Exemple pour ${x.nbCibles} éléments ayant la même mesure</small>` : ''}</figcaption>` : ''}</figure>`;
+  }
   const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}" style="width:${x.width * AGRANDISSEMENT_CAPTURE}px"` : '';
   const contraste = contrastLabel(x.contrast);
   const pagesCap = [...(x.pages ?? [])];
@@ -453,12 +459,12 @@ const ciblesHtml = (cibles) => {
 const constatHtml = (constat, sousElement = false, resumeCommun = false) => {
   const { parDestination, observations } = statsSources(constat.sources);
   const cibles = [...constat.cibles];
-  const figures = figuresCaptures(capturesConstats([constat]), CAPTURES_VISIBLES_CONSTAT);
+  const figures = figuresCaptures(capturesConstats([constat]).map((cap) => ({ ...cap, compact: true })), CAPTURES_VISIBLES_CONSTAT);
   const portee = `${observations} occurrence(s) sur ${parDestination.size} destination(s).`;
   const entete = sousElement
     ? `${[...parDestination.keys()].slice(0, 3).map((url) => `<code class="page">${esc(short(url))}</code>`).join(' ')}${parDestination.size > 3 ? ` <small>+${parDestination.size - 3}</small>` : ''}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <small>${esc(portee)}</small>`
     : `${chip(constat.impact)} ${esc(constat.help)}${constat.state ? ` <span class="state">${esc(constat.state)}</span>` : ''} <code>${esc(constat.rule)}</code> ${qualificationHtml(constat.rule)}${lienDoc(constat.helpUrl)}`;
-  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="fix">${esc(portee)}</p>`}${figures}${composantsHtml(cibles)}${ciblesHtml(cibles)}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(resume(constat.failureSummary).slice(0, 260))}</p>` : ''}${detailsSources(constat.sources)}</li>`;
+  return `<li id="${esc(constat.id)}"><span class="ex-head">${entete}</span>${sousElement ? '' : `<p class="fix">${esc(portee)}</p>`}${figures}${cibles.length > 1 ? composantsHtml(cibles) : ''}${ciblesHtml(cibles)}${constat.html ? `<pre>${esc(constat.html.slice(0, 240))}</pre>` : ''}${constat.failureSummary && !resumeCommun ? `<p class="fix">${esc(resume(constat.failureSummary).slice(0, 260))}</p>` : ''}${detailsSources(constat.sources)}</li>`;
 };
 /** Fiche détaillée : un intitulé par règle, puis chaque élément fautif sans répéter cet intitulé. */
 const SOUS_ELEMENTS_VISIBLES = 3;
@@ -1125,7 +1131,7 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> Pour corriger, suivre l’ordre des rubriques : corriger d’abord les <b>éléments communs à plusieurs destinations</b> (souvent un composant partagé : une correction règle toutes les pages), puis les <b>anomalies à corriger en priorité</b>, puis les autres. Ces anomalies automatiques sont établies : inutile de refaire le test pour les confirmer. La rubrique « À vérifier manuellement » liste ensuite des signalements à confirmer ou écarter, qui ne sont pas des non-conformités établies. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
+<div class="note"><b>Par où commencer.</b> 1) <b>Éléments communs</b> : souvent un composant partagé, une correction règle toutes les pages. 2) <b>Anomalies à corriger en priorité</b>, puis 3) les autres : constats établis, inutile de refaire le test. 4) <b>À vérifier manuellement</b> : signalements à confirmer ou écarter. Chaque anomalie donne la page, l’état (<span class="state">révélé par interaction</span> = après une action), le sélecteur, l’extrait HTML et une capture où l’élément est encadré.</div>
 
 ${S('Vue d’ensemble')}
 <div class="grid2">
@@ -1253,7 +1259,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   h2{break-before:page;margin-top:0;font-size:1.2rem} h2:first-of-type{break-before:auto} .note{margin:.8rem 0}
   .grid2{grid-template-columns:1fr 1fr;gap:1rem} .kpi strong{font-size:1.3rem}
   .synthese-destinations h3{margin-top:.9rem} .synthese-destinations .row{margin:.15rem 0}
-  .fiche{box-shadow:none} .fiche header,.exemples li,tr,.kpi,.capture{break-inside:avoid}
+  .fiche{box-shadow:none} .fiche header,tr,.kpi,.capture{break-inside:avoid} .ex-head{break-after:avoid}
   .capture img{max-height:120mm}
   .revue h4,.revue .intitule,.signalement .ou{break-after:avoid} .signalement{break-inside:avoid} details.reste>:not(summary){display:none}
   details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
