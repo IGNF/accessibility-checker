@@ -165,7 +165,7 @@ test('la couverture distingue échec, absence de détection, revue manuelle et c
   assert.match(horsCouverture.html, /aria-label="9\.1[^"]+: Non-conformité établie"/);
 });
 
-test('la vue d’ensemble précède la revue, qui associe chaque cible à sa destination et sépare les analyses à reprendre', (t) => {
+test('les anomalies à corriger précèdent la revue, qui associe chaque cible à sa destination et sépare les analyses à reprendre', (t) => {
   const signalement = (target) => ({
     criterion: '3.2', source: 'axe', message: 'Contraste à confirmer', target, state: 'après ouverture du panneau'
   });
@@ -174,14 +174,18 @@ test('la vue d’ensemble précède la revue, qui associe chaque cible à sa des
     { ...page('b', []), findings: [signalement('#deuxieme-cible')], interactions: { aborted: 'navigation imprévue' } }
   ], undefined, { errors: [{ url: 'https://exemple.fr/espace', parcours: 'Connexion', error: 'parcours interrompu' }] });
   const rubriques = [...html.matchAll(/<h2 id="([^"]+)"><span>\d+<\/span>([^<]+)<\/h2>/g)];
-  assert.deepEqual(rubriques.slice(0, 2).map(([, , titre]) => titre), ['Vue d’ensemble', 'À vérifier manuellement']);
+  const titres = rubriques.map(([, , titre]) => titre);
+  const iRevue = titres.indexOf('À vérifier manuellement');
+  assert.equal(titres[0], 'Vue d’ensemble');
+  assert.ok(iRevue > titres.indexOf('Anomalies à corriger en priorité'));
+  assert.ok(iRevue > titres.indexOf('Autres anomalies'));
   const sommaire = html.match(/<nav class="sommaire">(.*?)<\/nav>/)[1];
-  const liens = [...sommaire.matchAll(/<a href="#([^"]+)">/g)];
-  assert.deepEqual(liens.slice(0, 3).map(([, id]) => id), [rubriques[0][1], rubriques[1][1], 'parcours-verification']);
-  const review = html.slice(rubriques[1].index, rubriques[2].index);
-  assert.match(review, /2 contextes à vérifier/);
-  assert.match(review, /https:\/\/exemple\.fr\/a<\/code> · après ouverture du panneau<br><code class="sel">#premiere-cible/);
-  assert.match(review, /https:\/\/exemple\.fr\/b<\/code> · après ouverture du panneau<br><code class="sel">#deuxieme-cible/);
+  const liens = [...sommaire.matchAll(/<a href="#([^"]+)">/g)].map(([, id]) => id);
+  assert.equal(liens[liens.indexOf(rubriques[iRevue][1]) + 1], 'parcours-verification');
+  const review = html.slice(rubriques[iRevue].index, rubriques[iRevue + 1].index);
+  assert.match(review, /Où vérifier — 2 contextes/);
+  assert.match(review, /<code class="url-revue">\/a<\/code> <span class="state">après ouverture du panneau<\/span> → <code class="cible"[^>]*>#premiere-cible/);
+  assert.match(review, /<code class="url-revue">\/b<\/code> <span class="state">après ouverture du panneau<\/span> → <code class="cible"[^>]*>#deuxieme-cible/);
   assert.match(review, /parcours « Connexion » — parcours interrompu/);
   assert.match(review, /interactions interrompues : navigation imprévue/);
   assert.match(review, /Contrôles à compléter même sans signalement/);

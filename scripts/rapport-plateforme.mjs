@@ -399,8 +399,10 @@ const exemple = (x) => `<li><span class="ex-head">${chip(x.impact)} ${esc(x.help
 // Captures d'écran : les premières sont visibles, les autres dans un bloc repliable (déplié dans le PDF)
 const CAPTURES_VISIBLES = 6;
 const CAPTURES_VISIBLES_CONSTAT = 3;
+// Les captures sont recadrées au plus près de l'élément : on les agrandit pour la lisibilité
+const AGRANDISSEMENT_CAPTURE = 2;
 const figureCapture = (x) => {
-  const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}"` : '';
+  const dims = Number.isInteger(x.width) && Number.isInteger(x.height) ? ` width="${x.width}" height="${x.height}" style="width:${x.width * AGRANDISSEMENT_CAPTURE}px"` : '';
   const contraste = contrastLabel(x.contrast);
   const pagesCap = [...(x.pages ?? [])];
   const alt = x.page ? 'Capture d’écran : vue du haut de la page, défaut global à la page' : 'Capture d’écran : l’élément fautif est encadré en rouge';
@@ -604,24 +606,33 @@ const htmlCommuns = constatsCommuns.length
   : '<p class="ok">Aucun constat automatique identique n’a été relevé sur plusieurs destinations.</p>';
 
 const jauge = (c) => `<span class="jauge" title="confiance ${Math.round(c * 100)} %"><i style="width:${Math.round(c * 100)}%"></i></span> ${Math.round(c * 100)} %`;
+// Revue lisible par un développeur : une ligne par page, un seul sélecteur court par ligne
+const CONTEXTES_VISIBLES = 6;
+const LONGUEUR_SELECTEUR = 90;
+const selecteurCourt = (cible) => {
+  const liste = String(cible).split(' ; ').filter(Boolean);
+  const premier = liste[0].length > LONGUEUR_SELECTEUR ? `${liste[0].slice(0, LONGUEUR_SELECTEUR - 1)}…` : liste[0];
+  return `<code class="cible" title="${esc(cible)}">${esc(premier)}</code>${liste.length > 1 ? ` <small>+${liste.length - 1} élément(s)</small>` : ''}`;
+};
 const contexteHtml = ([url, parcours, etat, cible]) =>
-  `<code class="url-revue">${esc(url)}</code>${parcours ? ` · parcours « ${esc(parcours)} »` : ''} · ${esc(etat || (parcours ? 'voir les étapes du parcours' : 'état initial'))}${cible ? `<br><code class="sel">${esc(cible)}</code>` : ''}`;
+  `<code class="url-revue">${esc(short(url))}</code>${parcours ? ` <small>parcours « ${esc(parcours)} »</small>` : ''}${etat ? ` <span class="state">${esc(etat)}</span>` : ''}${cible ? ` → ${selecteurCourt(cible)}` : ''}`;
 const signalementHtml = (g, ia) => {
   const contextes = [...g.contextes.values()];
   const message = ia ? g.exemple.message : [...g.messages.values()].sort((a, b) => b.count - a.count)[0].message;
-  return `<article class="finding"><p>${ia ? `${jauge(g.confiance)} — ` : ''}${esc(resume(message))}</p>${
-    contextes.length === 1 ? `<p>${contexteHtml(contextes[0])}</p>` :
-      `<details><summary>${contextes.length} contextes à vérifier</summary><ul class="liste">${contextes.map((c) => `<li>${contexteHtml(c)}</li>`).join('')}</ul></details>`
-  }</article>`;
+  const visibles = contextes.slice(0, CONTEXTES_VISIBLES);
+  const reste = contextes.slice(CONTEXTES_VISIBLES);
+  const ligne = (c) => `<li>${contexteHtml(c)}</li>`;
+  return `<div class="signalement"><p class="msg">${ia ? `${jauge(g.confiance)} ` : ''}${esc(resume(message))}</p>
+<p class="ou">Où vérifier${contextes.length > 1 ? ` — ${contextes.length} contextes` : ''} :</p><ul class="contextes">${visibles.map(ligne).join('')}</ul>${
+    reste.length ? `<details class="reste"><summary>+${reste.length} autre(s) contexte(s)</summary><ul class="contextes">${reste.map(ligne).join('')}</ul></details>` : ''}</div>`;
 };
 const lignesRevue = (parCritere, ia = false) => parCritere.map(([c, groupes]) => {
   const tries = ia ? [...groupes].sort((a, b) => b.confiance - a.confiance) : groupes;
   const visibles = ia ? tries.slice(0, 4) : tries;
   const autres = tries.slice(visibles.length);
-  return `<tr><td><b>${esc(c)}</b><br><small>${esc(theme(c))}</small></td><td>${esc(INTITULES[c] ?? '')}</td><td class="n">${groupes.length}</td><td>${visibles.map((g) => signalementHtml(g, ia)).join('')}${autres.length ? `<details><summary>${autres.length} autre(s) constat(s) distinct(s)</summary>${autres.map((g) => signalementHtml(g, ia)).join('')}</details>` : ''}</td></tr>`;
+  return `<article class="revue"><h4><span class="num">${esc(c)}</span> ${esc(theme(c))} <small>· ${groupes.length} constat(s) distinct(s)</small></h4><p class="intitule">${esc(INTITULES[c] ?? '')}</p>${visibles.map((g) => signalementHtml(g, ia)).join('')}${autres.length ? `<details class="reste"><summary>+${autres.length} autre(s) constat(s) distinct(s)</summary>${autres.map((g) => signalementHtml(g, ia)).join('')}</details>` : ''}</article>`;
 }).join('');
-const tableauRevue = (groupes, ia) =>
-  `<table><thead><tr><th>Critère</th><th>Intitulé</th><th>Constats distincts</th><th>Quoi vérifier et où</th></tr></thead><tbody>${lignesRevue(groupes, ia) || '<tr><td colspan="4">Aucun signalement</td></tr>'}</tbody></table>`;
+const tableauRevue = (groupes, ia) => lignesRevue(groupes, ia) || '<p class="ok">Aucun signalement.</p>';
 const analysesIncompletes = [
   ...(d.errors ?? []),
   ...d.pages.filter((p) => p.interactions?.aborted).map((p) => ({
@@ -1098,7 +1109,7 @@ const sommaire = [];
 const S = (t) => { n += 1; sommaire.push(`<a href="#s${n}">${n}. ${t}</a>`); return `<h2 id="s${n}"><span>${n}</span>${t}</h2>`; };
 
 const corps = `
-<div class="note"><b>Comment lire ce rapport.</b> La vue d’ensemble résume les résultats ; la rubrique « À vérifier manuellement » guide la revue. Les anomalies automatiques documentées sont à transmettre pour correction, sans refaire le même test pour établir le constat, sous réserve qu’il soit dans le périmètre de l’audit. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
+<div class="note"><b>Comment lire ce rapport.</b> Pour corriger, suivre l’ordre des rubriques : corriger d’abord les <b>éléments communs à plusieurs destinations</b> (souvent un composant partagé : une correction règle toutes les pages), puis les <b>anomalies à corriger en priorité</b>, puis les autres. Ces anomalies automatiques sont établies : inutile de refaire le test pour les confirmer. La rubrique « À vérifier manuellement » liste ensuite des signalements à confirmer ou écarter, qui ne sont pas des non-conformités établies. Le score automatique n’est pas un taux de conformité RGAA. Les occurrences <span class="state">révélées par interaction</span> n’apparaissent qu’après une action. Les compteurs bruts additionnent les occurrences par URL demandée ; les constats distincts regroupent les répétitions.${nbCaptures ? ` La synthèse utilise ${nbCaptures} <b>captures d’écran</b> pour illustrer les éléments fautifs. Une même violation de contraste n’est illustrée qu’une fois par mesure et seuil identiques.` : ''}</div>
 
 ${S('Vue d’ensemble')}
 <div class="grid2">
@@ -1117,6 +1128,18 @@ ${S('Vue d’ensemble')}
 <div class="bars">${topPages.map(({ p, sources, counts, total }) => `<div class="row"><span class="lbl"><code>${esc(sources ? short(destination(p)) : label(p))}</code>${sources?.length > 1 ? ` <small>(${sources.length} URL demandées)</small>` : ''}</span><span class="trk">${SEV_ORDER.filter((s) => counts[s]).map((s) => `<i style="width:${(100 * counts[s]) / maxPage}%;background:${SEV_COLOR[s]}"></i>`).join('')}</span><span class="val">${total}</span></div>`).join('')}</div>
 <p class="legende">${SEV_ORDER.map((s) => `<i style="background:${SEV_COLOR[s]}"></i>${SEV[s]}`).join(' ')}</p>
 </div>
+
+${S('Éléments communs à plusieurs destinations')}
+<p>Constats automatiques identiques relevés sur plusieurs destinations, regroupés pour mettre en évidence les défauts transverses. Ce regroupement repose sur les éléments observés (règle, sélecteur et preuve) ; il ne garantit pas qu’ils proviennent du même composant de code. Les fiches détaillées restent dans les sections par critère. L’impact et l’effort sont des estimations indicatives, à confirmer lors de la correction.</p>
+${htmlCommuns}
+
+${S('Anomalies à corriger en priorité')}
+<p>Critères présentant au moins une occurrence <b>critique</b> ou <b>sérieuse</b>, classés par gravité puis par nombre d’occurrences. Chaque fiche donne l’effet pour les utilisateurs, la correction attendue et des exemples localisés. La sévérité axe est mesurée par axe-core ; l’impact utilisateur et l’effort sont des estimations indicatives établies par règle, à confirmer selon le contexte.</p>
+${prioritaires.map((c) => ficheCritere(c)).join('') || '<p class="ok">Aucune violation critique ou sérieuse.</p>'}
+
+${S('Autres anomalies')}
+<p>Occurrences de sévérité modérée ou mineure.</p>
+${autres.map((c) => ficheCritere(c, true)).join('') || '<p class="ok">Aucune.</p>'}
 
 ${S('À vérifier manuellement')}
 <p>Confirmer ou écarter les signalements ci-dessous dans le contexte indiqué. Un signalement n’est pas une non-conformité établie.</p>
@@ -1137,18 +1160,6 @@ ${criteresSansTest.length ? `<details><summary>${criteresSansTest.length} critè
 <ul class="liste">
 ${parcoursGrille.map(([id, p]) => `<li><a href="grille-audit-rgaa.html#parcours=${id}">${esc(p.libelle)} (${compteParcours[id]} critères)</a> — ${esc(p.description)}</li>`).join('\n')}
 </ul>
-
-${S('Éléments communs à plusieurs destinations')}
-<p>Constats automatiques identiques relevés sur plusieurs destinations, regroupés pour mettre en évidence les défauts transverses. Ce regroupement repose sur les éléments observés (règle, sélecteur et preuve) ; il ne garantit pas qu’ils proviennent du même composant de code. Les fiches détaillées restent dans les sections par critère. L’impact et l’effort sont des estimations indicatives, à confirmer lors de la correction.</p>
-${htmlCommuns}
-
-${S('Anomalies à corriger en priorité')}
-<p>Critères présentant au moins une occurrence <b>critique</b> ou <b>sérieuse</b>, classés par gravité puis par nombre d’occurrences. Chaque fiche donne l’effet pour les utilisateurs, la correction attendue et des exemples localisés. La sévérité axe est mesurée par axe-core ; l’impact utilisateur et l’effort sont des estimations indicatives établies par règle, à confirmer selon le contexte.</p>
-${prioritaires.map((c) => ficheCritere(c)).join('') || '<p class="ok">Aucune violation critique ou sérieuse.</p>'}
-
-${S('Autres anomalies')}
-<p>Occurrences de sévérité modérée ou mineure.</p>
-${autres.map((c) => ficheCritere(c, true)).join('') || '<p class="ok">Aucune.</p>'}
 
 ${S('Résultats par destination')}
 <p>${pages.length} URL demandées regroupées en ${destinationsUniques.length} destinations uniques. Les violations d’une même destination sont comptées une seule fois ; les signalements identiques sont dédoublonnés.</p>
@@ -1189,6 +1200,13 @@ h3{font-size:1.05rem;margin:1.4rem 0 .5rem} h3 small{color:var(--gris);font-weig
 .mini{display:inline-block;background:#e8edff;color:var(--bleu);border-radius:4px;padding:0 .35rem;font-size:.8rem;font-weight:600}
 code{background:#f0f0f0;border-radius:3px;padding:0 .25rem;font-size:.85em} code.sel{color:var(--bleu);display:block;margin:.3rem 0 .1rem;word-break:break-all} code.page{background:#eef;color:#333;font-size:.78em}
 .url-revue{overflow-wrap:anywhere}
+.revue{border-left:4px solid #e9b200;background:#fffbf0;padding:.5rem .9rem;margin:.8rem 0;border-radius:0 4px 4px 0}
+.revue h4{margin:.1rem 0;font-size:1rem} .revue h4 .num{background:#e9b200;color:#161616;border-radius:3px;padding:0 .35rem;margin-right:.2rem}
+.revue .intitule{margin:.1rem 0 .4rem;color:var(--gris);font-size:.82rem}
+.signalement{border-top:1px solid #f0e2b8;padding:.35rem 0} .signalement:first-of-type{border-top:0}
+.signalement .msg{margin:.1rem 0;font-weight:600} .signalement .ou{margin:.2rem 0 0;font-size:.8rem;color:var(--gris)}
+ul.contextes{margin:.1rem 0;padding-left:1.1rem;font-size:.82rem} ul.contextes li{margin:.1rem 0}
+code.cible{color:var(--bleu);overflow-wrap:anywhere} details.reste>summary{font-size:.82rem;color:var(--bleu);cursor:pointer}
 pre{white-space:pre-wrap;word-break:break-all;background:#f7f7f7;border:1px solid #e5e5e5;border-radius:4px;padding:.35rem .5rem;font-size:.74rem;margin:.15rem 0 .3rem}
 .fiche{border:1px solid #ddd;border-left:6px solid #929292;border-radius:8px;padding:.8rem 1rem .6rem;margin:.9rem 0;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)} .fiche-critical{border-left-color:#ce0500} .fiche-serious{border-left-color:#e4794a} .fiche-moderate{border-left-color:#716043} .fiche-parcours{border-left-color:var(--bleu)}
 .fiche header{display:flex;gap:.9rem;align-items:flex-start} .fiche .num{background:var(--bleu);color:#fff;font-weight:700;border-radius:6px;padding:.25rem .5rem;font-size:1rem;min-width:3.2rem;text-align:center;flex:none} .fiche h3{margin:0;font-size:1rem} .fiche .meta{margin:.15rem 0 0;font-size:.85rem;color:#444}
@@ -1201,7 +1219,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6rem 0} th,td
 .stack{display:inline-flex;width:7rem;height:.8rem;background:#eee;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:.4rem} .stack i{display:block;height:100%} .vide{color:#18753c;font-size:.85rem}
 .jauge{display:inline-block;width:3.2rem;height:.55rem;background:#eee;border-radius:3px;overflow:hidden;vertical-align:middle} .jauge i{display:block;height:100%;background:#6e445a}
 .evaluation{display:inline-block;margin:.15rem .15rem 0 0;padding:.1rem .4rem;background:#f0f0f0;border-radius:4px;color:#333;font-size:.78em;font-weight:400}
-.communs>li{padding:.45rem 0;border-bottom:1px solid #ddd} .vignette .capture img{max-height:14rem;width:auto} a.doc{font-size:.8em;margin-left:.3rem}
+.communs>li{padding:.45rem 0;border-bottom:1px solid #ddd} .vignette .capture img{max-height:14rem;width:auto!important} a.doc{font-size:.8em;margin-left:.3rem}
 .mosaique{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.3rem;margin:.6rem 0} .tuile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;min-height:3.6rem;border-radius:4px;padding:.3rem .2rem;font-size:.82rem;font-weight:600;color:#161616;text-align:center} .tuile small{font-size:.68rem;font-weight:400;opacity:.9}
 .t-echec{background:#ffd6d6;color:#8b0000} .t-ok{background:#d9f3dd} .t-review{background:#fff2cc} .t-hors{background:#eee;color:#666}
 .legende i.t-echec{background:#ffd6d6} .legende i.t-ok{background:#d9f3dd} .legende i.t-review{background:#fff2cc} .legende i.t-hors{background:#eee}
@@ -1209,7 +1227,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6rem 0} th,td
 .details-anomalie{overflow-x:auto} .details-anomalie td{overflow-wrap:anywhere}
 .galerie{margin:.5rem 0} .galerie-titre{margin:.3rem 0;font-size:.9rem} .galerie-titre small{color:var(--gris)}
 .captures{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-start;margin:.3rem 0}
-.capture{margin:0;max-width:100%;flex:0 1 auto} .capture img{display:block;max-width:100%;height:auto;border:1px solid #bbb;border-radius:3px}
+.capture{margin:0;max-width:100%;flex:0 1 auto} .capture img{display:block;max-width:100%;height:auto;object-fit:contain;object-position:left top;border:1px solid #bbb;border-radius:3px}
 .capture figcaption{font-size:.78rem;margin-top:.2rem;max-width:40rem;overflow-wrap:anywhere} .capture figcaption code.sel{margin:.15rem 0}
 footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
 @media print{
@@ -1220,7 +1238,8 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   .grid2{grid-template-columns:1fr 1fr;gap:1rem} .kpi strong{font-size:1.3rem}
   .synthese-destinations h3{margin-top:.9rem} .synthese-destinations .row{margin:.15rem 0}
   .fiche{box-shadow:none} .fiche header,.exemples li,tr,.kpi,.capture{break-inside:avoid}
-  .capture img{max-height:120mm;width:auto}
+  .capture img{max-height:120mm}
+  .revue h4,.revue .intitule,.signalement .ou{break-after:avoid} .signalement{break-inside:avoid} details.reste>:not(summary){display:none}
   details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
   table{font-size:8pt} th,td{padding:.25rem .35rem} thead{display:table-header-group}
   pre{font-size:7pt} a{color:inherit;text-decoration:none}
@@ -1237,7 +1256,7 @@ footer{color:var(--gris);font-size:.8rem;margin-top:2rem;text-align:center}
   <div class="taux"><b>${testes.length ? `${taux} %` : '—'}</b><span>de critères sans violation automatique détectée<br>(${testes.length - critEchec.size} sur ${testes.length} couverts automatiquement)</span></div>
 </div></div>
 <main>
-<nav class="sommaire">${sommaire.slice(0, 2).join('')}<a href="#parcours-verification">Parcours de vérification</a>${sommaire.slice(2).join('')}</nav>
+<nav class="sommaire">${sommaire.flatMap((lien) => lien.includes('À vérifier manuellement') ? [lien, '<a href="#parcours-verification">Parcours de vérification</a>'] : [lien]).join('')}</nav>
 ${NOTE ? `<p class="note">${esc(NOTE)}</p>` : ''}
 ${corps}
 <footer>Généré par <code>scripts/rapport-plateforme.mjs</code> (rgaa-ci) à partir de <code>${esc(dossier)}/rgaa-report.json</code>.</footer>
